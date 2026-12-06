@@ -1,0 +1,54 @@
+schema_version: "0.2.0"
+id: mcp-inspector
+name: MCP Inspector
+repo_url: "https://github.com/modelcontextprotocol/inspector"
+kind: cli
+tags: [mcp, testing, developer-tools]
+added_at: 2026-12-06
+source:
+  platform: direct
+  url: null
+  author: null
+  seen_at: 2026-12-06
+promise: "Permite inspeccionar servidores MCP desde una interfaz web, un cliente de línea de comandos scriptable o una interfaz de terminal interactiva, distribuidos en un único paquete."
+verification:
+    status: completed
+    checked_at: "2026-12-06T21:10:18Z"
+    commit_sha: 20660ba5501e9a2637f46301782fdb4c595cad7e
+    engines:
+        - name: github-api
+          version: "2022-11-28"
+        - name: ossf-scorecard
+          version: v5.7.0
+        - name: trustfold-scorecard-map
+          version: "1"
+    evidence:
+        activity:
+            last_commit_at: "2026-12-05T02:34:01Z"
+            archived: false
+            open_issues: 42
+            contributors_90d: null
+        license:
+            spdx_id: NOASSERTION
+        security:
+            score: 7.8
+            score_scale: 0-10
+            engine: ossf-scorecard
+            findings:
+                - severity: high
+                  summary: 'Branch-Protection (risk high, score 5/10): branch protection is not maximal on development and all release branches'
+                - severity: high
+                  summary: 'Code-Review (risk high, score 0/10): Found 0/9 approved changesets -- score normalized to 0'
+                - severity: medium
+                  summary: 'Fuzzing (risk medium, score 0/10): project is not fuzzed'
+                - severity: low
+                  summary: 'CII-Best-Practices (risk low, score 0/10): no effort to earn an OpenSSF best practices badge detected'
+        quality:
+            has_ci: true
+            has_readme: true
+            latest_release: 2.18.0
+verdict:
+    status: untested
+    decided_by: null
+    decided_at: null
+    notes: null
