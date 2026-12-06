@@ -1,0 +1,54 @@
+schema_version: "0.2.0"
+id: github-mcp-server
+name: GitHub MCP Server
+repo_url: "https://github.com/github/github-mcp-server"
+kind: mcp-server
+tags: [mcp, github]
+added_at: 2026-12-06
+source:
+  platform: direct
+  url: null
+  author: null
+  seen_at: 2026-12-06
+promise: "Conecta herramientas de IA con la plataforma de GitHub para que los agentes lean repositorios y código, gestionen issues y pull requests, consulten ejecuciones de GitHub Actions y revisen hallazgos de seguridad."
+verification:
+    status: completed
+    checked_at: "2026-12-06T21:11:08Z"
+    commit_sha: 0f01201313c2858dd127010aa04262747054463c
+    engines:
+        - name: github-api
+          version: "2022-11-28"
+        - name: ossf-scorecard
+          version: v5.7.0
+        - name: trustfold-scorecard-map
+          version: "1"
+    evidence:
+        activity:
+            last_commit_at: "2026-12-04T13:47:11Z"
+            archived: false
+            open_issues: 258
+            contributors_90d: null
+        license:
+            spdx_id: MIT
+        security:
+            score: 8.6
+            score_scale: 0-10
+            engine: ossf-scorecard
+            findings:
+                - severity: high
+                  summary: 'Branch-Protection (risk high, score 8/10): branch protection is not maximal on development and all release branches'
+                - severity: high
+                  summary: 'Code-Review (risk high, score 7/10): Found 8/11 approved changesets -- score normalized to 7'
+                - severity: high
+                  summary: 'Token-Permissions (risk high, score 0/10): detected GitHub workflow tokens with excessive permissions'
+                - severity: low
+                  summary: 'CII-Best-Practices (risk low, score 0/10): no effort to earn an OpenSSF best practices badge detected'
+        quality:
+            has_ci: true
+            has_readme: true
+            latest_release: v2.3.0
+verdict:
+    status: untested
+    decided_by: null
+    decided_at: null
+    notes: null
