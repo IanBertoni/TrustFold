@@ -20,11 +20,11 @@ El proyecto se llama **TrustFold** a partir de ahora: "fold" como redil o carpet
 - El nombre aporta distintividad; el **descubrimiento depende de la descripción**. El "About" de GitHub debe incluir: *MCP, Claude Code, AI agent tools, verified toolbox, trust layer, supply chain*.
 - Texto propuesto para el About (≤ 350 caracteres):
   > TrustFold — a verified toolbox and trust layer for AI agent tools: MCP servers, Claude Code plugins and skills. Automated supply-chain evidence plus a human verdict on whether each tool keeps its promise.
-- Topics propuestos: `mcp`, `model-context-protocol`, `claude-code`, `ai-agents`, `ai-agent-tools`, `supply-chain-security`, `trust`, `curation`.
+- Topics aplicados el 2026-12-06 (elegidos por el director; sustituyen a la propuesta inicial): `mcp`, `claude-code`, `ai-agents`, `tool-registry`, `supply-chain-security`, `developer-tools`.
 - No mencionar ToolTrust en la descripción pública: la diferenciación se explica en el README sin compararse.
 
-## Acciones pendientes (requieren al director)
+## Estado de ejecución
 
-1. Renombrar el repositorio en GitHub (GitHub redirige el nombre antiguo, pero las URLs nuevas deben usar el nombre nuevo).
-2. Pegar el About y los topics.
-3. Comprobar la disponibilidad de "TrustFold" en GitHub, npm y PyPI antes de publicar paquetes en Fase 1 (no verificado en esta sesión).
+1. Hecho: repositorio renombrado a `IanBertoni/TrustFold` (el nombre antiguo redirige).
+2. Hecho (2026-12-06): About y topics aplicados con `gh repo edit`.
+3. Pendiente: comprobar la disponibilidad de "TrustFold" en GitHub, npm y PyPI antes de publicar paquetes en Fase 1 (no verificado en esta sesión).
