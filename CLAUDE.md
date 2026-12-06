@@ -29,6 +29,7 @@
 | `docs/schema.md` | **Contrato del catálogo (fuente de verdad)** | Editar solo con ADR + confirmación |
 | `docs/architecture.md`, `verification.md`, `glossary.md` | Diseño | Editar |
 | `docs/decisions/NNNN-*.md` | ADRs | Crear nuevos; los aceptados no se reescriben, se superan con otro ADR |
+| `LICENSE`, `LICENSE-DATA` | Textos legales canónicos (Apache-2.0 código; CC-BY-4.0 datos) | **Nunca editar** |
 | `catalog/tools/<id>.yaml` | Entradas (desde Fase 1) | Solo con **Write** vía `/add-tool`; Edit denegado |
 | `.claude/settings.json` | Permisos y hooks | Editar solo con confirmación |
 | `.claude/commands/` | `/add-tool`, `/verify`, `/session-end` | Editar con confirmación |
@@ -40,13 +41,30 @@
 - Catálogo: [`docs/schema.md`](docs/schema.md) v0.1.0. Reglas cruzadas R1–R6 obligatorias.
 - Modelo de verificación: [`docs/verification.md`](docs/verification.md) y ADR-0003.
 
+## Decisiones vinculantes
+
+**Regla dura: ninguna decisión registrada en un ADR puede revertirse, ignorarse ni contradecirse sin un ADR de supersesión nuevo que cite el original y explique el motivo.** Si una tarea choca con un ADR, el agente se detiene y lo señala; no improvisa. Los ADRs aceptados no se reescriben: solo se actualiza su línea de estado para enlazar el que los supera.
+
+| ADR | Decisión | Estado |
+|---|---|---|
+| [0001](docs/decisions/0001-mision.md) | Misión y no-goals | Aceptada |
+| [0002](docs/decisions/0002-licencia.md) | Código bajo Apache-2.0 | Aceptada (datos: ver 0007) |
+| [0003](docs/decisions/0003-modelo-de-verificacion.md) | Evidencia automática ≠ veredicto humano | Aceptada |
+| [0004](docs/decisions/0004-mvp-capa-de-exposicion.md) | MVP: catálogo + CLI + plugin; MCP después | Aceptada |
+| [0005](docs/decisions/0005-renombre-trustfold.md) | Nombre TrustFold; About y topics | Aceptada |
+| [0006](docs/decisions/0006-lenguaje-de-implementacion.md) | Validador y CLI en Go; JSON Schema como artefacto canónico; spike bloqueante | Aceptada |
+| [0007](docs/decisions/0007-licencia-de-datos.md) | `catalog/` bajo CC-BY-4.0 (`LICENSE-DATA`) | Aceptada |
+| [0008](docs/decisions/0008-motores-de-evidencia.md) | Scorecard (CLI) + API de GitHub en Fase 1; especialista MCP en Fase 2; motores fuera del pre-commit; API solo vía `api.scorecard.dev` | Aceptada |
+
+Un ADR en estado "Propuesta" no es vinculante hasta que el director lo apruebe y pase a "Aceptada". Los ADRs nuevos se añaden a esta tabla.
+
 ## Workflow
 
 1. **Al empezar:** leer `progress.md` (el hook SessionStart lo inyecta) y trabajar sobre "Siguiente".
 2. **Durante:** decisiones nuevas, primero como ADR. Cambios de schema: ADR + `schema_version`.
 3. **Al terminar:** `/session-end`. Actualiza `progress.md` como tablero, con una sola entrada de bitácora.
 4. **Commits:** solo con aprobación explícita del director y con los hooks de validación pasando. Nunca `--no-verify`.
-5. **Fase actual: 0.** No se escribe código de implementación ni se instalan dependencias hasta que el director abra la Fase 1.
+5. **Fase actual: 1, abierta pero sin código.** El primer trabajo es el spike bloqueante de ADR-0006. No se escribe código de la CLI ni se instalan dependencias hasta que el director apruebe el alcance de Fase 1 en `progress.md` y el spike pase.
 
 ## Prohibiciones duras
 

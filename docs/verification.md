@@ -36,15 +36,15 @@ Reglas:
 - Si un motor falla, `verification.status = failed` y se registra qué motor falló. No se rellena a mano.
 - La evidencia caduca: re-verificar si `checked_at` tiene más de 90 días o si cambió el `commit_sha` por defecto (umbral provisional).
 
-## Motores candidatos a evaluar en Fase 1
+## Motores de evidencia
 
-No se ha verificado en esta sesión nada de lo que sigue; viene del brief de Fase 0 y se comprobará en Fase 1 contra sus repositorios reales:
+Elección, investigación, mapeo al schema y estrategia de degradación: **[ADR-0008](decisions/0008-motores-de-evidencia.md)**.
 
-- **HarnessKit:** según el brief, ofrece un motor de seguridad con trust score de 0 a 100.
-- **`forge verify`:** candidato mencionado en el brief.
-- **`mcp-trust`:** candidato mencionado en el brief.
+- Fase 1: OpenSSF Scorecard (versión fijada) + API de GitHub para hechos.
+- Fase 2: especialista MCP (`mcp-trust` como candidato principal, tras un spike).
+- Los motores **no** corren en el hook pre-commit; solo bajo demanda (`/verify`).
 
-Criterios de evaluación: licencia compatible con Apache-2.0; ejecutable sin enviar código a terceros; salida estructurada (JSON); versión identificable para `engines[].version`; que no ejecute el código analizado.
+Criterios para cualquier motor nuevo: licencia compatible con Apache-2.0; ejecutable sin enviar código a terceros; salida estructurada (JSON); versión identificable para `engines[].version`; que no ejecute el código analizado.
 
 ## Veredicto humano: procedimiento mínimo
 

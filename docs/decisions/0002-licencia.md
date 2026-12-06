@@ -1,6 +1,6 @@
 # ADR-0002 — Licencia: Apache-2.0
 
-- **Estado:** Aceptada
+- **Estado:** Aceptada. Parcialmente superada por [ADR-0007](0007-licencia-de-datos.md) (licencia de los datos de `catalog/`).
 - **Fecha:** 2026-12-06
 
 ## Contexto

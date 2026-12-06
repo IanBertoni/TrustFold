@@ -4,7 +4,9 @@
 
 ## Milestone actual
 
-**Fase 0: Cimientos. COMPLETADA (2026-12-06).** A la espera de que el director abra la Fase 1.
+**Fase 1: Validador, CLI y primeras entradas. ABIERTA (2026-12-06), sin código.**
+Bloqueos antes de la primera línea: (a) el director aprueba el alcance de abajo; (b) el spike de Go pasa (criterio 1).
+Fase 0 y decisiones pre-Fase 1: completadas (ADRs 0001–0008 aceptados).
 Repositorio: https://github.com/IanBertoni/TrustFold
 
 ## Hecho
@@ -22,6 +24,9 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 - Repositorio renombrado a `IanBertoni/TrustFold`; About (ADR-0005) y topics `mcp`, `claude-code`, `ai-agents`, `tool-registry`, `supply-chain-security`, `developer-tools` aplicados con `gh`.
 - `.gitignore` para secretos (`.env`, `.env.*`, `*.pem`, `*.key`) y `settings.local.json`.
 - **Verificación empírica de los deny de secretos (2026-12-06):** con un `.env.test` inocuo, la regla `Read(.env.*)` bloqueó Write, Grep con ruta explícita (`Permission to read ... has been denied`), y la Bash que lo nombraba. Grep y Glob sobre todo el repo no lo devolvieron, mientras que un control sobre `.claude/` sí encontraba archivos. **No se necesitan reglas extra para Grep/Glob.** Matiz: la existencia del archivo no se pudo comprobar de forma independiente, porque la Bash también estaba bloqueada; lo creó el director con `!`.
+- ADRs 0006 (Go), 0007 (CC-BY-4.0 para datos, `LICENSE-DATA` canónico de creativecommons.org, SHA-256 `9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411`) y 0008 (Scorecard) **aceptados** por el director el 2026-12-06, con condiciones integradas en los ADRs.
+- Hostname de la API de Scorecard confirmado: `api.scorecard.dev` (ADR-0008).
+- README actualizado con las decisiones aceptadas (licencia dual, Go, Scorecard).
 - Herramienta local: `gh` 2.106.1 instalado con winget y autenticado como `IanBertoni` (scope `repo`).
 
 ## Deuda técnica (a resolver en Fase 1)
@@ -32,17 +37,27 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 4. **Patrones de secretos fuera de las reglas deny:** `*.pem`, `*.key` y `secrets.*` están en `.gitignore` pero no tienen reglas `Read` deny. Añadirlas si aparecen en el repo.
 5. **`gh` fuera del PATH de la sesión del agente** hasta reiniciar la terminal (se usó la ruta completa).
 
-## Próximo paso: propuesta de alcance de Fase 1 (pendiente de aprobación del director)
+## Próximo paso: alcance de Fase 1 (pendiente de aprobación final del director antes de escribir código)
 
 **Objetivo:** que una herramienta real entre al catálogo de punta a punta con validación determinista.
 
-1. **Validador:** JSON Schema generado desde `docs/schema.md` + reglas cruzadas R1–R6. Sustituye el hook de prompt y se ejecuta en pre-commit (cierra las deudas 1–3).
-2. **Motores de evidencia:** evaluar HarnessKit, `forge verify` y `mcp-trust` con los criterios de `docs/verification.md`; elegir uno en un ADR-0006.
+### Criterios de éxito de las condiciones de aprobación
+
+| # | Condición | Criterio medible | Estado |
+|---|---|---|---|
+| 1 | **Spike Go + JSON Schema (bloqueante, ≤ 1 día)**, ADR-0006 | Biblioteca elegida: `santhosh-tekuri/jsonschema/v6` (reserva: `google/jsonschema-go`; descartada: `xeipuuv/gojsonschema`, sin 2020-12). (a) Todo `catalog/` validado en **< 100 ms totales**, binario incluido, mediana de 10 ejecuciones. (b) Pasan los casos de `$ref`, `oneOf`/`anyOf` y `patternProperties` del JSON-Schema-Test-Suite 2020-12. (c) YAML con anclas/alias rechazado. Si falla, se prueba la reserva; si falla también, fallback a Python con ADR de supersesión. | Pendiente |
+| 2 | **Hostname de la API de Scorecard**, ADR-0008 | Confirmado y versionado en ADR-0008: `api.scorecard.dev` (ambos responden HTTP 200; el README oficial solo cita este). | **Hecho** (2026-12-06) |
+| 3 | **README actualizado antes del commit de cierre** | README refleja ADRs 0006–0008 sin prometer nada fuera de ellos. | **Hecho** (en este commit) |
+
+### Entregables (en orden)
+
+0. **Spike** (criterio 1). Nada más empieza hasta que pase.
+1. **Validador en Go:** JSON Schema generado desde `docs/schema.md` + reglas cruzadas R1–R6. Sustituye el hook de prompt y se ejecuta en pre-commit (cierra las deudas 1–3).
+2. **`verify` con OpenSSF Scorecard (versión fijada) + API de GitHub** (ADR-0008): tabla de mapeo versionada, tests con salidas grabadas y degradación a `failed`.
 3. **CLI de solo lectura:** `list`, `show`, `search`, `validate` (ADR-0004).
 4. **Tres entradas reales** vía `/add-tool`, con veredicto humano en al menos una.
-5. **Fuera de alcance:** servidor MCP, publicación en npm/PyPI, CI (Fase 2).
-
-Decisiones que el director debe tomar al abrir la Fase 1: lenguaje de implementación (Python o TypeScript) y si los datos del catálogo llevan una licencia propia (CC-BY-4.0).
+5. **`CONTRIBUTING.md`** con licencias por ámbito (ADR-0007) y la forma de atribución.
+6. **Fuera de alcance:** servidor MCP, especialista MCP (`mcp-trust`, Fase 2), publicación en npm/PyPI, CI (Fase 2).
 
 ## Decisiones tomadas
 
@@ -55,14 +70,22 @@ Decisiones que el director debe tomar al abrir la Fase 1: lenguaje de implementa
 | Nombre TrustFold; About y topics | [0005](docs/decisions/0005-renombre-trustfold.md) |
 | Catálogo en YAML, un archivo por entrada | [schema.md](docs/schema.md) |
 | Docs internos en español; README y About en inglés | — |
+| Validador y CLI en Go; JSON Schema como artefacto canónico; spike bloqueante | [0006](docs/decisions/0006-lenguaje-de-implementacion.md) |
+| Datos de `catalog/` bajo CC-BY-4.0 (`LICENSE-DATA`); supera en parte a 0002 | [0007](docs/decisions/0007-licencia-de-datos.md) |
+| Scorecard (CLI) + API de GitHub en Fase 1; especialista MCP en Fase 2; motores fuera del pre-commit; API vía `api.scorecard.dev` | [0008](docs/decisions/0008-motores-de-evidencia.md) |
 
 ## Preguntas abiertas
 
-- ¿Licencia distinta para los datos del catálogo (CC-BY-4.0)? (ADR-0002)
-- ¿Disponibilidad del nombre TrustFold en npm/PyPI? No comprobada.
-- Afirmaciones sobre HarnessKit, `forge verify` y `mcp-trust` tomadas del brief, sin verificar.
+- **`forge verify`:** ningún proyecto encontrado coincide con la descripción del brief. ¿Tiene el director la URL exacta? (ADR-0008)
+- **HarnessKit:** se confirmaron 18 reglas (no 20) y un score 0–100, pero no la fórmula; descartado como motor por opacidad (ADR-0008).
+- **`mcp-trust`:** existe (`SteveMonsway/mcp-trust`, v0.5.3); falta confirmar licencia y salida JSON. Hay otro proyecto distinto con el mismo nombre.
+- **Criterio de < 100 ms (spike):** el catálogo real tendrá pocas entradas al principio, así que el criterio se cumpliría casi por defecto. ¿Se mide también con un catálogo sintético (p. ej. 500 entradas) y con qué umbral?
+- **`schema.md` no usa hoy `oneOf` ni `patternProperties`:** el spike los prueba como capacidad de la biblioteca, no porque el schema los necesite ya.
+- ¿Disponibilidad del nombre TrustFold en npm/PyPI? No comprobada (menos relevante si se distribuye como binario Go).
 
 ## Bitácora
 
 - **2026-12-06, Fase 0 (sesión 1).** Cimientos: CLAUDE.md, `.claude/`, docs, ADRs, tablero, README. Commit inicial `5fb2aae`.
 - **2026-12-06, cierre de Fase 0.** LICENSE canónica, About y topics vía `gh`, permisos git endurecidos, deny de secretos verificado empíricamente, `.gitignore`. Siguiente: aprobación del alcance de Fase 1.
+- **2026-12-06, decisiones pre-Fase 1.** Investigación web de motores; ADRs 0006 (Go), 0007 (CC-BY-4.0 para datos + `LICENSE-DATA` canónico) y 0008 (Scorecard) propuestos; sección "Decisiones vinculantes" en CLAUDE.md. Sin commit. Siguiente: aprobación del director.
+- **2026-12-06, apertura de Fase 1.** Director aprueba ADRs 0006–0008 con condiciones; integradas en los ADRs y en "Próximo paso". Hostname de Scorecard confirmado. README actualizado. Siguiente: aprobación final del alcance y spike de Go.
