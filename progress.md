@@ -7,7 +7,7 @@
 **Fase 1: Validador, CLI y primeras entradas. ALCANCE APROBADO (2026-12-06, por delegación explícita del director; [D-008](docs/decisions/derivations.md)).**
 **Trial de Go + JSON Schema: aprobado y mergeado a `main`** (D-018, por delegación; [RESULTS.md](spikes/go-jsonschema/RESULTS.md)). **Validador de producción: en `main`** (`internal/validator`, `cmd/trustfold`; ADR-0011, D-020–D-023). **D-022 resuelto** con ADR-0012: `/add-tool` puede escribir; el hook determinista valida. **Trial de Scorecard: mergeado** (D-030). **`trustfold verify` en `main`** (ADR-0013, D-031, D-032): Scorecard v5.7.0 comprobado por hash + API de GitHub; probado en vivo sobre `yaml/go-yaml`. **Siguiente: las 3 entradas reales vía `/add-tool`.**
 Contrato: `schema.md` **0.2.0** con el tipo U1 "URL verificable" (ADR-0010).
-Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-032).
+Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-034).
 Repositorio: https://github.com/IanBertoni/TrustFold
 
 ## Hecho
@@ -43,7 +43,7 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 6. **Rendimiento solo medido en Windows**, en una máquina, con la caché de disco caliente. Medir en Linux y macOS en la CI de Fase 2.
 7. **Primera ejecución de un binario nuevo ≈ 0,7 s** (análisis de Defender). Aceptado: ocurre una vez por instalación (D-018).
 8. ~~D-022~~ **Resuelta** (ADR-0012, D-025): sin `deny`; el hook bloquea Edit/MultiEdit y valida Write.
-9. **⚠ Hook de comando sin probar en vivo, PRIMERA TAREA de la siguiente sesión.** Claude Code toma una foto de los hooks al iniciar, y esta sesión empezó sin hooks de proyecto. Verificado con el payload exacto del protocolo contra el binario real (8/8) y con tests (16 casos). En la siguiente sesión: (a) `go build -o bin/trustfold ./cmd/trustfold`; (b) Write real con `<owner>` en `catalog/tools/` → debe bloquearlo el binario (mensaje "TrustFold validator blocked this write"); (c) Edit real en `catalog/` → bloqueado; (d) Write válido → aceptado y luego retirado.
+9. ~~Hook sin probar en vivo~~ **Cerrada** (D-034): en vivo, `<owner>` bloqueado por el binario, Write válido aceptado y Edit bloqueado.
 10. ~~README desactualizado~~ **Resuelta** (D-026).
 11. **`setup` manual por clon** (`go build`, `core.hooksPath`), documentado en `CLAUDE.md` y en el README; debe ir también a `CONTRIBUTING.md`.
 12. **Secretos en campos de texto libre** (`promise`, `notes`, `name`): pasarían la validación (ADR-0012, riesgo residual). Valorar un escaneo de patrones de secretos en el validador.
@@ -51,7 +51,7 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 14. **Rate limit de GitHub para `verify`:** mitigado con una consulta previa de `/rate_limit` (mínimo 150; D-032). **Sin caché ni lotes** (deuda): unas 60 verificaciones por hora y token; la re-verificación del catálogo (D-015) va en ventanas de una hora.
 15. **Binario de Scorecard de 85 MB** como requisito de usuario de `verify` (no versionado; se comprueba su SHA-256 por plataforma, D-031). Falta documentar la instalación en `CONTRIBUTING.md`.
 16. **`has_tests` y `osi_approved` se omiten** en la evidencia (desconocido no es `false`, D-031). Valorar una lista OSI verificada y una heurística de tests documentada.
-17. **El README dice que la integración de Scorecard "no está disponible"**, ya falso. Corregirlo es promesa pública (Nivel A) y esta delegación no lo cubría: **pendiente del director**.
+17. ~~README desactualizado tras `verify`~~ **Resuelta** (D-033).
 18. **`/add-tool` y `/verify` con `trustfold verify`, sin probar de extremo a extremo con los subagentes**: se probará con la primera entrada real.
 
 ## Próximo paso: alcance de Fase 1 (aprobado, D-008)
@@ -132,3 +132,4 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 - **2026-12-06, seguridad + D-022 + README.** 5 hallazgos de seguridad corregidos (D-024), más un bypass propio por nombres 8.3 encontrado por los tests. Por delegación: ADR-0012 (sin `deny`; hook determinista sobre Write/Edit/MultiEdit; Write válido aceptado en vivo) y README al estado real (D-026). Hook en vivo pendiente para la siguiente sesión. Siguiente: trial de Scorecard.
 - **2026-12-06, seguridad (D-027, D-028) + trial de Scorecard.** Dos diferenciales más de rutas de Windows cerrados en el hook (alias `catalog.`, streams `:` y `\?` con identidad de archivo; rutas no absolutas rechazadas). Trial de Scorecard v5.7.0 viable: tiempos, fixtures (3 repos × 2 ejecuciones), hostname `api.scorecard.dev`, mapeo determinista que valida con el validador de producción. Siguiente: aprobación del merge del trial y luego la integración de `verify`.
 - **2026-12-06, integración de `verify`.** Por delegación: merge del trial de Scorecard (D-030), ADR-0013 (umbral ponderado por riesgo elegido con los datos reales; texto original en inglés). `internal/evidence` + `trustfold verify`: real sobre `yaml/go-yaml` en 40 s → `completed` y validado; timeout, binario falso, repo inexistente y host no GitHub degradan como está diseñado; un `failed` con veredicto `fulfilled` lo rechaza R1. Siguiente: prueba del hook en vivo (primera tarea) y 3 entradas reales.
+- **2026-12-06, README + hook en vivo.** README al estado real tras `verify` (D-033, por delegación). Hook probado en vivo: `<owner>` bloqueado, válido aceptado, Edit bloqueado (D-034; deuda 9 cerrada). Siguiente: entradas reales.

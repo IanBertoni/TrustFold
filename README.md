@@ -2,7 +2,7 @@
 
 **A verified toolbox and trust layer for AI agent tools: MCP servers, Claude Code plugins and skills.** Every entry pairs automated supply-chain evidence (activity, license, security, quality) with a human verdict on whether the tool keeps the promise of the video or post that made it popular.
 
-> **Status: Phase 1 in progress.** The catalog validator (`trustfold validate`) is on `main` and runs as a Claude Code hook and a git pre-commit hook. **Not yet available:** the read-only CLI (`list`, `show`, `search`), the Scorecard evidence integration, and real catalog entries (the catalog is empty). See [`progress.md`](progress.md).
+> **Status: Phase 1 in progress.** On `main`: the catalog validator (`trustfold validate`, also run as a Claude Code hook and a git pre-commit hook) and evidence collection (`trustfold verify`: OpenSSF Scorecard v5.7.0, binary checked against a pinned SHA-256, plus GitHub API facts). A verification takes 5–60 s and about 77 GitHub API calls, so one token allows roughly 60–70 verifications per hour. **Not yet available:** the read-only CLI (`list`, `show`, `search`) and real catalog entries (the catalog is empty). See [`progress.md`](progress.md).
 
 ## Why
 
@@ -31,6 +31,7 @@ The two never mix. A high security score is not a recommendation ([ADR-0003](doc
 | Validator ↔ contract | The JSON Schema is maintained by hand and kept in sync with `docs/schema.md` by tests that fail on any divergence ([ADR-0011](docs/decisions/0011-coherencia-schema-validador.md)) |
 | Catalog writes | Only whole-entry writes that pass the validator; partial edits are blocked; the git pre-commit hook re-validates what is committed ([ADR-0012](docs/decisions/0012-escritura-en-catalogo.md)) |
 | Evidence engine | OpenSSF Scorecard (pinned CLI version) plus GitHub API facts in Phase 1; an MCP-specific scanner is deferred to Phase 2. Engines run on demand, never in the pre-commit hook ([ADR-0008](docs/decisions/0008-motores-de-evidencia.md)) |
+| Evidence mapping | Findings are risk-weighted (Critical/High checks below 10, Medium/Low below 5) and quote Scorecard's own wording; the mapping version is recorded with the evidence. `verify` prints the evidence and never edits the catalog ([ADR-0013](docs/decisions/0013-mapeo-scorecard.md)) |
 | Agent exposure (MVP) | Catalog files + read-only CLI + Claude Code plugin; MCP server later ([ADR-0004](docs/decisions/0004-mvp-capa-de-exposicion.md)) |
 | Name | TrustFold, formerly `Tool-trust` ([ADR-0005](docs/decisions/0005-renombre-trustfold.md)) |
 
@@ -42,8 +43,9 @@ progress.md            live status board
 docs/                  architecture, schema (source of truth), verification model, glossary, ADRs
 .claude/               dogfooded agent layer: /add-tool, /verify, /session-end,
                        read-only verifier + curator subagents, catalog validation hook
-cmd/trustfold/         CLI entry point (today: `validate` and the Claude Code hook mode)
+cmd/trustfold/         CLI entry point (today: `validate`, `verify` and the Claude Code hook mode)
 internal/validator/    validator, its JSON Schema and test fixtures
+internal/evidence/     Scorecard + GitHub API evidence, its mapping and recorded Scorecard outputs
 scripts/               versioned Claude Code hook and git pre-commit hook
 spikes/                throwaway trials kept as reference, not production code
 catalog/tools/         catalog entries (none yet)
@@ -58,7 +60,16 @@ go build -o bin/trustfold ./cmd/trustfold
 git config core.hooksPath scripts/git-hooks
 ```
 
-`bin/trustfold validate` checks `catalog/tools/`. `go test ./...` runs the validator tests, including the schema ↔ contract coherence tests.
+`bin/trustfold validate` checks `catalog/tools/`. `go test ./...` runs the validator and evidence tests, including the schema ↔ contract coherence tests.
+
+To collect evidence, install [OpenSSF Scorecard v5.7.0](https://github.com/ossf/scorecard/releases/tag/v5.7.0) (on `PATH` or via `TRUSTFOLD_SCORECARD`) and provide a GitHub token:
+
+```
+export GITHUB_AUTH_TOKEN="$(gh auth token)"
+bin/trustfold verify https://github.com/<owner>/<repo>
+```
+
+It prints a `verification:` block (exit 0 `completed`, 1 `failed`, 2 no evidence). Only `github.com` repositories are supported in Phase 1.
 
 ## Documentation
 

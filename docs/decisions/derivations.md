@@ -266,3 +266,21 @@ El director delega explícitamente en el agente, **solo para esta sesión**: el 
 - 2026-12-06 · **Nivel B**
 - Consulta previa de `/rate_limit` (no consume cuota); se niega a arrancar con menos de 150 llamadas restantes e indica la hora de `reset`.
 - Sin caché ni lotes en Fase 1 (deuda; caché propuesta por (`repo`, `commit_sha`, versiones)).
+
+---
+
+## README, prueba del hook en vivo y primeras entradas (2026-12-06)
+
+### D-033: Línea de estado del README tras `verify`
+- 2026-12-06 · **Nivel A, aprobado por delegación explícita del director (solo esta sesión)**
+- Cambios: estado (validador + `verify` en `main`; Scorecard v5.7.0 con SHA-256 fijado; 5–60 s y ~77 llamadas por verificación, unas 60–70 verificaciones por hora y token; faltan la CLI de solo lectura y las entradas); fila "Evidence mapping" (ADR-0013); layout con `internal/evidence/`; instrucciones de `verify`.
+- Respaldo de cada afirmación: ADR-0008, ADR-0013, D-029, D-031, D-032 y las mediciones en vivo.
+
+### D-034: Prueba del hook en vivo (cierra la deuda 9)
+- 2026-12-06 · Verificación
+- **Premisa corregida por la evidencia:** se esperaba que esta sesión no tuviera los hooks del proyecto (empezó en una carpeta vacía). Sí los tenía: Claude Code aplicó `.claude/settings.json` durante la sesión.
+- Resultados en vivo, con el binario real:
+  - Write con `<owner>` → **bloqueado por el hook** (`at '/repo_url' … does not match pattern`); el archivo nunca se creó.
+  - Write de una entrada válida → **aceptado**; `validate` → 0 errores.
+  - Edit sobre esa entrada → **bloqueado** (`Edit is not allowed in catalog/ … (ADR-0012)`); el archivo no cambió.
+- La entrada de prueba se retiró con `rm`. MultiEdit no está disponible como herramienta en esta sesión: queda cubierto por los tests y el payload de protocolo (D-025).
