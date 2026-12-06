@@ -81,25 +81,37 @@ func runClaudeHook(r io.Reader) error {
 	}
 	// Both sides go through the same resolution (links, junctions, 8.3 short names);
 	// resolving only one of them would let the paths disagree and skip the check.
-	rel, err := filepath.Rel(resolve(root), resolve(target))
+	rr, rt := resolve(root), resolve(target)
+	rel, err := filepath.Rel(rr, rt)
 	if err != nil {
-		// Not comparable with the project (e.g. another volume): fail closed for anything catalog-like.
-		if hasCatalogComponent(target) {
+		// Not comparable with the project (e.g. another volume, \\?\ prefix): fail closed for anything catalog-like.
+		if hasCatalogComponent(target) || insideCatalogByIdentity(rr, rt) {
 			return fmt.Errorf("cannot place %s relative to the project; refusing a write to a 'catalog' path", target)
 		}
 		return nil
 	}
 	rel = filepath.ToSlash(rel)
+	if rel == ".." || strings.HasPrefix(rel, "../") {
+		if insideCatalogByIdentity(rr, rt) {
+			return errors.New("path reaches catalog/ through an alias; write to catalog/tools/<id>.yaml")
+		}
+		return nil
+	}
+	// Windows drops trailing dots/spaces from names and ':' opens NTFS streams, so
+	// "catalog./" or "catalog::$INDEX_ALLOCATION/" reach catalog/ while comparing differently (D-027).
+	if strings.ContainsRune(rel, ':') {
+		return fmt.Errorf("':' is not allowed in project paths (NTFS stream syntax): %s", rel)
+	}
 	// Case-insensitive: on Windows/macOS "Catalog/" is the same directory as "catalog/".
-	lower := strings.ToLower(rel)
-	if lower != "catalog" && !strings.HasPrefix(lower, "catalog/") {
+	lower := strings.ToLower(normalizeComponents(rel))
+	if lower != "catalog" && !strings.HasPrefix(lower, "catalog/") && !insideCatalogByIdentity(rr, rt) {
 		return nil
 	}
 	// Only whole-file writes reach the catalog, so the validator always sees the full entry (ADR-0012).
 	if in.ToolName != "Write" {
 		return fmt.Errorf("%s is not allowed in catalog/: rewrite the whole entry with Write (ADR-0012)", in.ToolName)
 	}
-	name, ok := strings.CutPrefix(rel, "catalog/tools/") // exact case: Catalog/… variants end here
+	name, ok := strings.CutPrefix(rel, "catalog/tools/") // exact spelling: every alias/variant ends here
 	if !ok || strings.Contains(name, "/") || !strings.HasSuffix(name, ".yaml") {
 		return errors.New("catalog/ only holds entries at catalog/tools/<id>.yaml, lowercase path (docs/schema.md)")
 	}
@@ -132,11 +144,42 @@ func resolve(p string) string {
 	}
 }
 
+// normalizeComponents applies Windows name normalization: trailing dots and spaces are dropped.
+func normalizeComponents(rel string) string {
+	parts := strings.Split(rel, "/")
+	for i, c := range parts {
+		if c != "." && c != ".." {
+			parts[i] = strings.TrimRight(c, ". ")
+		}
+	}
+	return strings.Join(parts, "/")
+}
+
 func hasCatalogComponent(p string) bool {
 	for _, c := range strings.Split(strings.ToLower(filepath.ToSlash(p)), "/") {
-		if c == "catalog" {
+		c, _, _ = strings.Cut(c, ":") // drop NTFS stream suffixes
+		if strings.TrimRight(c, ". ") == "catalog" {
 			return true
 		}
 	}
 	return false
+}
+
+// insideCatalogByIdentity reports whether an existing ancestor of target is the very
+// directory <root>/catalog (same file), whatever spelling or alias the path used.
+func insideCatalogByIdentity(root, target string) bool {
+	cat, err := os.Stat(filepath.Join(root, "catalog"))
+	if err != nil {
+		return false
+	}
+	for p := filepath.Dir(target); ; {
+		if fi, err := os.Stat(p); err == nil && os.SameFile(fi, cat) {
+			return true
+		}
+		parent := filepath.Dir(p)
+		if parent == p {
+			return false
+		}
+		p = parent
+	}
 }

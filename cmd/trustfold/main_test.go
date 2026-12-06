@@ -77,3 +77,40 @@ func TestClaudeHook(t *testing.T) {
 		}
 	}
 }
+
+// Windows path aliases that reach catalog/ while spelling it differently (D-027).
+// Run with and without an existing catalog/ so both the string and the identity checks are exercised.
+func TestClaudeHookWindowsAliases(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("Windows-only path semantics")
+	}
+	good := exampleEntry(t)
+	bad := strings.Replace(good, "https://github.com/IanBertoni/TrustFold", "https://github.com/<owner>/<repo>", 1)
+	for _, existing := range []bool{false, true} {
+		root := t.TempDir()
+		if existing {
+			if err := os.MkdirAll(filepath.Join(root, "catalog", "tools"), 0o755); err != nil {
+				t.Fatal(err)
+			}
+		}
+		for _, p := range []string{
+			root + `\catalog.\tools\trustfold.yaml`,
+			root + `\catalog \tools\trustfold.yaml`,
+			root + `\catalog. .\tools\trustfold.yaml`,
+			root + `\catalog\tools.\trustfold.yaml`,
+			root + `\catalog::$INDEX_ALLOCATION\tools\trustfold.yaml`,
+			root + `\catalog\tools\trustfold.yaml:stream`,
+			`\\?\` + root + `\catalog.\tools\trustfold.yaml`,
+			`\\?\` + root + `\catalog\tools\trustfold.yaml`,
+		} {
+			// The property: invalid content never reaches catalog/ through any alias. (Valid content
+			// may pass when the alias resolves to the canonical catalog/tools path: same file, validated.)
+			if err := hook(t, root, "Write", p, bad); err == nil {
+				t.Errorf("catalog exists=%v: invalid entry via %s was not blocked", existing, p)
+			}
+		}
+		if err := hook(t, root, "Write", root+`\catalog\tools\trustfold.yaml`, good); err != nil {
+			t.Errorf("catalog exists=%v: exact valid path blocked: %v", existing, err)
+		}
+	}
+}

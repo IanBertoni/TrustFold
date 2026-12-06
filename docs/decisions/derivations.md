@@ -214,3 +214,10 @@ El director delega explícitamente en el agente, **solo para esta sesión**, la 
 - 2026-12-06 · **Nivel A, aprobado por delegación explícita del director (solo esta sesión)**
 - Cambios: estado ("Phase 1 in progress", qué está y qué no); fila del trial (aprobado, en lugar de "depends on"); filas de ADR-0010/0011/0012; layout con `cmd/`, `internal/`, `scripts/` y `spikes/`; sección "Build and validate"; matiz de "nothing enters… without verification" (el schema admite evidencia `pending`, que no puede llevar un veredicto positivo).
 - Cada línea revisada contra un ADR aceptado o contra el estado de `main`.
+
+### D-027: Alias de rutas de Windows hacia `catalog/` (revisión de seguridad de `59ded89`)
+- 2026-12-06 · **Nivel B** (corrección de seguridad; nada se relaja) · Derivable
+- Hallazgo (real): Windows quita los puntos y espacios finales de cada componente y `:` abre streams NTFS, así que `catalog.\`, `catalog \`, `catalog::$INDEX_ALLOCATION\` y los prefijos `\?\` llegan a `catalog\` sin que la comparación de texto lo detecte.
+- Corrección, en dos capas: (1) dentro del proyecto se rechaza `:` y los componentes se normalizan como lo hace Windows antes de comparar; `hasCatalogComponent` hace lo mismo para rutas no comparables. (2) **Identidad de archivo:** si algún ancestro existente del destino es el mismo directorio que `<root>/catalog` (`os.SameFile`), la ruta se trata como catálogo, la escriba como la escriba.
+- Propiedad verificada (`TestClaudeHookWindowsAliases`, con y sin `catalog/` existente): **el contenido inválido no llega a `catalog/` por ningún alias.** El contenido válido puede pasar cuando el alias resuelve a la ruta canónica: es el mismo archivo y se validó completo.
+- No se repone el `deny` que sugería la revisión: bloquea también Write (ADR-0012). En el `pre-commit`, git rechaza esas rutas por su cuenta en Windows (`core.protectNTFS`, activo por defecto) y la comprobación de archivos sueltos exige `catalog/tools/<id>.yaml` exacto.
