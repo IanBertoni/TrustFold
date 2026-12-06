@@ -2,7 +2,7 @@
 
 **A verified toolbox and trust layer for AI agent tools: MCP servers, Claude Code plugins and skills.** Every entry pairs automated supply-chain evidence (activity, license, security, quality) with a human verdict on whether the tool keeps the promise of the video or post that made it popular.
 
-> **Status: Phase 1 in progress.** On `main`: the catalog validator (`trustfold validate`, also run as a Claude Code hook and a git pre-commit hook) and evidence collection (`trustfold verify`: OpenSSF Scorecard v5.7.0, binary checked against a pinned SHA-256, plus GitHub API facts). A verification takes 5–60 s and about 77 GitHub API calls, so one token allows roughly 60–70 verifications per hour. **Not yet available:** the read-only CLI (`list`, `show`, `search`) and real catalog entries (the catalog is empty). See [`progress.md`](progress.md).
+> **Status: Phase 1 in progress.** On `main`: the catalog validator (`trustfold validate`, also run as a Claude Code hook and a git pre-commit hook) and evidence collection (`trustfold verify`: OpenSSF Scorecard v5.7.0, binary checked against a pinned SHA-256, plus GitHub API facts). A verification takes 5–60 s and about 77 GitHub API calls, so one token allows roughly 60–70 verifications per hour. The catalog has its first two entries, with evidence but no human verdict yet (`verdict: untested`). **Not yet available:** the read-only CLI (`list`, `show`, `search`). See [`progress.md`](progress.md).
 
 ## Why
 
@@ -48,7 +48,7 @@ internal/validator/    validator, its JSON Schema and test fixtures
 internal/evidence/     Scorecard + GitHub API evidence, its mapping and recorded Scorecard outputs
 scripts/               versioned Claude Code hook and git pre-commit hook
 spikes/                throwaway trials kept as reference, not production code
-catalog/tools/         catalog entries (none yet)
+catalog/tools/         catalog entries, one YAML file per tool
 ```
 
 ## Build and validate

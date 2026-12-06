@@ -5,9 +5,9 @@
 ## Milestone actual
 
 **Fase 1: Validador, CLI y primeras entradas. ALCANCE APROBADO (2026-12-06, por delegación explícita del director; [D-008](docs/decisions/derivations.md)).**
-**Trial de Go + JSON Schema: aprobado y mergeado a `main`** (D-018, por delegación; [RESULTS.md](spikes/go-jsonschema/RESULTS.md)). **Validador de producción: en `main`** (`internal/validator`, `cmd/trustfold`; ADR-0011, D-020–D-023). **D-022 resuelto** con ADR-0012: `/add-tool` puede escribir; el hook determinista valida. **Trial de Scorecard: mergeado** (D-030). **`trustfold verify` en `main`** (ADR-0013, D-031, D-032): Scorecard v5.7.0 comprobado por hash + API de GitHub; probado en vivo sobre `yaml/go-yaml`. **Siguiente: las 3 entradas reales vía `/add-tool`.**
+**Trial de Go + JSON Schema: aprobado y mergeado a `main`** (D-018, por delegación; [RESULTS.md](spikes/go-jsonschema/RESULTS.md)). **Validador de producción: en `main`** (`internal/validator`, `cmd/trustfold`; ADR-0011, D-020–D-023). **D-022 resuelto** con ADR-0012: `/add-tool` puede escribir; el hook determinista valida. **Trial de Scorecard: mergeado** (D-030). **`trustfold verify` en `main`** (ADR-0013, D-031, D-032): Scorecard v5.7.0 comprobado por hash + API de GitHub; probado en vivo sobre `yaml/go-yaml`. **Catálogo: 2 entradas reales** (`mcp-inspector`, `github-mcp-server`, D-035), con evidencia `completed` y veredicto `untested`. **La entrada 3 (con veredicto humano) espera al director.**
 Contrato: `schema.md` **0.2.0** con el tipo U1 "URL verificable" (ADR-0010).
-Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-034).
+Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-035).
 Repositorio: https://github.com/IanBertoni/TrustFold
 
 ## Hecho
@@ -52,7 +52,9 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 15. **Binario de Scorecard de 85 MB** como requisito de usuario de `verify` (no versionado; se comprueba su SHA-256 por plataforma, D-031). Falta documentar la instalación en `CONTRIBUTING.md`.
 16. **`has_tests` y `osi_approved` se omiten** en la evidencia (desconocido no es `false`, D-031). Valorar una lista OSI verificada y una heurística de tests documentada.
 17. ~~README desactualizado tras `verify`~~ **Resuelta** (D-033).
-18. **`/add-tool` y `/verify` con `trustfold verify`, sin probar de extremo a extremo con los subagentes**: se probará con la primera entrada real.
+18. ~~`/add-tool` sin probar de extremo a extremo~~ **Cerrada** (D-035): dos entradas reales por el flujo completo (`verify` → `verifier` → `curator` → Write + hook → `validate` → `pre-commit`).
+19. **`schema.md` no dice si `license.osi_approved` y `quality.has_tests` son opcionales** (el JSON Schema sí los trata como opcionales). Aclararlo es Nivel A, pendiente del director (D-035).
+20. **Las entradas no tienen veredicto humano todavía:** ninguna puede ser `fulfilled` hasta que una persona la pruebe.
 
 ## Próximo paso: alcance de Fase 1 (aprobado, D-008)
 
@@ -72,7 +74,7 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 1. ~~Validador de producción~~ **Hecho** (ADR-0011, D-020–D-023), salvo la prueba en vivo del hook (deuda 9).
    - D-022 resuelto (ADR-0012).
 2. ~~Integración `verify`~~ **Hecho** (ADR-0013, D-030–D-032): `bin/trustfold verify <id|url>` imprime el bloque, no escribe; degradación a `failed` o sin bloque; consulta previa del rate limit.
-   - **← SIGUIENTE: entregable 4 (3 entradas reales vía `/add-tool`)**, antes que la CLI completa: la CLI sin entradas no tiene nada que listar, y las entradas son la prueba real de todo el flujo (hook en vivo, `verify`, `curator`).
+   - Entregable 4 **en curso (2/3)**: entradas 1 y 2 hechas (D-035). **La entrada 3 necesita al director:** elegir una herramienta, probarla en un entorno aislado y dictar el veredicto; el agente lo registra atribuido (principio 1).
 3. **CLI de solo lectura:** `list`, `show`, `search`, `validate` (ADR-0004).
 4. **Tres entradas reales** vía `/add-tool`, con veredicto humano en al menos una.
 5. **`CONTRIBUTING.md`** con licencias por ámbito (ADR-0007), la forma de atribución y la política de dependencias (D-010).
@@ -133,3 +135,4 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 - **2026-12-06, seguridad (D-027, D-028) + trial de Scorecard.** Dos diferenciales más de rutas de Windows cerrados en el hook (alias `catalog.`, streams `:` y `\?` con identidad de archivo; rutas no absolutas rechazadas). Trial de Scorecard v5.7.0 viable: tiempos, fixtures (3 repos × 2 ejecuciones), hostname `api.scorecard.dev`, mapeo determinista que valida con el validador de producción. Siguiente: aprobación del merge del trial y luego la integración de `verify`.
 - **2026-12-06, integración de `verify`.** Por delegación: merge del trial de Scorecard (D-030), ADR-0013 (umbral ponderado por riesgo elegido con los datos reales; texto original en inglés). `internal/evidence` + `trustfold verify`: real sobre `yaml/go-yaml` en 40 s → `completed` y validado; timeout, binario falso, repo inexistente y host no GitHub degradan como está diseñado; un `failed` con veredicto `fulfilled` lo rechaza R1. Siguiente: prueba del hook en vivo (primera tarea) y 3 entradas reales.
 - **2026-12-06, README + hook en vivo.** README al estado real tras `verify` (D-033, por delegación). Hook probado en vivo: `<owner>` bloqueado, válido aceptado, Edit bloqueado (D-034; deuda 9 cerrada). Siguiente: entradas reales.
+- **2026-12-06, entradas reales.** `/add-tool` de extremo a extremo con evidencia real: `mcp-inspector` (7,8) y `github-mcp-server` (8,6), revisadas por `verifier` y `curator`, validadas por el hook en vivo y por el `pre-commit`. La entrada 3 (veredicto humano) queda para el director: `CLAUDE.md` prohíbe a un agente poner veredictos. README ajustado (el catálogo ya no está vacío).

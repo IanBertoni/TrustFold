@@ -284,3 +284,11 @@ El director delega explícitamente en el agente, **solo para esta sesión**: el 
   - Write de una entrada válida → **aceptado**; `validate` → 0 errores.
   - Edit sobre esa entrada → **bloqueado** (`Edit is not allowed in catalog/ … (ADR-0012)`); el archivo no cambió.
 - La entrada de prueba se retiró con `rm`. MultiEdit no está disponible como herramienta en esta sesión: queda cubierto por los tests y el payload de protocolo (D-025).
+
+### D-035: Primeras entradas reales (entregable 4, parcial: 2 de 3)
+- 2026-12-06 · Ejecución de `/add-tool` (Nivel B; el `curator` aprueba y escribe el agente principal con Write + hook)
+- `mcp-inspector` (`modelcontextprotocol/inspector`, `cli`): `verify` → `completed`, score 7,8, 4 hallazgos. `verifier`: coherente. `curator`: aprobada, con la `promise` acotada al texto literal del README (fuera "probar" y "npm"). Señales: licencia `NOASSERTION`, Code-Review 0/10. Commit `0c37cd8`.
+- `github-mcp-server` (`github/github-mcp-server`, `mcp-server`): `verify` → `completed`, score 8,6, 4 hallazgos. `verifier`: coherente (`open_issues` 258 frente a 509 en la API: la API cuenta PRs, D-031). `curator`: aprobada sin cambios. Señales: Token-Permissions 0/10; sin análisis específico de MCP (Fase 2). Commit `7fa6de0`.
+- `source.platform: direct` en ambas: no se aportó vídeo, y el enum no tiene `curated` (premisa del brief corregida). La `promise` parafrasea el README del propio repo.
+- **Entrada 3 no hecha:** requiere un veredicto humano y `CLAUDE.md` prohíbe a un agente ponerlo o ponerlo en nombre de una persona (principio 1 y prohibiciones duras). Además, probar la herramienta exige ejecutar código de terceros en un sandbox que esta sesión no tiene. La delegación de esta sesión solo cubre el README. **Pendiente del director:** probar una herramienta y dictar el veredicto, que el agente registra atribuido a él.
+- **Hallazgo de contrato (Nivel A, pendiente del director):** `schema.md` enumera `license.osi_approved` y `quality.has_tests` sin decir si son opcionales; el JSON Schema los trata como opcionales y `verify` los omite a propósito (D-031). No hay contradicción explícita, pero conviene aclararlo en `schema.md`.
