@@ -35,9 +35,9 @@
 | `docs/decisions/derivations.md` | Registro de derivaciones y decisiones de Nivel B | Añadir entradas; nunca borrarlas |
 | `docs/decisions/NNNN-*.md` | ADRs | Crear nuevos; los aceptados no se reescriben, se superan con otro ADR |
 | `LICENSE`, `LICENSE-DATA` | Textos legales canónicos (Apache-2.0 código; CC-BY-4.0 datos) | **Nunca editar** |
-| `catalog/tools/<id>.yaml` | Entradas (desde Fase 1) | Solo con **Write** vía `/add-tool`, validado por el hook. **Hoy bloqueado:** la regla `deny` `Edit(catalog/**)` también impide Write (D-022, pendiente del director) |
-| `cmd/trustfold/`, `internal/validator/` | Validador de producción (`trustfold validate`, `trustfold hook claude`) y su JSON Schema | Editar con tests en verde; cambios de reglas solo junto con `schema.md` (ADR-0011) |
-| `scripts/hooks/`, `scripts/git-hooks/` | Hook de Claude Code y `pre-commit` de git, ambos versionados | Editar con confirmación; endurecer es Nivel B y relajar es Nivel A |
+| `catalog/tools/<id>.yaml` | Entradas (desde Fase 1) | Solo con **Write** de la entrada completa vía `/add-tool`; el hook valida con el binario y bloquea Edit/MultiEdit (ADR-0012) |
+| `cmd/trustfold/`, `internal/validator/` | Validador de producción (`trustfold validate`, `trustfold hook claude`) y su JSON Schema | Requiere aprobación (`ask`); tests en verde; cambios de reglas solo junto con `schema.md` (ADR-0011) |
+| `scripts/hooks/`, `scripts/git-hooks/` | Hook de Claude Code y `pre-commit` de git, ambos versionados | Requiere aprobación (`ask`); endurecer es Nivel B y relajar es Nivel A |
 | `spikes/` | Trials desechables (referencia, no producción) | No usar como dependencia |
 | `bin/` | Binario compilado (ignorado por git) | `go build -o bin/trustfold ./cmd/trustfold` |
 | `.claude/settings.json` | Permisos y hooks | Editar solo con confirmación |
@@ -68,6 +68,7 @@
 | [0009](docs/decisions/0009-niveles-de-decision.md) | Niveles de decisión A/B/C, delegación y protocolo de gobernanza | Aceptada (por delegación del director) |
 | [0010](docs/decisions/0010-urls-verificables.md) | Tipo U1 "URL verificable" en `schema.md` 0.2.0; el hook la cita sin "etc." | Aceptada (por delegación del director) |
 | [0011](docs/decisions/0011-coherencia-schema-validador.md) | JSON Schema a mano + tests de coherencia anclados en `schema.md` (supera parcialmente a 0006) | Aceptada (por delegación del director) |
+| [0012](docs/decisions/0012-escritura-en-catalogo.md) | Sin `deny` en `catalog/`; el hook determinista bloquea Edit/MultiEdit y valida Write; el `pre-commit` es la segunda capa | Aceptada (por delegación del director) |
 
 Un ADR en estado "Propuesta" no es vinculante hasta que el director lo apruebe y pase a "Aceptada". Los ADRs nuevos se añaden a esta tabla.
 

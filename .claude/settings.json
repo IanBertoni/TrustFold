@@ -24,7 +24,12 @@
       "Edit(docs/schema.md)",
       "Edit(docs/decisions/**)",
       "Edit(CLAUDE.md)",
-      "Edit(.claude/**)"
+      "Edit(.claude/**)",
+      "Edit(/bin/**)",
+      "Edit(/cmd/trustfold/**)",
+      "Edit(/internal/validator/**)",
+      "Edit(/scripts/hooks/**)",
+      "Edit(/scripts/git-hooks/**)"
     ],
     "deny": [
       "Bash(git push --force*)",
@@ -34,7 +39,6 @@
       "Bash(git commit --no-verify*)",
       "Bash(npm install*)",
       "Bash(pip install*)",
-      "Edit(catalog/**)",
       "Read(.env)",
       "Read(.env.*)"
     ]
@@ -53,7 +57,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Write",
+        "matcher": "Write|Edit|MultiEdit",
         "hooks": [
           {
             "type": "command",

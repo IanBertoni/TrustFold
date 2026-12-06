@@ -15,5 +15,5 @@ Sigue estos pasos en orden. Si alguno falla, detente e informa; no improvises.
 3. **Evidencia.** Lanza el subagente `verifier` con la URL. Usa su bloque `verification` tal cual.
 4. **Borrador.** Construye la entrada según `docs/schema.md`, con `verdict.status: untested` y el resto de `verdict` en `null`. **Nunca** pongas otro veredicto: eso lo hace la persona en un paso aparte.
 5. **Curaduría.** Lanza el subagente `curator` con el borrador y el informe. Si RECHAZA, muestra los motivos y aplica los cambios solo si la persona los acepta.
-6. **Escritura.** Muestra el YAML final y pide confirmación. Después escríbelo con **Write** en `catalog/tools/<id>.yaml` (Edit está denegado en `catalog/`). El hook validará el schema; si bloquea, corrige la causa y no busques rodeos.
+6. **Escritura.** Muestra el YAML final y pide confirmación. Después escríbelo con **Write** en `catalog/tools/<id>.yaml` (Edit y MultiEdit los bloquea el hook en `catalog/`: siempre se reescribe la entrada completa, ADR-0012). El hook ejecuta el binario `trustfold`; si bloquea, corrige la causa y no busques rodeos.
 7. **Registro.** Añade una línea en la sección "Hecho" de `progress.md`. No hagas commit.

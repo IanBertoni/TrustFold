@@ -51,7 +51,7 @@
       "$comment": "U1 (schema.md 0.2.0, ADR-0010)",
       "type": "string",
       "pattern": "^https://[a-z0-9.-]+(:[0-9]+)?(/[^\\s<>{}]*)?$",
-      "not": { "pattern": "^https://([a-z0-9-]+\\.)*(example\\.(com|net|org)|[a-z0-9-]+\\.(example|test|invalid|localhost)|localhost)(:[0-9]+)?(/|$)" }
+      "not": { "pattern": "^https://([a-z0-9-]+\\.)*(example\\.(com|net|org)|[a-z0-9-]+\\.(example|test|invalid|localhost)|localhost)\\.?(:[0-9]+)?(/|$)" }
     },
     "date": { "type": "string", "format": "date" },
     "nullableDateTime": { "oneOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }] },

@@ -57,13 +57,15 @@ func runValidate(dir string) int {
 
 type hookInput struct {
 	Cwd       string `json:"cwd"`
+	ToolName  string `json:"tool_name"`
 	ToolInput struct {
 		FilePath string `json:"file_path"`
 		Content  string `json:"content"`
 	} `json:"tool_input"`
 }
 
-// runClaudeHook validates a Write whose target is inside <project>/catalog/ before it happens.
+// runClaudeHook guards <project>/catalog/ before Write/Edit/MultiEdit run: only a valid,
+// whole-entry Write to catalog/tools/<id>.yaml passes. Errors become exit 2 (blocked).
 func runClaudeHook(r io.Reader) error {
 	var in hookInput
 	if err := json.NewDecoder(r).Decode(&in); err != nil {
@@ -77,17 +79,29 @@ func runClaudeHook(r io.Reader) error {
 	if !filepath.IsAbs(target) {
 		target = filepath.Join(root, target)
 	}
-	rel, err := filepath.Rel(root, target)
+	// Both sides go through the same resolution (links, junctions, 8.3 short names);
+	// resolving only one of them would let the paths disagree and skip the check.
+	rel, err := filepath.Rel(resolve(root), resolve(target))
 	if err != nil {
-		return nil // different volume: cannot be inside the project's catalog/
-	}
-	rel = filepath.ToSlash(rel)
-	if !strings.HasPrefix(rel, "catalog/") {
+		// Not comparable with the project (e.g. another volume): fail closed for anything catalog-like.
+		if hasCatalogComponent(target) {
+			return fmt.Errorf("cannot place %s relative to the project; refusing a write to a 'catalog' path", target)
+		}
 		return nil
 	}
-	name, ok := strings.CutPrefix(rel, "catalog/tools/")
+	rel = filepath.ToSlash(rel)
+	// Case-insensitive: on Windows/macOS "Catalog/" is the same directory as "catalog/".
+	lower := strings.ToLower(rel)
+	if lower != "catalog" && !strings.HasPrefix(lower, "catalog/") {
+		return nil
+	}
+	// Only whole-file writes reach the catalog, so the validator always sees the full entry (ADR-0012).
+	if in.ToolName != "Write" {
+		return fmt.Errorf("%s is not allowed in catalog/: rewrite the whole entry with Write (ADR-0012)", in.ToolName)
+	}
+	name, ok := strings.CutPrefix(rel, "catalog/tools/") // exact case: Catalog/… variants end here
 	if !ok || strings.Contains(name, "/") || !strings.HasSuffix(name, ".yaml") {
-		return errors.New("catalog/ only holds entries at catalog/tools/<id>.yaml (docs/schema.md)")
+		return errors.New("catalog/ only holds entries at catalog/tools/<id>.yaml, lowercase path (docs/schema.md)")
 	}
 	v, err := validator.New()
 	if err != nil {
@@ -98,4 +112,31 @@ func runClaudeHook(r io.Reader) error {
 		return err
 	}
 	return validator.CheckUnique(filepath.Dir(target), name, id)
+}
+
+// resolve evaluates symlinks on the deepest existing ancestor of p and re-appends
+// the part that does not exist yet (a file about to be written, new directories).
+func resolve(p string) string {
+	p = filepath.Clean(p)
+	var rest []string
+	for {
+		if r, err := filepath.EvalSymlinks(p); err == nil {
+			return filepath.Join(append([]string{r}, rest...)...)
+		}
+		parent := filepath.Dir(p)
+		if parent == p {
+			return filepath.Join(append([]string{p}, rest...)...)
+		}
+		rest = append([]string{filepath.Base(p)}, rest...)
+		p = parent
+	}
+}
+
+func hasCatalogComponent(p string) bool {
+	for _, c := range strings.Split(strings.ToLower(filepath.ToSlash(p)), "/") {
+		if c == "catalog" {
+			return true
+		}
+	}
+	return false
 }

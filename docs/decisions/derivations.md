@@ -189,3 +189,28 @@ El director delega explícitamente en el agente, **solo para esta sesión**, la 
 - 2026-12-06 · **Nivel B** (endurecimiento: sustituye un validador por prompt, no determinista, por el binario)
 - Claude Code: el hook `PreToolUse(Write)` ejecuta `scripts/hooks/claude-pretooluse.sh` → `bin/trustfold hook claude` (exit 2 bloquea). Sin binario usa `go run`; sin Go, bloquea toda escritura que mencione `catalog` (fail closed).
 - Git: `scripts/git-hooks/pre-commit` (versionado; se activa con `git config core.hooksPath scripts/git-hooks`) valida el catálogo **stageado** y avisa, sin bloquear, si `progress.md` no está en el commit.
+
+---
+
+## Revisión de seguridad y resolución delegada de D-022 y README (2026-12-06)
+
+### D-024: Cinco hallazgos de la revisión automática de seguridad del commit `e3873ab`
+- 2026-12-06 · **Nivel B** (correcciones de bugs y endurecimiento; nada se relaja) · Derivable
+- Hallazgos y correcciones (los cinco eran explotables):
+  1. **Fail-open si `filepath.Rel` falla** (otro volumen o ruta no comparable): ahora bloquea si la ruta tiene un componente `catalog`.
+  2. **Diferencia de mayúsculas** (`Catalog/tools/x.yaml` en Windows/macOS): comparación sin distinguir mayúsculas; las variantes que no resuelven al mismo archivo se bloquean; el `pre-commit` usa `grep -i`.
+  3. **Fallback `go run` con fail-open** (un timeout o fallo de compilación da un código distinto de 2 → no bloquea): se elimina el fallback; cualquier salida distinta de 0 del binario se convierte en 2.
+  4. **Binario y validador modificables por el agente**: `ask` para `Edit` en `bin/`, `cmd/trustfold/`, `internal/validator/`, `scripts/hooks/` y `scripts/git-hooks/`. Residual: Bash puede recompilar; la defensa completa es la CI de Fase 2.
+  5. **U1 se saltaba con un punto final** (`https://example.com./`): el patrón de hosts reservados acepta el punto final del FQDN. Es una corrección de implementación de U1 cláusula 4, no un cambio de contrato. Fixture `u1-reserved-trailing-dot`.
+- **Bug propio encontrado por los tests:** al resolver enlaces solo de la raíz, una raíz con nombre corto 8.3 (`MARKIN~1`) y un destino aún inexistente divergían, y el hook dejaba pasar la escritura. Ahora ambos lados se resuelven por su ancestro existente más profundo. Hay 16 casos en `cmd/trustfold/main_test.go`.
+
+### D-025: Escritura en `catalog/` (D-022)
+- 2026-12-06 · **Nivel A, aprobado por delegación explícita del director (solo esta sesión)** → [ADR-0012](0012-escritura-en-catalogo.md)
+- Premisa corregida: el brief atribuía el bloqueo a `Read(.env.*)`; la regla responsable era `Edit(catalog/**)`.
+- Decisión: se quita el `deny`; el hook (`Write|Edit|MultiEdit`) bloquea las ediciones parciales y valida Write con el binario; el `pre-commit` es la segunda capa.
+- Verificación: Write real válido aceptado en vivo; `<owner>`, Edit, MultiEdit y las variantes de mayúsculas, con el payload exacto del protocolo contra el binario real (8/8). **Hook en vivo: pendiente para la siguiente sesión** (Claude Code toma una foto de los hooks al iniciar).
+
+### D-026: Línea de estado y coherencia del README
+- 2026-12-06 · **Nivel A, aprobado por delegación explícita del director (solo esta sesión)**
+- Cambios: estado ("Phase 1 in progress", qué está y qué no); fila del trial (aprobado, en lugar de "depends on"); filas de ADR-0010/0011/0012; layout con `cmd/`, `internal/`, `scripts/` y `spikes/`; sección "Build and validate"; matiz de "nothing enters… without verification" (el schema admite evidencia `pending`, que no puede llevar un veredicto positivo).
+- Cada línea revisada contra un ADR aceptado o contra el estado de `main`.

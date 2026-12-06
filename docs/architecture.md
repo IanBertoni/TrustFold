@@ -47,8 +47,8 @@ Según el [ADR-0004](decisions/0004-mvp-capa-de-exposicion.md):
 1. `/add-tool <repo_url>`: recoge `source` y `promise` preguntando a la persona. No se inventa nada.
 2. `verifier` produce la evidencia (o la deja en `pending` si no hay motores todavía, como en Fase 0).
 3. `curator` revisa la propuesta contra los principios y no-goals de `CLAUDE.md` y emite aprobar o rechazar con motivos.
-4. El agente principal escribe `catalog/tools/<id>.yaml` con **Write** (Edit está denegado en `catalog/` para que el hook vea el archivo completo).
-5. El hook PreToolUse valida contra el schema; si falla, la escritura se bloquea.
+4. El agente principal escribe `catalog/tools/<id>.yaml` con **Write** (Edit/MultiEdit los bloquea el hook en `catalog/`, así que el validador siempre ve la entrada completa; ADR-0012).
+5. El hook PreToolUse ejecuta el binario `trustfold` (determinista); si falla, la escritura se bloquea. El `pre-commit` de git vuelve a validar lo stageado.
 6. Commit solo con aprobación explícita del director.
 
 El veredicto (`verdict`) se actualiza en un paso aparte, siempre por una persona.

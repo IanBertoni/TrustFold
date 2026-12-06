@@ -7,8 +7,9 @@
 root=$(git rev-parse --show-toplevel) || exit 1
 staged=$(git diff --cached --name-only --diff-filter=ACMRD)
 
-if printf '%s\n' "$staged" | grep -q '^catalog/'; then
-  stray=$(git ls-files -- catalog | grep -Ev '^catalog/tools/[^/]+\.yaml$')
+# Case-insensitive: on Windows/macOS "Catalog/" lands in the same directory as "catalog/" (D-024).
+if printf '%s\n' "$staged" | grep -qi '^catalog/'; then
+  stray=$(git ls-files | grep -i '^catalog/' | grep -Ev '^catalog/tools/[^/]+\.yaml$')
   if [ -n "$stray" ]; then
     printf 'pre-commit: catalog/ only holds catalog/tools/<id>.yaml; found:\n%s\n' "$stray" >&2
     exit 1
