@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -74,5 +75,20 @@ func TestRefusesOtherVersionsAndUnknownChecks(t *testing.T) {
 	}
 	if _, err := Map([]byte(strings.Replace(string(raw), `"name":"Fuzzing"`, `"name":"Brand-New-Check"`, 1))); err == nil {
 		t.Error("accepted an unknown check")
+	}
+}
+
+// Recorded outputs must never contain credentials (GitHub token formats).
+func TestFixturesContainNoTokens(t *testing.T) {
+	re := regexp.MustCompile(`gh[opsur]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}`)
+	files, _ := filepath.Glob(filepath.Join("testdata", "scorecard", "*.json"))
+	if len(files) == 0 {
+		t.Fatal("no fixtures")
+	}
+	for _, f := range files {
+		b, _ := os.ReadFile(f)
+		if re.Match(b) {
+			t.Errorf("%s contains something that looks like a GitHub token", f)
+		}
 	}
 }
