@@ -1,0 +1,20 @@
+# expect: /source/url
+schema_version: "0.2.0"
+id: url-source-placeholder
+name: Fixture
+repo_url: "https://github.com/IanBertoni/TrustFold"
+kind: cli
+added_at: 2026-12-06
+source:
+  platform: direct
+  url: "https://youtube.com/watch?v={id}"
+  author: null
+  seen_at: 2026-12-01
+promise: "Fixture for the validator trial."
+verification:
+  status: pending
+  checked_at: null
+  commit_sha: null
+  engines: []
+  evidence: {activity: null, license: null, security: null, quality: null}
+verdict: {status: untested, decided_by: null, decided_at: null, notes: null}

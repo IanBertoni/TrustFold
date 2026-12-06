@@ -67,6 +67,7 @@ func TestRuleCoverage(t *testing.T) {
 		"r1-", "r2-", "r3-", "r4-", "r5-", "r6-",
 		"enum-", "additional-property", "missing-required", "format-date-", "format-datetime-",
 		"commit-sha-", "yaml-anchor-", "yaml-duplicate-",
+		"url-placeholder-", "url-reserved-", "url-source-",
 	} {
 		if m, _ := filepath.Glob("testdata/invalid/" + prefix + "*.yaml"); len(m) == 0 {
 			t.Errorf("no invalid fixture for rule %q", prefix)
@@ -86,7 +87,13 @@ func TestSchemaMdExample(t *testing.T) {
 	}
 	_, block, _ := strings.Cut(after, "```yaml\n")
 	block, _, _ = strings.Cut(block, "```")
-	file := filepath.Join(t.TempDir(), "example-tool.yaml")
+	id := ""
+	for _, line := range strings.Split(block, "\n") {
+		if v, ok := strings.CutPrefix(line, "id: "); ok {
+			id = strings.TrimSpace(v)
+		}
+	}
+	file := filepath.Join(t.TempDir(), id+".yaml") // R5: file name follows the example's id
 	if err := os.WriteFile(file, []byte(block), 0o644); err != nil {
 		t.Fatal(err)
 	}

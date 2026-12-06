@@ -1,0 +1,20 @@
+# expect: /repo_url
+schema_version: "0.2.0"
+id: url-placeholder-repo
+name: Fixture
+repo_url: "https://github.com/<owner>/<repo>"
+kind: cli
+added_at: 2026-12-06
+source:
+  platform: direct
+  url: null
+  author: null
+  seen_at: 2026-12-01
+promise: "Fixture for the validator trial."
+verification:
+  status: pending
+  checked_at: null
+  commit_sha: null
+  engines: []
+  evidence: {activity: null, license: null, security: null, quality: null}
+verdict: {status: untested, decided_by: null, decided_at: null, notes: null}

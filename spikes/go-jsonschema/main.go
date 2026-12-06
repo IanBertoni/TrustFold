@@ -213,7 +213,7 @@ func generate(dir string, n int) error {
 	return nil
 }
 
-const pendingTmpl = `schema_version: "0.1.0"
+const pendingTmpl = `schema_version: "0.2.0"
 id: %s
 name: Synthetic Tool %d
 repo_url: "https://github.com/IanBertoni/TrustFold"
@@ -244,7 +244,7 @@ verdict:
   notes: null
 `
 
-const completedTmpl = `schema_version: "0.1.0"
+const completedTmpl = `schema_version: "0.2.0"
 id: %s
 name: Synthetic Tool %d
 repo_url: "https://github.com/IanBertoni/TrustFold"

@@ -1,5 +1,5 @@
 # expect: /verification/status
-schema_version: "0.1.0"
+schema_version: "0.2.0"
 id: r1-fulfilled-without-completed
 name: Fixture
 repo_url: "https://github.com/IanBertoni/TrustFold"

@@ -43,7 +43,7 @@
 
 ## Contratos de datos
 
-- Catálogo: [`docs/schema.md`](docs/schema.md) v0.1.0. Reglas cruzadas R1–R6 obligatorias.
+- Catálogo: [`docs/schema.md`](docs/schema.md) v0.2.0. Tipo U1 (URL verificable) y reglas cruzadas R1–R6 obligatorias.
 - Modelo de verificación: [`docs/verification.md`](docs/verification.md) y ADR-0003.
 
 ## Decisiones vinculantes
@@ -61,6 +61,7 @@
 | [0007](docs/decisions/0007-licencia-de-datos.md) | `catalog/` bajo CC-BY-4.0 (`LICENSE-DATA`) | Aceptada |
 | [0008](docs/decisions/0008-motores-de-evidencia.md) | Scorecard (CLI) + API de GitHub en Fase 1; especialista MCP en Fase 2; motores fuera del pre-commit; API solo vía `api.scorecard.dev` | Aceptada |
 | [0009](docs/decisions/0009-niveles-de-decision.md) | Niveles de decisión A/B/C, delegación y protocolo de gobernanza | Aceptada (por delegación del director) |
+| [0010](docs/decisions/0010-urls-verificables.md) | Tipo U1 "URL verificable" en `schema.md` 0.2.0; el hook la cita sin "etc." | Aceptada (por delegación del director) |
 
 Un ADR en estado "Propuesta" no es vinculante hasta que el director lo apruebe y pase a "Aceptada". Los ADRs nuevos se añaden a esta tabla.
 
@@ -70,7 +71,7 @@ Un ADR en estado "Propuesta" no es vinculante hasta que el director lo apruebe y
 2. **Durante:** las decisiones nuevas se clasifican con `docs/governance.md`. Nivel A → ADR. Nivel B → entrada en `derivations.md` antes de actuar. Cambios de schema: ADR + `schema_version` + fixtures.
 3. **Al terminar:** `/session-end`. Actualiza `progress.md` como tablero, con una sola entrada de bitácora.
 4. **Commits:** solo con aprobación explícita del director y con los hooks de validación pasando. Nunca `--no-verify`.
-5. **Fase actual: 1, alcance aprobado (D-008, por delegación del director).** El trial de ADR-0006 corre en la rama `trial/go-jsonschema` y no se mergea a `main` sin aprobación del director. No se escribe código de producción hasta que el trial esté aprobado y mergeado.
+5. **Fase actual: 1, alcance aprobado (D-008).** El trial de ADR-0006 está aprobado y mergeado (D-018), y es referencia, no producción (`spikes/`). El siguiente entregable es el validador de producción.
 
 ## Prohibiciones duras
 

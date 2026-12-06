@@ -139,3 +139,26 @@ El director delega explícitamente en el agente las preguntas abiertas P1–P6 d
 - Fuentes: ADR-0006 "Dos premisas" (afirmaba que solo R5 necesita código); `schema.md` R4; resultado del trial (`spikes/go-jsonschema/RESULTS.md`).
 - Decisión: R4 (motor de seguridad presente en `engines`) y R5 (id = nombre de archivo, unicidad) se implementan en Go; R1, R2, R3 y R6 en el JSON Schema.
 - Consecuencia: la premisa de ADR-0006 era inexacta para R4. **La decisión del ADR no cambia**, así que no hace falta supersesión. Esta entrada corrige el registro.
+
+---
+
+## Resolución delegada post-trial (2026-12-06)
+
+El director delega explícitamente en el agente, **solo para esta sesión** (ADR-0009), las dos decisiones de Nivel A escaladas tras el trial.
+
+### D-018: Merge de `trial/go-jsonschema` a `main`
+- 2026-12-06 · **Nivel A, aprobado por delegación explícita del director (solo esta sesión)** · Derivable
+- Fuentes: ADR-0006 "Condiciones de aprobación"; D-008 (dos medidas de rendimiento que bloquean); `spikes/go-jsonschema/RESULTS.md`.
+- Evaluación:
+  - Los 4 criterios se cumplen con evidencia reproducible: 55,1 ms < 100; 190,2 ms < 300; suite 251/251; integración sin fallos.
+  - **Primera ejecución de un binario recién compilado: 662–727 ms** (3 binarios nuevos; la segunda ejecución vuelve a unos 190–240 ms). Es el análisis de Windows Defender a un ejecutable nuevo: ocurre **una vez por instalación o actualización**, no una vez por commit. Riesgo aceptado, no bloquea. Otros SO no se midieron: se medirán en la CI de Fase 2.
+  - **Corrección del fixture `missing-required`: legítima.** En JSON Schema, `required` se evalúa sobre el objeto que contiene la propiedad, así que el error en la raíz (`at '': missing property 'promise'`) es correcto según la especificación. El validador rechazó la entrada; lo que estaba mal era la expectativa del fixture. No enmascara ningún bug.
+- Decisión: **merge aprobado**; commit `5b9229f` (`--no-ff`).
+- Consecuencia: `spikes/go-jsonschema/` queda en `main` como referencia ejecutable, no como producción.
+
+### D-019: URLs con marcadores (hallazgo 2 del trial)
+- 2026-12-06 · **Nivel A, aprobado por delegación explícita del director (solo esta sesión)** · Escalable, resuelta → [ADR-0010](0010-urls-verificables.md)
+- Fuentes: `schema.md` 0.1.0; hook de `.claude/settings.json`; `governance.md` §1 (prevalece el contrato sobre el hook); principio 8.
+- Premisa corregida: el brief hablaba de "3 entradas de ejemplo existentes", pero `catalog/` **no existe** (0 entradas). Lo que se ve afectado es 1 ejemplo en `schema.md`, 19 fixtures del trial y el generador sintético. Nada se rompe sin actualizar a la vez.
+- Decisión: opción 4, tipo **U1 "URL verificable"** con una definición cerrada; `schema_version` 0.2.0; el ejemplo pasa a usar datos reales (TrustFold); el hook cita U1 sin "etc."; 3 fixtures nuevos.
+- Verificación: tests del trial en verde (4 válidos + 18 inválidos + ejemplo extraído del documento). Rendimiento con 0.2.0: 59,8 ms / 199,3 ms.

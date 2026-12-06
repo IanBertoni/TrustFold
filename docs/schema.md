@@ -1,6 +1,6 @@
 # Schema del catálogo — fuente de verdad
 
-- **Versión del schema:** `0.1.0` (borrador, Fase 0)
+- **Versión del schema:** `0.2.0` (Fase 1). Historial: 0.1.0 (Fase 0) → 0.2.0 regla U1 de URL verificable ([ADR-0010](decisions/0010-urls-verificables.md)).
 - **Estado:** este documento **es** el contrato. El validador de Fase 1 (JSON Schema + reglas cruzadas) se genera a partir de aquí. Si el validador y este documento discrepan, manda este documento y el validador es un bug.
 - Cualquier cambio a este archivo requiere un ADR y subir `schema_version`.
 
@@ -11,16 +11,29 @@
 - `<id>` del nombre de archivo == campo `id`.
 - **No se permiten campos no definidos aquí** (`additionalProperties: false`).
 
+## Tipos
+
+### U1: URL verificable
+
+Aplica a `repo_url` y a `source.url` cuando no es `null`. Una URL cumple U1 si:
+
+1. Empieza por `https://`.
+2. El host está en minúsculas y solo usa `[a-z0-9.-]`, con puerto opcional (`:443`). Sin usuario ni contraseña.
+3. No contiene espacios ni los caracteres `<`, `>`, `{`, `}` (marcadores de plantilla).
+4. El host **no** es un nombre reservado para ejemplos o pruebas (RFC 2606 / RFC 6761): `example.com`, `example.net`, `example.org` (y subdominios), los TLD `.example`, `.test`, `.invalid` y `.localhost`, ni `localhost`.
+
+U1 garantiza que la URL **no es un marcador**. Que **existe** lo garantiza la verificación, no el validador.
+
 ## Campos
 
 ### Raíz
 
 | Campo | Tipo | Oblig. | Reglas |
 |---|---|---|---|
-| `schema_version` | string | sí | SemVer. Debe ser `0.1.0` mientras rija esta versión. |
+| `schema_version` | string | sí | SemVer. Debe ser `0.2.0` mientras rija esta versión. |
 | `id` | string | sí | kebab-case `^[a-z0-9]+(-[a-z0-9]+)*$`, único en el catálogo, ≤ 64 caracteres. |
 | `name` | string | sí | Nombre legible, 1–80 caracteres. |
-| `repo_url` | string (URL) | sí | `https://`, URL canónica del repositorio. **Debe existir y haber sido comprobada**; jamás inventada ni deducida. |
+| `repo_url` | string (URL) | sí | URL canónica del repositorio. Debe cumplir **U1** (ver "Tipos"). Proceso: debe haberse comprobado que existe (paso 2 de la verificación); jamás inventada ni deducida. |
 | `kind` | enum | sí | `mcp-server` · `claude-code-plugin` · `skill` · `subagent` · `cli` · `library` · `other` |
 | `compatible_agents` | lista de string | no | Valores libres en minúscula, ej. `claude-code`, `cursor`. Declarado por la fuente o el README, no supuesto. |
 | `tags` | lista de string | no | kebab-case, ≤ 10 elementos. |
@@ -35,7 +48,7 @@
 | Campo | Tipo | Oblig. | Reglas |
 |---|---|---|---|
 | `platform` | enum | sí | `youtube` · `instagram` · `tiktok` · `x` · `linkedin` · `blog` · `direct` · `other` |
-| `url` | string (URL) \| null | sí | URL real del contenido. Si no se conserva, `null`. **Nunca inventada.** |
+| `url` | string (URL) \| null | sí | URL real del contenido; si no es `null`, cumple **U1**. Si no se conserva, `null`. **Nunca inventada.** |
 | `author` | string \| null | sí | Autor o canal tal como aparece en la fuente; `null` si se desconoce. |
 | `seen_at` | fecha | sí | `YYYY-MM-DD`. |
 
@@ -84,23 +97,25 @@ El validador debe rechazar la entrada si se incumple cualquiera:
 5. **R5:** `id` coincide con el nombre del archivo y es único.
 6. **R6:** `verification.evidence.activity.archived = true` ⇒ `verdict.status ∉ {fulfilled}` salvo que `notes` mencione explícitamente el archivado (cumple, pero hay que saber que no habrá mantenimiento).
 
-## Ejemplo (plantilla; los `<...>` son marcadores, no datos)
+## Ejemplo (datos reales: TrustFold describiéndose a sí mismo, sin evidencia todavía)
+
+El ejemplo debe validar siempre con las mismas reglas que el catálogo (principio 8), así que no usa marcadores.
 
 ```yaml
-schema_version: "0.1.0"
-id: example-tool
-name: Example Tool
-repo_url: "https://github.com/<owner>/<repo>"
-kind: mcp-server
+schema_version: "0.2.0"
+id: trustfold
+name: TrustFold
+repo_url: "https://github.com/IanBertoni/TrustFold"
+kind: cli
 compatible_agents: [claude-code]
-tags: [search]
+tags: [mcp, supply-chain]
 added_at: 2026-12-06
 source:
-  platform: youtube
-  url: null            # no se conservó el enlace: null, nunca inventado
-  author: "<canal>"
-  seen_at: 2026-12-01
-promise: "Permite al agente buscar en la documentación local sin indexado previo."
+  platform: direct
+  url: null            # descubierto directamente, sin contenido de origen: null, nunca inventado
+  author: null
+  seen_at: 2026-12-06
+promise: "Cataloga herramientas para agentes de IA con evidencia automática de salud técnica y un veredicto humano sobre si cumplen lo que prometen."
 verification:
   status: pending
   checked_at: null

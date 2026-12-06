@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://trustfold.local/schema/catalog-entry/0.1.0",
-  "title": "TrustFold catalog entry (trial translation of docs/schema.md v0.1.0)",
+  "$id": "https://trustfold.local/schema/catalog-entry/0.2.0",
+  "title": "TrustFold catalog entry (trial translation of docs/schema.md v0.2.0)",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "id", "name", "repo_url", "kind", "added_at", "source", "promise", "verification", "verdict"],
   "properties": {
-    "schema_version": { "const": "0.1.0" },
+    "schema_version": { "const": "0.2.0" },
     "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 64 },
     "name": { "type": "string", "minLength": 1, "maxLength": 80 },
     "repo_url": { "$ref": "#/$defs/httpsUrl" },
@@ -47,7 +47,12 @@
     }
   ],
   "$defs": {
-    "httpsUrl": { "type": "string", "pattern": "^https://\\S+$" },
+    "httpsUrl": {
+      "$comment": "U1 (schema.md 0.2.0, ADR-0010)",
+      "type": "string",
+      "pattern": "^https://[a-z0-9.-]+(:[0-9]+)?(/[^\\s<>{}]*)?$",
+      "not": { "pattern": "^https://([a-z0-9-]+\\.)*(example\\.(com|net|org)|[a-z0-9-]+\\.(example|test|invalid|localhost)|localhost)(:[0-9]+)?(/|$)" }
+    },
     "date": { "type": "string", "format": "date" },
     "nullableDateTime": { "oneOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }] },
     "verification": {
