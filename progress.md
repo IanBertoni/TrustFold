@@ -5,7 +5,7 @@
 ## Milestone actual
 
 **Fase 1: Validador, CLI y primeras entradas. ALCANCE APROBADO (2026-12-06, por delegación explícita del director; [D-008](docs/decisions/derivations.md)).**
-En curso: trial de Go + JSON Schema en la rama `trial/go-jsonschema`. No se mergea a `main` sin aprobación del director.
+**Trial de Go + JSON Schema: PASA** (rama `trial/go-jsonschema`; [RESULTS.md](spikes/go-jsonschema/RESULTS.md)). **Esperando aprobación del director para mergear a `main`.**
 Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-016).
 Repositorio: https://github.com/IanBertoni/TrustFold
 
@@ -45,7 +45,7 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 
 | # | Condición | Criterio medible | Estado |
 |---|---|---|---|
-| 1 | **Trial Go + JSON Schema (bloqueante, ≤ 1 día)**, ADR-0006 + D-008 | JSON Schema: `santhosh-tekuri/jsonschema/v6` (reserva `google/jsonschema-go`). YAML: `go.yaml.in/yaml/v4` (D-012; reserva v3). **Rendimiento, las dos bloquean:** (a1) catálogo real < 100 ms; (a2) 500 entradas sintéticas < 300 ms. Mediana de 10 ejecuciones, binario incluido. **Capability:** casos de `$ref`, `oneOf`, `anyOf`, `patternProperties` del JSON-Schema-Test-Suite 2020-12. **Integración:** schema real de `schema.md` (R1–R6, enums, `additionalProperties`, `format` en modo aserción), anclas y alias rechazados. Si cualquiera falla: parar, y el fallback va en un ADR de supersesión. | En curso |
+| 1 | **Trial Go + JSON Schema (bloqueante, ≤ 1 día)**, ADR-0006 + D-008 | JSON Schema: `santhosh-tekuri/jsonschema/v6` (reserva `google/jsonschema-go`). YAML: `go.yaml.in/yaml/v4` (D-012; reserva v3). **Rendimiento, las dos bloquean:** (a1) catálogo real < 100 ms; (a2) 500 entradas sintéticas < 300 ms. Mediana de 10 ejecuciones, binario incluido. **Capability:** casos de `$ref`, `oneOf`, `anyOf`, `patternProperties` del JSON-Schema-Test-Suite 2020-12. **Integración:** schema real de `schema.md` (R1–R6, enums, `additionalProperties`, `format` en modo aserción), anclas y alias rechazados. Si cualquiera falla: parar, y el fallback va en un ADR de supersesión. | **PASA**: 55,1 ms / 190,2 ms; suite 251/251; integración 19/19 fixtures + ejemplo. Pendiente del merge |
 | 2 | **Hostname de la API de Scorecard**, ADR-0008 | Confirmado y versionado en ADR-0008: `api.scorecard.dev` (ambos responden HTTP 200; el README oficial solo cita este). | **Hecho** (2026-12-06) |
 | 3 | **README actualizado antes del commit de cierre** | README refleja ADRs 0006–0008 sin prometer nada fuera de ellos. | **Hecho** (en este commit) |
 
@@ -82,6 +82,8 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 
 ## Preguntas abiertas
 
+- **(Nivel A, director) URLs con marcadores:** `schema.md` no las prohíbe formalmente, pero el hook de Fase 0 sí. El trial sigue al contrato. ¿Se añade la prohibición a `schema.md` (ADR + `schema_version` + cambiar el ejemplo, que hoy usa `<owner>/<repo>`)?
+
 - **`forge verify`:** ningún proyecto encontrado coincide con la descripción del brief. ¿Tiene el director la URL exacta? (ADR-0008)
 - **HarnessKit:** se confirmaron 18 reglas (no 20) y un score 0–100, pero no la fórmula; descartado como motor por opacidad (ADR-0008).
 - **`mcp-trust`:** existe (`SteveMonsway/mcp-trust`, v0.5.3); falta confirmar licencia y salida JSON. Hay otro proyecto distinto con el mismo nombre.
@@ -94,3 +96,4 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 - **2026-12-06, decisiones pre-Fase 1.** Investigación web de motores; ADRs 0006 (Go), 0007 (CC-BY-4.0 para datos + `LICENSE-DATA` canónico) y 0008 (Scorecard) propuestos; sección "Decisiones vinculantes" en CLAUDE.md. Sin commit. Siguiente: aprobación del director.
 - **2026-12-06, apertura de Fase 1.** Director aprueba ADRs 0006–0008 con condiciones; integradas en los ADRs y en "Próximo paso". Hostname de Scorecard confirmado. README actualizado. Siguiente: aprobación final del alcance y spike de Go.
 - **2026-12-06, gobernanza.** Dry-run del protocolo (7 derivaciones). Por delegación del director: alcance de Fase 1 aprobado (D-008), E1–E6 resueltas (ADR-0009, `governance.md`, `dependencies.md`, `derivations.md`, principios 7 y 8, caducidad por motor). Go 1.27.4 instalado. Siguiente: trial en `trial/go-jsonschema`.
+- **2026-12-06, trial.** Pasa las 4 medidas (rendimiento 55,1 / 190,2 ms; suite 251/251; integración completa). Hallazgos: R4 en código (D-017); discrepancia entre el hook y el contrato sobre URLs con marcadores (Nivel A, abierta). Siguiente: aprobación del merge por el director.

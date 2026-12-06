@@ -129,3 +129,13 @@ El director delega explícitamente en el agente las preguntas abiertas P1–P6 d
 - 2026-12-06 · Nivel A delegado · **Aceptada con modificaciones**
 - Modificación: el registro es **`docs/decisions/derivations.md`** (Markdown, legible en GitHub y enlazable por ancla), no `derivations.log`. Formato e índice en `governance.md` §5.
 - Texto: [`docs/governance.md`](../governance.md) completo.
+
+---
+
+## Trial de Fase 1 (2026-12-06)
+
+### D-017: R4 no se puede expresar en JSON Schema
+- 2026-12-06 · **Nivel B** (implementación dentro de ADR-0006; no cambia la decisión) · Derivable
+- Fuentes: ADR-0006 "Dos premisas" (afirmaba que solo R5 necesita código); `schema.md` R4; resultado del trial (`spikes/go-jsonschema/RESULTS.md`).
+- Decisión: R4 (motor de seguridad presente en `engines`) y R5 (id = nombre de archivo, unicidad) se implementan en Go; R1, R2, R3 y R6 en el JSON Schema.
+- Consecuencia: la premisa de ADR-0006 era inexacta para R4. **La decisión del ADR no cambia**, así que no hace falta supersesión. Esta entrada corrige el registro.

@@ -8,8 +8,8 @@ Las cifras de evidencia son una **foto del 2026-12-06** (API de GitHub vía `gh`
 
 | Módulo | Versión | Propósito | Licencia | Evidencia (2026-12-06) | Deps transitivas | Decisión |
 |---|---|---|---|---|---|---|
-| `github.com/santhosh-tekuri/jsonschema/v6` | v6.0.3 (2026-08-06) | Validación JSON Schema 2020-12 | Apache-2.0 | No archivado; último push 2026-12-06; 1 304 ★; 49 issues abiertas | `golang.org/x/text` (+ `regexp2` solo en sus tests) | Elegida en las condiciones de ADR-0006; confirmación pendiente del trial |
-| `go.yaml.in/yaml/v4` | v4.0.0 (2026-11-04, tras 9 RCs) | Parser YAML con árbol de nodos (detección de anclas y alias) | Apache-2.0 | `yaml/go-yaml`: fork mantenido por la organización YAML; no archivado; último push 2026-12-06 | **Ninguna** | Elegida (D-012); confirmación pendiente del trial |
+| `github.com/santhosh-tekuri/jsonschema/v6` | v6.0.3 (2026-08-06) | Validación JSON Schema 2020-12 | Apache-2.0 | No archivado; último push 2026-12-06; 1 304 ★; 49 issues abiertas | `golang.org/x/text` (+ `regexp2` solo en sus tests) | Elegida en las condiciones de ADR-0006; **confirmada por el trial** (251/251 en la suite; ver `spikes/go-jsonschema/RESULTS.md`) |
+| `go.yaml.in/yaml/v4` | v4.0.0 (2026-11-04, tras 9 RCs) | Parser YAML con árbol de nodos (detección de anclas y alias) | Apache-2.0 | `yaml/go-yaml`: fork mantenido por la organización YAML; no archivado; último push 2026-12-06 | **Ninguna** | Elegida (D-012); **confirmada por el trial** (anclas, alias y claves duplicadas rechazadas; `yes` como string) |
 
 ### Alternativas descartadas (YAML)
 

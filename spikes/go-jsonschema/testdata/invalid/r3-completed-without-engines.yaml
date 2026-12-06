@@ -1,0 +1,24 @@
+# expect: /verification/engines
+schema_version: "0.1.0"
+id: r3-completed-without-engines
+name: Fixture
+repo_url: "https://github.com/IanBertoni/TrustFold"
+kind: cli
+added_at: 2026-12-06
+source:
+  platform: direct
+  url: null
+  author: null
+  seen_at: 2026-12-01
+promise: "Fixture for the validator trial."
+verification:
+  status: completed
+  checked_at: 2026-12-06T12:00:00Z
+  commit_sha: d9ace59d9ace59d9ace59d9ace59d9ace59d9ace
+  engines: []
+  evidence:
+    activity: {last_commit_at: 2026-12-06T10:00:00Z, archived: false, open_issues: 3}
+    license: {spdx_id: Apache-2.0, osi_approved: true}
+    security: {score: 7.5, score_scale: "0-10", engine: ossf-scorecard, findings: []}
+    quality: null
+verdict: {status: untested, decided_by: null, decided_at: null, notes: null}
