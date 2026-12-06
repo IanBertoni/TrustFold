@@ -235,3 +235,34 @@ El director delega explícitamente en el agente, **solo para esta sesión**, la 
 - 2026-12-06 · Nivel B (trial dentro de ADR-0008; el merge a `main` y la integración necesitan aprobación) · Derivable
 - Resultado: **viable**. Scorecard v5.7.0 (checksum verificado): 5,8 s / ~35 s / ~39 s por repo según la historia de PRs; ~70 llamadas REST por ejecución. Hostname de la API confirmado: `api.scorecard.dev` (ambos sirven los mismos datos; el README solo cita ese), pero la API no cubre ninguno de los 3 repos, lo que confirma el uso de la CLI. Determinismo: score, `checks[].score` y `reason` idénticos entre ejecuciones; `details` cambia de orden, así que el mapeo no lo usa. El mapeo (`spikes/scorecard/mapping.go`) da bloques idénticos entre ejecuciones y válidos para el validador de producción.
 - Pendiente para la integración: fijar el umbral de hallazgos (propuesta: `< 5`, más cualquier vulnerabilidad); decidir si `summary` incluye `reason`.
+
+---
+
+## Resolución delegada post-trial de Scorecard e integración de `verify` (2026-12-06)
+
+El director delega explícitamente en el agente, **solo para esta sesión**: el merge del trial, el umbral de hallazgos y el idioma del resumen.
+
+### D-030: Merge de `trial/scorecard` a `main`
+- 2026-12-06 · **Nivel A, aprobado por delegación explícita del director (solo esta sesión)** · Derivable
+- Evaluación con los criterios de ADR-0008:
+  - salidas reproducibles (score, `checks[].score` y `reason` idénticos entre 2 ejecuciones × 3 repos; `details` solo cambia de orden);
+  - hostname confirmado (`api.scorecard.dev`);
+  - mapeo determinista;
+  - versión fijada (v5.7.0, checksum verificado).
+- Los 404 de la API son la razón de usar la CLI, no un fallo del trial.
+- **Riesgo de tiempo** (5–40 s, según la historia de PRs): aceptable para un comando bajo demanda que avisa de la duración.
+- **Rate limit:** ver D-032.
+- **Tokens:** no basta con haberlos buscado una vez. Se añadió un test sobre los fixtures (`TestFixturesContainNoTokens`), y el mapeo de producción **rechaza** cualquier salida con un patrón de token y redacta el stderr de Scorecard.
+- Decisión: merge `b694f28` (`--no-ff`).
+
+### D-031: Diseño de `trustfold verify`
+- 2026-12-06 · **Nivel B** (implementación dentro de ADR-0008/0012/0013)
+- **No escribe el catálogo:** imprime el bloque. Mantiene el principio 3 (quien verifica no escribe) y ADR-0012 (las escrituras van por Write + hook). El agente principal ejecuta el binario; el `verifier` revisa la salida en solo lectura.
+- **Conciliación con el brief:** el brief pedía `pending` cuando Scorecard falla; ADR-0008 (vinculante, no delegado) dice `failed`. Se cumplen los dos: la entrada **se queda como estaba** (`pending` si es nueva) porque `verify` no escribe, y la salida es un bloque `failed` con aviso y código 1. Si ni siquiera hay hechos de GitHub, no se imprime ningún bloque (código 2). En ningún caso se inventa evidencia: un `failed` no puede respaldar un veredicto positivo (R1, comprobado en vivo).
+- **Binario de Scorecard:** antes de ejecutarlo se comprueba su SHA-256, fijado para 6 plataformas. Los hashes se calcularon a partir de los tarballs de la release v5.7.0 tras verificarlos contra `scorecard_checksums.txt`.
+- **Hechos de GitHub:** `open_issues` por la búsqueda `type:issue` (el `open_issues_count` de GitHub incluye PRs). `has_tests` y `osi_approved` se **omiten**: lo desconocido no es `false`, y no hay una lista OSI verificada embebida. `contributors_90d` va en `null`.
+
+### D-032: Estrategia de rate limit de `verify`
+- 2026-12-06 · **Nivel B**
+- Consulta previa de `/rate_limit` (no consume cuota); se niega a arrancar con menos de 150 llamadas restantes e indica la hora de `reset`.
+- Sin caché ni lotes en Fase 1 (deuda; caché propuesta por (`repo`, `commit_sha`, versiones)).

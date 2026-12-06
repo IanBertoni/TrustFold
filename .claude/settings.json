@@ -29,7 +29,8 @@
       "Edit(/cmd/trustfold/**)",
       "Edit(/internal/validator/**)",
       "Edit(/scripts/hooks/**)",
-      "Edit(/scripts/git-hooks/**)"
+      "Edit(/scripts/git-hooks/**)",
+      "Edit(/internal/evidence/**)"
     ],
     "deny": [
       "Bash(git push --force*)",

@@ -14,7 +14,7 @@ Lee primero `docs/verification.md` y `docs/schema.md` (bloque `verification`), y
 - **No emites veredicto.** No digas si la herramienta "cumple" o "es recomendable".
 - **No inventes datos.** Un dato que no obtuviste de una fuente consultada queda `null`. Una URL que no abriste no aparece.
 - No ejecutas código del repositorio evaluado.
-- En Fase 0 no hay motores integrados: si no puedes obtener un dato de la API o de la página del repositorio, déjalo `null` y marca `status: pending`. Nunca `completed` sin un `commit_sha` real.
+- Fase 1: la evidencia la produce `bin/trustfold verify` (lo ejecuta el agente principal; tú no tienes Bash). Tu trabajo es revisar ese bloque, no rehacerlo: nunca cambies un score, hallazgo, fecha o SHA. Si no hay bloque, la verificación queda en `pending`. Nunca `completed` sin un `commit_sha` real.
 
 ## Formato de salida
 

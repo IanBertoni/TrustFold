@@ -37,6 +37,7 @@
 | `LICENSE`, `LICENSE-DATA` | Textos legales canónicos (Apache-2.0 código; CC-BY-4.0 datos) | **Nunca editar** |
 | `catalog/tools/<id>.yaml` | Entradas (desde Fase 1) | Solo con **Write** de la entrada completa vía `/add-tool`; el hook valida con el binario y bloquea Edit/MultiEdit (ADR-0012) |
 | `cmd/trustfold/`, `internal/validator/` | Validador de producción (`trustfold validate`, `trustfold hook claude`) y su JSON Schema | Requiere aprobación (`ask`); tests en verde; cambios de reglas solo junto con `schema.md` (ADR-0011) |
+| `internal/evidence/` | `trustfold verify`: Scorecard (binario comprobado por hash) + API de GitHub → bloque `verification` (ADR-0013). **No escribe el catálogo** | Requiere aprobación (`ask`); tests en verde; cambiar la regla o la tabla de riesgos sube `MappingVersion` (D-015) |
 | `scripts/hooks/`, `scripts/git-hooks/` | Hook de Claude Code y `pre-commit` de git, ambos versionados | Requiere aprobación (`ask`); endurecer es Nivel B y relajar es Nivel A |
 | `spikes/` | Trials desechables (referencia, no producción) | No usar como dependencia |
 | `bin/` | Binario compilado (ignorado por git) | `go build -o bin/trustfold ./cmd/trustfold` |
@@ -48,7 +49,7 @@
 ## Contratos de datos
 
 - Catálogo: [`docs/schema.md`](docs/schema.md) v0.2.0. Tipo U1 (URL verificable) y reglas cruzadas R1–R6 obligatorias. Validador: `internal/validator`, en coherencia con el documento mediante los tests de ADR-0011.
-- **Setup por clon:** `go build -o bin/trustfold ./cmd/trustfold` y `git config core.hooksPath scripts/git-hooks`.
+- **Setup por clon:** `go build -o bin/trustfold ./cmd/trustfold` y `git config core.hooksPath scripts/git-hooks`. Para `verify`: Scorecard v5.7.0 (en el PATH o con `TRUSTFOLD_SCORECARD`) y `GITHUB_AUTH_TOKEN="$(gh auth token)"`.
 - Modelo de verificación: [`docs/verification.md`](docs/verification.md) y ADR-0003.
 
 ## Decisiones vinculantes
@@ -69,6 +70,7 @@
 | [0010](docs/decisions/0010-urls-verificables.md) | Tipo U1 "URL verificable" en `schema.md` 0.2.0; el hook la cita sin "etc." | Aceptada (por delegación del director) |
 | [0011](docs/decisions/0011-coherencia-schema-validador.md) | JSON Schema a mano + tests de coherencia anclados en `schema.md` (supera parcialmente a 0006) | Aceptada (por delegación del director) |
 | [0012](docs/decisions/0012-escritura-en-catalogo.md) | Sin `deny` en `catalog/`; el hook determinista bloquea Edit/MultiEdit y valida Write; el `pre-commit` es la segunda capa | Aceptada (por delegación del director) |
+| [0013](docs/decisions/0013-mapeo-scorecard.md) | Mapeo de Scorecard: hallazgos ponderados por riesgo (Critical/High < 10, Medium/Low < 5) y texto original de Scorecard; versión de mapeo en `engines` | Aceptada (por delegación del director) |
 
 Un ADR en estado "Propuesta" no es vinculante hasta que el director lo apruebe y pase a "Aceptada". Los ADRs nuevos se añaden a esta tabla.
 

@@ -1,4 +1,4 @@
-// Command trustfold: catalog tooling. Phase 1 only implements `validate` and the
+// Command trustfold: catalog tooling. Phase 1 implements `validate`, `verify` and the
 // Claude Code hook mode; list/show/search come later (progress.md).
 package main
 
@@ -16,6 +16,7 @@ import (
 
 const usage = `usage:
   trustfold validate [dir]   validate catalog entries (default: catalog/tools)
+  trustfold verify <id|url>  print a verification block (Scorecard + GitHub API); never writes the catalog
   trustfold hook claude      Claude Code PreToolUse(Write) hook; reads the hook JSON on stdin`
 
 func main() {
@@ -27,6 +28,8 @@ func main() {
 			dir = args[1]
 		}
 		os.Exit(runValidate(dir))
+	case len(args) >= 1 && args[0] == "verify":
+		os.Exit(runVerify(args[1:]))
 	case len(args) == 2 && args[0] == "hook" && args[1] == "claude":
 		if err := runClaudeHook(os.Stdin); err != nil {
 			fmt.Fprintln(os.Stderr, "TrustFold validator blocked this write:", err)

@@ -18,3 +18,12 @@ Las cifras de evidencia son una **foto del 2026-12-06** (API de GitHub vía `gh`
 | `gopkg.in/yaml.v3` (`go-yaml/yaml`) | **Repositorio archivado** (último push 2025-04-01). Una herramienta de supply chain no debe empezar con una dependencia abandonada. |
 | `go.yaml.in/yaml/v3` v3.0.6 | Línea mantenida (rama v3 activa en 2026-10-13), sin dependencias. **Reserva**: si v4 falla en el trial, se usa esta, con la misma API de nodos. |
 | `github.com/goccy/go-yaml` v1.19.2 | MIT, sin dependencias, activo. Descartada por no aportar nada que necesitemos sobre `go.yaml.in` y por estar fuera de la organización que mantiene la especificación. Viable si las dos anteriores fallan. |
+
+## Herramientas externas en tiempo de ejecución (no son módulos Go)
+
+| Herramienta | Versión | Propósito | Licencia | Verificación | Decisión |
+|---|---|---|---|---|---|
+| OpenSSF Scorecard | **v5.7.0** (2026-11-19) | Motor de evidencia de `trustfold verify` (ADR-0008) | Apache-2.0 | Tarball verificado contra `scorecard_checksums.txt` de la release; **SHA-256 del binario fijado por plataforma** en `internal/evidence/scorecard.go` (6 plataformas, D-031) | En producción. No se versiona en el repo (85 MB); el usuario lo instala y `verify` lo comprueba |
+| API REST de GitHub | `2022-11-28` (`X-GitHub-Api-Version`) | Hechos de actividad, licencia y calidad | — | Token del usuario (`GITHUB_AUTH_TOKEN`) | En producción |
+
+`internal/evidence` no añade módulos Go: usa la stdlib y `go.yaml.in/yaml/v4` (ya registrado).

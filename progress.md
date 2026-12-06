@@ -5,9 +5,9 @@
 ## Milestone actual
 
 **Fase 1: Validador, CLI y primeras entradas. ALCANCE APROBADO (2026-12-06, por delegación explícita del director; [D-008](docs/decisions/derivations.md)).**
-**Trial de Go + JSON Schema: aprobado y mergeado a `main`** (D-018, por delegación; [RESULTS.md](spikes/go-jsonschema/RESULTS.md)). **Validador de producción: en `main`** (`internal/validator`, `cmd/trustfold`; ADR-0011, D-020–D-023). **D-022 resuelto** con ADR-0012: `/add-tool` puede escribir; el hook determinista valida. **Trial de Scorecard: VIABLE** (rama `trial/scorecard`, [RESULTS.md](spikes/scorecard/RESULTS.md), D-029). **Esperando aprobación del director para el merge y la integración.**
+**Trial de Go + JSON Schema: aprobado y mergeado a `main`** (D-018, por delegación; [RESULTS.md](spikes/go-jsonschema/RESULTS.md)). **Validador de producción: en `main`** (`internal/validator`, `cmd/trustfold`; ADR-0011, D-020–D-023). **D-022 resuelto** con ADR-0012: `/add-tool` puede escribir; el hook determinista valida. **Trial de Scorecard: mergeado** (D-030). **`trustfold verify` en `main`** (ADR-0013, D-031, D-032): Scorecard v5.7.0 comprobado por hash + API de GitHub; probado en vivo sobre `yaml/go-yaml`. **Siguiente: las 3 entradas reales vía `/add-tool`.**
 Contrato: `schema.md` **0.2.0** con el tipo U1 "URL verificable" (ADR-0010).
-Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-029).
+Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-032).
 Repositorio: https://github.com/IanBertoni/TrustFold
 
 ## Hecho
@@ -48,8 +48,11 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 11. **`setup` manual por clon** (`go build`, `core.hooksPath`), documentado en `CLAUDE.md` y en el README; debe ir también a `CONTRIBUTING.md`.
 12. **Secretos en campos de texto libre** (`promise`, `notes`, `name`): pasarían la validación (ADR-0012, riesgo residual). Valorar un escaneo de patrones de secretos en el validador.
 13. **Bash puede recompilar `bin/trustfold`** con un validador debilitado (D-024, residual): la defensa completa es la CI de Fase 2, que compila desde el código fuente.
-14. **Rate limit de GitHub para `verify`:** ~70 llamadas REST por repo, así que unas 60–70 verificaciones por hora y token. La re-verificación en lote (D-015) debe respetar `reset`.
-15. **Binario de Scorecard de 85 MB** como requisito de usuario de `verify` (no versionado); `verify` debe comprobar la versión y explicar cómo instalarlo.
+14. **Rate limit de GitHub para `verify`:** mitigado con una consulta previa de `/rate_limit` (mínimo 150; D-032). **Sin caché ni lotes** (deuda): unas 60 verificaciones por hora y token; la re-verificación del catálogo (D-015) va en ventanas de una hora.
+15. **Binario de Scorecard de 85 MB** como requisito de usuario de `verify` (no versionado; se comprueba su SHA-256 por plataforma, D-031). Falta documentar la instalación en `CONTRIBUTING.md`.
+16. **`has_tests` y `osi_approved` se omiten** en la evidencia (desconocido no es `false`, D-031). Valorar una lista OSI verificada y una heurística de tests documentada.
+17. **El README dice que la integración de Scorecard "no está disponible"**, ya falso. Corregirlo es promesa pública (Nivel A) y esta delegación no lo cubría: **pendiente del director**.
+18. **`/add-tool` y `/verify` con `trustfold verify`, sin probar de extremo a extremo con los subagentes**: se probará con la primera entrada real.
 
 ## Próximo paso: alcance de Fase 1 (aprobado, D-008)
 
@@ -68,7 +71,8 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 0. ~~**Trial**~~ **Hecho y mergeado** (D-018).
 1. ~~Validador de producción~~ **Hecho** (ADR-0011, D-020–D-023), salvo la prueba en vivo del hook (deuda 9).
    - D-022 resuelto (ADR-0012).
-2. **← SIGUIENTE. Trial hecho (D-029, viable; pendiente de aprobación). Integración `verify` con OpenSSF Scorecard (versión fijada) + API de GitHub** (ADR-0008): tabla de mapeo versionada, tests con salidas grabadas y degradación a `failed`.
+2. ~~Integración `verify`~~ **Hecho** (ADR-0013, D-030–D-032): `bin/trustfold verify <id|url>` imprime el bloque, no escribe; degradación a `failed` o sin bloque; consulta previa del rate limit.
+   - **← SIGUIENTE: entregable 4 (3 entradas reales vía `/add-tool`)**, antes que la CLI completa: la CLI sin entradas no tiene nada que listar, y las entradas son la prueba real de todo el flujo (hook en vivo, `verify`, `curator`).
 3. **CLI de solo lectura:** `list`, `show`, `search`, `validate` (ADR-0004).
 4. **Tres entradas reales** vía `/add-tool`, con veredicto humano en al menos una.
 5. **`CONTRIBUTING.md`** con licencias por ámbito (ADR-0007), la forma de atribución y la política de dependencias (D-010).
@@ -104,6 +108,9 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 | README actualizado al estado real (por delegación) | [D-026](docs/decisions/derivations.md) |
 | Alias de rutas de Windows y rutas no absolutas en el hook (seguridad, Nivel B) | [D-027, D-028](docs/decisions/derivations.md) |
 | Trial de Scorecard: viable; mapeo determinista propuesto | [D-029](docs/decisions/derivations.md) |
+| Merge del trial de Scorecard (por delegación) | [D-030](docs/decisions/derivations.md) |
+| Umbral ponderado por riesgo y texto original de Scorecard (por delegación) | [0013](docs/decisions/0013-mapeo-scorecard.md) |
+| `verify` no escribe; binario por hash; rate limit previo (Nivel B) | [D-031, D-032](docs/decisions/derivations.md) |
 
 ## Preguntas abiertas
 
@@ -124,3 +131,4 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 - **2026-12-06, validador de producción.** Por delegación: ADR-0011 (tests anclados en lugar de generación; supera en parte a 0006). `cmd/trustfold` + `internal/validator`, unicidad de `id`, hook de comando, `pre-commit` versionado. Los 5 criterios se cumplen (48,0 / 186,9 ms; fixtures; unicidad; `<owner>` bloqueado; bypass por Bash bloqueado). Hallazgo D-022: el `deny` bloquea Write en `catalog/`. Siguiente: el director resuelve D-022 y luego Scorecard.
 - **2026-12-06, seguridad + D-022 + README.** 5 hallazgos de seguridad corregidos (D-024), más un bypass propio por nombres 8.3 encontrado por los tests. Por delegación: ADR-0012 (sin `deny`; hook determinista sobre Write/Edit/MultiEdit; Write válido aceptado en vivo) y README al estado real (D-026). Hook en vivo pendiente para la siguiente sesión. Siguiente: trial de Scorecard.
 - **2026-12-06, seguridad (D-027, D-028) + trial de Scorecard.** Dos diferenciales más de rutas de Windows cerrados en el hook (alias `catalog.`, streams `:` y `\?` con identidad de archivo; rutas no absolutas rechazadas). Trial de Scorecard v5.7.0 viable: tiempos, fixtures (3 repos × 2 ejecuciones), hostname `api.scorecard.dev`, mapeo determinista que valida con el validador de producción. Siguiente: aprobación del merge del trial y luego la integración de `verify`.
+- **2026-12-06, integración de `verify`.** Por delegación: merge del trial de Scorecard (D-030), ADR-0013 (umbral ponderado por riesgo elegido con los datos reales; texto original en inglés). `internal/evidence` + `trustfold verify`: real sobre `yaml/go-yaml` en 40 s → `completed` y validado; timeout, binario falso, repo inexistente y host no GitHub degradan como está diseñado; un `failed` con veredicto `fulfilled` lo rechaza R1. Siguiente: prueba del hook en vivo (primera tarea) y 3 entradas reales.

@@ -3,25 +3,23 @@ name: verification-procedure
 description: Procedimiento estándar de TrustFold para reunir evidencia automática sobre un repositorio (actividad, licencia, seguridad, calidad) y volcarla en el bloque `verification` del schema. Úsala al verificar cualquier URL de herramienta para agentes (MCP, plugin, skill).
 ---
 
-# Procedimiento de verificación (Fase 0: manual y asistido)
+# Procedimiento de verificación (Fase 1: `trustfold verify`)
 
-Contrato de salida: bloque `verification` de `docs/schema.md`. Modelo: `docs/verification.md`.
-
-> Fase 0: no hay motores integrados. Este procedimiento solo usa metadatos públicos que puedas **consultar de verdad**. En Fase 1 cada paso se sustituirá por un motor (ver los candidatos en `docs/verification.md`) y esta skill se actualizará.
+Contrato de salida: bloque `verification` de `docs/schema.md`. Modelo y degradación: `docs/verification.md`. Mapeo: ADR-0013.
 
 ## Pasos
 
 1. **Normalizar la URL.** Quita fragmentos, `/tree/...` y parámetros. Si no es un repositorio (es un vídeo, una landing), detente y pide la URL del repositorio a la persona. No la busques ni la deduzcas.
-2. **Confirmar que existe.** Abre la página o `https://api.github.com/repos/<owner>/<repo>`. Si no responde, el informe dice `failed` y por qué.
-3. **Fijar el commit.** Obtén el SHA del último commit de la rama por defecto. Sin SHA no hay `completed`.
-4. **Actividad.** `pushed_at` / último commit, `archived`, `open_issues_count`. `contributors_90d` solo si lo puedes calcular; si no, `null`.
-5. **Licencia.** `license.spdx_id` de la API. Si es `NOASSERTION` o falta, anótalo como señal.
-6. **Seguridad.** Fase 0: `security: null` (no hay motor). No inventes un score.
-7. **Calidad.** Comprueba la existencia de directorio de tests, workflows de CI, README y última release.
-8. **Registrar motores.** En Fase 0, `engines: [{name: "manual-github-api", version: "fase-0"}]` si usaste la API; con eso `status: completed` es aceptable solo si se cumplieron los pasos 2 y 3.
+2. **Producir la evidencia con el binario**, nunca a mano: el agente principal ejecuta `bin/trustfold verify <url>` (Bash). Ese comando consulta la API de GitHub y Scorecard v5.7.0 (binario comprobado por hash) y **no escribe** nada.
+3. **Revisar el bloque** (el `verifier` puede hacerlo, en solo lectura):
+   - `completed`: comprobar que `commit_sha` es de 40 hex, que `engines` incluye `github-api`, `ossf-scorecard` y `trustfold-scorecard-map`, y leer los hallazgos por severidad.
+   - `failed` (código 1): se usa tal cual; no puede respaldar un veredicto positivo (R1).
+   - Sin bloque (código 2): la entrada queda o sigue en `pending`; se informa de la causa.
+4. **Señales para la persona**, sin convertirlas en veredicto: repo archivado, licencia `NOASSERTION`, hallazgos `critical`/`high`, servidor MCP sin análisis específico de MCP (ADR-0008, Fase 2).
 
 ## Prohibido
 
+- Escribir o corregir a mano cualquier campo de `verification` (score, hallazgos, fechas, SHA).
 - Ejecutar código del repositorio, clonarlo para ejecutarlo o instalar sus dependencias.
-- Rellenar un campo con un valor plausible pero no observado.
+- Traducir o reescribir los `summary` de Scorecard: el español va en `verdict.notes` (ADR-0013).
 - Opinar sobre si cumple su promesa.

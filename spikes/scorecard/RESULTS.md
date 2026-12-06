@@ -115,3 +115,7 @@ export GITHUB_AUTH_TOKEN="$(gh auth token)"
 scorecard --repo=github.com/yaml/go-yaml --format=json --show-details > yaml_go-yaml.json
 go test ./spikes/scorecard/
 ```
+
+## Resolución (2026-12-06)
+
+- **Merge aprobado** por delegación (D-030). Fixtures movidos a `internal/evidence/testdata/scorecard/`; el mapeo del trial se sustituye por `internal/evidence` con el umbral y el texto de [ADR-0013](../../docs/decisions/0013-mapeo-scorecard.md). Las dos decisiones abiertas de este informe quedan resueltas allí.

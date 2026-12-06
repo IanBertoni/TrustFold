@@ -56,6 +56,32 @@ Elección, investigación, mapeo al schema y estrategia de degradación: **[ADR-
 
 Criterios para cualquier motor nuevo: licencia compatible con Apache-2.0; ejecutable sin enviar código a terceros; salida estructurada (JSON); versión identificable para `engines[].version`; que no ejecute el código analizado.
 
+## `trustfold verify` (Fase 1, ADR-0008 + ADR-0013)
+
+```
+export GITHUB_AUTH_TOKEN="$(gh auth token)"
+bin/trustfold verify [--scorecard <ruta>] [--timeout 5m] <id | https://github.com/owner/repo>
+```
+
+- **No escribe el catálogo.** Imprime un bloque `verification:` que se pega en la entrada, que a su vez pasa por Write + hook (ADR-0012).
+- **Fuentes:** API REST de GitHub (actividad, licencia, calidad) + Scorecard **v5.7.0**. El binario de Scorecard se comprueba por **SHA-256 por plataforma** antes de ejecutarlo (D-031); cualquier otra versión o binario se rechaza.
+- **Reproducibilidad:** `engines[]` registra `github-api` (versión de la API), `ossf-scorecard` (`v5.7.0`) y `trustfold-scorecard-map` (versión del mapeo). Con `commit_sha` + esas versiones, los hallazgos se reproducen.
+- **Hallazgos (ADR-0013):** checks Critical/High con score < 10 y Medium/Low con score < 5; `-1` no es hallazgo. El `summary` copia literal el `reason` de Scorecard (en inglés); el español va en `verdict.notes`.
+
+### Degradación
+
+| Situación | Salida | Código |
+|---|---|---|
+| Todo bien | Bloque `completed` | 0 |
+| Scorecard falla, se agota el tiempo, versión no fijada, check desconocido, posible token en la salida, o el commit cambia entre GitHub y Scorecard | Bloque `failed` con los hechos de GitHub y `security: null`, más aviso. Por R1 no puede respaldar un veredicto positivo | 1 |
+| La API de GitHub falla, el repo no existe, host distinto de GitHub, rate limit insuficiente, sin token o binario incorrecto | **Ningún bloque**: la entrada conserva su verificación (`pending` si es nueva) | 2 |
+
+### Rate limit (D-032)
+
+- Cada verificación cuesta unas 77 llamadas REST (~70 de Scorecard y 7 de hechos).
+- Antes de empezar, `verify` consulta `/rate_limit` (no consume cuota) y **se niega a arrancar con menos de 150 restantes**, indicando la hora de `reset`. Así se evita un `failed` a mitad de camino por agotar la cuota.
+- **Sin caché ni modo por lotes en Fase 1** (deuda): con ~60 verificaciones por hora y token, la re-verificación de todo el catálogo (D-015) se reparte en ventanas de una hora. Una caché por (`repo`, `commit_sha`, versiones) evitaría repetir verificaciones de commits ya verificados.
+
 ## Veredicto humano: procedimiento mínimo
 
 1. Leer la `promise` y reducirla a uno o dos criterios comprobables.
