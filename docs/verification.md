@@ -34,7 +34,17 @@ Reglas:
 
 - **Ningún paso ejecuta código del repositorio evaluado fuera de un sandbox.** El análisis estático y los metadatos de la API van primero.
 - Si un motor falla, `verification.status = failed` y se registra qué motor falló. No se rellena a mano.
-- La evidencia caduca: re-verificar si `checked_at` tiene más de 90 días o si cambió el `commit_sha` por defecto (umbral provisional).
+- La evidencia caduca. Ver "Caducidad de la evidencia".
+
+### Caducidad de la evidencia
+
+Una entrada debe re-verificarse si se cumple cualquiera de estas condiciones:
+
+1. `checked_at` tiene más de 90 días (umbral provisional).
+2. El commit de la rama por defecto del repo ya no es `commit_sha`.
+3. **Cambió la versión fijada de un motor o la tabla de mapeo de su salida** ([D-015](decisions/derivations.md)). Cualquier versión, no solo la mayor: una versión menor también puede cambiar cómo puntúa un check. Al subir la versión se re-verifican **todas** las entradas en el mismo cambio, para que el catálogo no mezcle scores de versiones distintas.
+
+Si Scorecard cambia de formato o de API: la versión fijada aísla al catálogo (ADR-0008). Subir la versión es un cambio deliberado: salidas grabadas nuevas + tabla revisada + `engines[].version` + re-verificación (condición 3). Si la versión fijada deja de funcionar, las verificaciones terminan en `failed`, nunca se rellenan a mano, y la subida se vuelve obligatoria.
 
 ## Motores de evidencia
 

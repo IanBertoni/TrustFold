@@ -4,9 +4,9 @@
 
 ## Milestone actual
 
-**Fase 1: Validador, CLI y primeras entradas. ABIERTA (2026-12-06), sin código.**
-Bloqueos antes de la primera línea: (a) el director aprueba el alcance de abajo; (b) el spike de Go pasa (criterio 1).
-Fase 0 y decisiones pre-Fase 1: completadas (ADRs 0001–0008 aceptados).
+**Fase 1: Validador, CLI y primeras entradas. ALCANCE APROBADO (2026-12-06, por delegación explícita del director; [D-008](docs/decisions/derivations.md)).**
+En curso: trial de Go + JSON Schema en la rama `trial/go-jsonschema`. No se mergea a `main` sin aprobación del director.
+Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-016).
 Repositorio: https://github.com/IanBertoni/TrustFold
 
 ## Hecho
@@ -37,7 +37,7 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 4. **Patrones de secretos fuera de las reglas deny:** `*.pem`, `*.key` y `secrets.*` están en `.gitignore` pero no tienen reglas `Read` deny. Añadirlas si aparecen en el repo.
 5. **`gh` fuera del PATH de la sesión del agente** hasta reiniciar la terminal (se usó la ruta completa).
 
-## Próximo paso: alcance de Fase 1 (pendiente de aprobación final del director antes de escribir código)
+## Próximo paso: alcance de Fase 1 (aprobado, D-008)
 
 **Objetivo:** que una herramienta real entre al catálogo de punta a punta con validación determinista.
 
@@ -45,18 +45,18 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 
 | # | Condición | Criterio medible | Estado |
 |---|---|---|---|
-| 1 | **Spike Go + JSON Schema (bloqueante, ≤ 1 día)**, ADR-0006 | Biblioteca elegida: `santhosh-tekuri/jsonschema/v6` (reserva: `google/jsonschema-go`; descartada: `xeipuuv/gojsonschema`, sin 2020-12). (a) Todo `catalog/` validado en **< 100 ms totales**, binario incluido, mediana de 10 ejecuciones. (b) Pasan los casos de `$ref`, `oneOf`/`anyOf` y `patternProperties` del JSON-Schema-Test-Suite 2020-12. (c) YAML con anclas/alias rechazado. Si falla, se prueba la reserva; si falla también, fallback a Python con ADR de supersesión. | Pendiente |
+| 1 | **Trial Go + JSON Schema (bloqueante, ≤ 1 día)**, ADR-0006 + D-008 | JSON Schema: `santhosh-tekuri/jsonschema/v6` (reserva `google/jsonschema-go`). YAML: `go.yaml.in/yaml/v4` (D-012; reserva v3). **Rendimiento, las dos bloquean:** (a1) catálogo real < 100 ms; (a2) 500 entradas sintéticas < 300 ms. Mediana de 10 ejecuciones, binario incluido. **Capability:** casos de `$ref`, `oneOf`, `anyOf`, `patternProperties` del JSON-Schema-Test-Suite 2020-12. **Integración:** schema real de `schema.md` (R1–R6, enums, `additionalProperties`, `format` en modo aserción), anclas y alias rechazados. Si cualquiera falla: parar, y el fallback va en un ADR de supersesión. | En curso |
 | 2 | **Hostname de la API de Scorecard**, ADR-0008 | Confirmado y versionado en ADR-0008: `api.scorecard.dev` (ambos responden HTTP 200; el README oficial solo cita este). | **Hecho** (2026-12-06) |
 | 3 | **README actualizado antes del commit de cierre** | README refleja ADRs 0006–0008 sin prometer nada fuera de ellos. | **Hecho** (en este commit) |
 
 ### Entregables (en orden)
 
-0. **Spike** (criterio 1). Nada más empieza hasta que pase.
-1. **Validador en Go:** JSON Schema generado desde `docs/schema.md` + reglas cruzadas R1–R6. Sustituye el hook de prompt y se ejecuta en pre-commit (cierra las deudas 1–3).
+0. **Trial** (criterio 1), en la rama `trial/go-jsonschema`. Nada más empieza hasta que pase y el director apruebe el merge.
+1. **Validador en Go:** JSON Schema generado desde `docs/schema.md` + reglas cruzadas (R4 y R5 en código Go). Tests según D-014. Sustituye el hook de prompt y se ejecuta en pre-commit (cierra las deudas 1–3).
 2. **`verify` con OpenSSF Scorecard (versión fijada) + API de GitHub** (ADR-0008): tabla de mapeo versionada, tests con salidas grabadas y degradación a `failed`.
 3. **CLI de solo lectura:** `list`, `show`, `search`, `validate` (ADR-0004).
 4. **Tres entradas reales** vía `/add-tool`, con veredicto humano en al menos una.
-5. **`CONTRIBUTING.md`** con licencias por ámbito (ADR-0007) y la forma de atribución.
+5. **`CONTRIBUTING.md`** con licencias por ámbito (ADR-0007), la forma de atribución y la política de dependencias (D-010).
 6. **Fuera de alcance:** servidor MCP, especialista MCP (`mcp-trust`, Fase 2), publicación en npm/PyPI, CI (Fase 2).
 
 ## Decisiones tomadas
@@ -73,14 +73,18 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 | Validador y CLI en Go; JSON Schema como artefacto canónico; spike bloqueante | [0006](docs/decisions/0006-lenguaje-de-implementacion.md) |
 | Datos de `catalog/` bajo CC-BY-4.0 (`LICENSE-DATA`); supera en parte a 0002 | [0007](docs/decisions/0007-licencia-de-datos.md) |
 | Scorecard (CLI) + API de GitHub en Fase 1; especialista MCP en Fase 2; motores fuera del pre-commit; API vía `api.scorecard.dev` | [0008](docs/decisions/0008-motores-de-evidencia.md) |
+| Niveles de decisión A/B/C, delegación y protocolo de gobernanza (E1, E6) | [0009](docs/decisions/0009-niveles-de-decision.md) |
+| Alcance de Fase 1 aprobado con cambios (por delegación) | [D-008](docs/decisions/derivations.md) |
+| Política de dependencias (E2), fixtures obligatorios (E4) como principios 7 y 8 de CLAUDE.md | [D-010, D-013](docs/decisions/derivations.md) |
+| YAML: `go.yaml.in/yaml/v4` (Nivel B) | [D-012](docs/decisions/derivations.md) |
+| Estructura de tests del validador (Nivel B) | [D-014](docs/decisions/derivations.md) |
+| Re-verificación al cambiar la versión de un motor (E5 modificada) | [D-015](docs/decisions/derivations.md) |
 
 ## Preguntas abiertas
 
 - **`forge verify`:** ningún proyecto encontrado coincide con la descripción del brief. ¿Tiene el director la URL exacta? (ADR-0008)
 - **HarnessKit:** se confirmaron 18 reglas (no 20) y un score 0–100, pero no la fórmula; descartado como motor por opacidad (ADR-0008).
 - **`mcp-trust`:** existe (`SteveMonsway/mcp-trust`, v0.5.3); falta confirmar licencia y salida JSON. Hay otro proyecto distinto con el mismo nombre.
-- **Criterio de < 100 ms (spike):** el catálogo real tendrá pocas entradas al principio, así que el criterio se cumpliría casi por defecto. ¿Se mide también con un catálogo sintético (p. ej. 500 entradas) y con qué umbral?
-- **`schema.md` no usa hoy `oneOf` ni `patternProperties`:** el spike los prueba como capacidad de la biblioteca, no porque el schema los necesite ya.
 - ¿Disponibilidad del nombre TrustFold en npm/PyPI? No comprobada (menos relevante si se distribuye como binario Go).
 
 ## Bitácora
@@ -89,3 +93,4 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 - **2026-12-06, cierre de Fase 0.** LICENSE canónica, About y topics vía `gh`, permisos git endurecidos, deny de secretos verificado empíricamente, `.gitignore`. Siguiente: aprobación del alcance de Fase 1.
 - **2026-12-06, decisiones pre-Fase 1.** Investigación web de motores; ADRs 0006 (Go), 0007 (CC-BY-4.0 para datos + `LICENSE-DATA` canónico) y 0008 (Scorecard) propuestos; sección "Decisiones vinculantes" en CLAUDE.md. Sin commit. Siguiente: aprobación del director.
 - **2026-12-06, apertura de Fase 1.** Director aprueba ADRs 0006–0008 con condiciones; integradas en los ADRs y en "Próximo paso". Hostname de Scorecard confirmado. README actualizado. Siguiente: aprobación final del alcance y spike de Go.
+- **2026-12-06, gobernanza.** Dry-run del protocolo (7 derivaciones). Por delegación del director: alcance de Fase 1 aprobado (D-008), E1–E6 resueltas (ADR-0009, `governance.md`, `dependencies.md`, `derivations.md`, principios 7 y 8, caducidad por motor). Go 1.27.4 instalado. Siguiente: trial en `trial/go-jsonschema`.

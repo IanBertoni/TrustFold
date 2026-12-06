@@ -1,0 +1,131 @@
+# Registro de derivaciones
+
+Protocolo y formato: [`docs/governance.md`](../governance.md). Niveles: [ADR-0009](0009-niveles-de-decision.md). Las entradas no se borran: una decisión posterior las **reemplaza** citándolas.
+
+---
+
+## Dry-run de gobernanza (2026-12-06)
+
+Se derivaron antes de que existiera ADR-0009. Se registran tal como se derivaron. D-008 en adelante resuelven sus partes abiertas.
+
+### D-001: ¿Qué tamaño de catálogo usar para el test de rendimiento del trial de Go?
+- 2026-12-06 · Mixta
+- Fuentes: ADR-0006 condición 1a ("todos los archivos de `catalog/`, < 100 ms"); ADR-0006 contexto ("un hook lento se desactiva").
+- Decisión: el criterio que bloquea es el catálogo real; una medición sintética es informativa y no bloquea.
+- Consecuencia: el criterio real se cumpliría casi por defecto con el catálogo vacío.
+- **Reemplazada por D-008** (la medición sintética pasa a bloquear).
+
+### D-002: ¿Qué keywords de JSON Schema testear en la capa de capability del trial?
+- 2026-12-06 · Derivable
+- Fuentes: ADR-0006 condición 1b; ADR-0006 "Dos premisas" (R1–R4, R6 vía `if/then`); `schema.md` (campos y reglas).
+- Decisión: dos capas. **Capability**: `$ref`, `oneOf`, `anyOf`, `patternProperties` (JSON-Schema-Test-Suite 2020-12). **Integración**: el schema real de `schema.md`, con `if/then/else`, `required`, `additionalProperties`, `enum`, `const`, `pattern`, tipos con `null`, límites, y `format` date/date-time **en modo aserción**.
+- Consecuencia: si falla la capa de integración, se aplica la supersesión 1 de ADR-0006.
+
+### D-003: ¿Qué hacer con `forge verify`?
+- 2026-12-06 · Derivable
+- Fuentes: ADR-0008 "Alternativas descartadas" y supersesión 4; `CLAUDE.md` ("nunca inventar URLs").
+- Decisión: nada en Fase 1; queda como pregunta abierta pasiva. El agente no elige por su cuenta qué "forge" es el bueno.
+- Consecuencia: ninguna para Fase 1.
+
+### D-004: ¿Hay que re-aprobar el alcance de Fase 1 tras el commit a04b744?
+- 2026-12-06 · Escalable (alcance de fase)
+- Fuentes: `CLAUDE.md` Workflow 5; `progress.md` ("pendiente de aprobación final").
+- Decisión: sí; ni el trial puede arrancar sin aprobación (instala dependencias).
+- **Resuelta por D-008** (aprobación delegada).
+
+### D-005: ¿Qué biblioteca YAML de Go usar?
+- 2026-12-06 · Hueco
+- Fuentes: `schema.md` (YAML 1.2, sin anclas ni alias); ADR-0006 condición 1c y Razón 5; `CLAUDE.md` principio 5 (sin umbral de "arquitectura").
+- Decisión: solo se derivaron criterios. La elección no tenía dueño.
+- **Resuelta por D-009** (niveles) **y D-012** (elección).
+
+### D-006: ¿Cómo estructurar los tests del validador de producción?
+- 2026-12-06 · Derivable con hueco
+- Fuentes: `schema.md` ("si discrepan, el validador es un bug"); ADR-0006 (dependencias mínimas); ADR-0008 (golden solo para Scorecard); `progress.md` (CI en Fase 2).
+- Decisión: fixtures válidos e inválidos por regla, el ejemplo de `schema.md` como fixture obligatorio, tests de tabla con stdlib, local + pre-commit.
+- **Resuelta por D-013** (principio) **y D-014** (estructura).
+
+### D-007: ¿Qué hacer si Scorecard cambia su API o su formato durante la Fase 1?
+- 2026-12-06 · Derivable con hueco menor
+- Fuentes: ADR-0008 (versión fijada, golden files, supersesión 2, la CLI y no la API); `schema.md` (ADR si cambia el schema); `verification.md` (re-verificación a 90 días o por cambio de commit).
+- Decisión: la versión fijada aísla de cambios; subirla es un cambio deliberado (golden + tabla + `engines[].version`); si la versión fijada deja de funcionar, `failed` y subida forzada.
+- **Hueco resuelto por D-015** (re-verificación por cambio de motor).
+
+---
+
+## Resolución delegada (2026-12-06)
+
+El director delega explícitamente en el agente las preguntas abiertas P1–P6 del dry-run.
+
+### D-008: Aprobación del alcance de Fase 1 (P1)
+- 2026-12-06 · **Nivel A, aprobado por delegación explícita del director** · Derivable tras la delegación
+- Fuentes: `CLAUDE.md` Workflow 5; ADR-0006 condiciones; ADR-0008; D-001, D-002, D-004.
+- Decisión: **se aprueba con cambios**, no solo el trial:
+  1. **Trial con dos medidas de rendimiento que bloquean** (el director habló de "las dos medidas", así que D-001 queda reemplazada):
+     - (a) catálogo real < 100 ms, mediana de 10 ejecuciones, binario incluido. Si `catalog/` está vacío, se usa el ejemplo de `schema.md` como única entrada real.
+     - (b) **500 entradas sintéticas < 300 ms**, mismo método. El umbral es el que ADR-0006 proponía originalmente; se mide con el sistema de archivos real (Windows).
+  2. El trial corre en la rama `trial/go-jsonschema` y **no se mergea a `main` sin aprobación del director**.
+  3. El entregable "validador" incorpora la estructura de tests de D-014 y las reglas que JSON Schema no puede expresar (R4, R5) como código Go.
+  4. `CONTRIBUTING.md` incluye la política de dependencias (D-010).
+  5. El resto del orden (validador → verify → CLI → 3 entradas) se mantiene. Cada paso arranca solo si el anterior está en `main`.
+- Por qué no "solo el trial": el resto del alcance se deriva de ADRs ya aceptados (0004, 0006, 0008). Volver a aprobarlo tras el trial sería una escala sin información nueva. Si el trial falla, el fallback pasa por un ADR de supersesión, que reabre el alcance de todas formas.
+- Consecuencia: `CLAUDE.md` Workflow 5 se actualiza: Fase 1 aprobada, trial en curso.
+
+### D-009: E1, niveles de decisión (P2)
+- 2026-12-06 · Nivel A delegado · **Aceptada con modificaciones** → [ADR-0009](0009-niveles-de-decision.md)
+- Fuentes: dry-run (defecto 2); `CLAUDE.md` principio 5.
+- Modificaciones sobre la propuesta del dry-run:
+  - Nivel A incluye los cambios que **relajen** `.claude/settings.json`; endurecerlo es Nivel B (principio 3 de `CLAUDE.md`: la separación de roles depende de esos permisos).
+  - Las decisiones de Nivel B se registran **antes** de actuar.
+  - Se define la **delegación** (puntual, no permanente).
+- Consecuencia: P3 y P4 son Nivel B.
+
+### D-010: E2, política de dependencias (P2)
+- 2026-12-06 · Nivel A delegado (cambia principios de `CLAUDE.md`) · **Aceptada con modificaciones**
+- Fuentes: ADR-0006 Razón 5; ADR-0001 (misión de supply chain).
+- Modificación: el dogfooding con `trustfold verify` es **aspiracional** (aún no existe); en Fase 1 la evidencia es manual, con la API de GitHub, y se anota la fecha de la foto.
+- Texto: principio nuevo en `CLAUDE.md` + [`docs/dependencies.md`](../dependencies.md).
+
+### D-011: E3, letra frente a propósito (P2)
+- 2026-12-06 · Nivel A delegado · **Aceptada con modificaciones**
+- Fuentes: dry-run (defecto 3); D-001.
+- Modificación: se añade que **convertir** una medición informativa en criterio que bloquea es Nivel A. Esta vez lo resolvió D-008 por delegación.
+- Texto: [`governance.md` §3](../governance.md).
+
+### D-012: Biblioteca YAML de Go (P3)
+- 2026-12-06 · **Nivel B** (dentro del stack Go de ADR-0006; aplica criterios ya fijados) · Derivable
+- Fuentes: D-005 (criterios); `schema.md` (YAML 1.2, sin anclas ni alias); ADR-0006 Razón 5; evidencia de la API de GitHub del 2026-12-06.
+- Decisión: **`go.yaml.in/yaml/v4` v4.0.0**. Reserva: `go.yaml.in/yaml/v3` v3.0.6.
+  - Mantenida por la organización YAML.
+  - Apache-2.0.
+  - **Sin dependencias transitivas.**
+  - API de nodos para rechazar anclas, alias y claves duplicadas.
+  - `gopkg.in/yaml.v3` descartada: su repositorio está **archivado**.
+- Consecuencia: registrada en `dependencies.md`; la confirma el trial.
+
+### D-013: E4, fixtures obligatorios (P2)
+- 2026-12-06 · Nivel A delegado (principio nuevo) · **Aceptada tal cual**
+- Fuentes: `schema.md` ("si discrepan, manda el documento").
+- Texto: principio nuevo en `CLAUDE.md`.
+
+### D-014: Estructura de tests del validador de producción (P4)
+- 2026-12-06 · **Nivel B** (organización interna de tests; criterios ya derivados en D-006) · Derivable
+- Decisión:
+  1. `testdata/valid/` y `testdata/invalid/`. Cada fixture inválido se nombra por la regla que rompe (`r1-fulfilled-without-completed.yaml`, `enum-kind.yaml`…) y declara en un comentario de cabecera el error esperado.
+  2. El ejemplo de `schema.md` se **extrae del propio documento** en el test (no se copia), así que si el documento cambia, el test lo detecta.
+  3. Tests de tabla con `testing` de la stdlib; sin framework de aserciones.
+  4. **Test de cobertura de reglas:** una lista de las reglas de `schema.md` (R1–R6 y cada restricción de campo) que falla si alguna regla no tiene fixture inválido.
+  5. Golden files solo para el adaptador de Scorecard (ADR-0008).
+  6. `go test ./...` en local y en pre-commit; CI en Fase 2.
+- Consecuencia: el principio de D-013 se puede comprobar mecánicamente (punto 4).
+
+### D-015: E5, re-verificación por cambio de motor (P5)
+- 2026-12-06 · Nivel B (`verification.md` ya marcaba sus umbrales como provisionales; no cambia el contrato) · **Aceptada con modificaciones**
+- Fuentes: D-007; ADR-0008 (versión fijada, tabla de mapeo).
+- Modificación: el disparador no es solo "versión mayor", sino **cualquier cambio de la versión fijada o de la tabla de mapeo**. Las versiones menores también pueden cambiar cómo se puntúa un check, y como la versión está fijada, los cambios son raros y deliberados.
+- Texto: [`verification.md`](../verification.md), sección "Caducidad de la evidencia".
+
+### D-016: E6, ajustes del protocolo y registro (P2, P6)
+- 2026-12-06 · Nivel A delegado · **Aceptada con modificaciones**
+- Modificación: el registro es **`docs/decisions/derivations.md`** (Markdown, legible en GitHub y enlazable por ancla), no `derivations.log`. Formato e índice en `governance.md` §5.
+- Texto: [`docs/governance.md`](../governance.md) completo.

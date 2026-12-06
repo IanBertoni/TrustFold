@@ -8,8 +8,10 @@
 2. **Dogfooding.** Este repo se gestiona con la misma capa `.claude/` que TrustFold ofrecerá a terceros. Si algo no sirve aquí, no se ofrece fuera.
 3. **Quien verifica no escribe.** El subagente `verifier` es de solo lectura. El `curator` también. Solo el agente principal escribe, y siempre bajo un hook.
 4. **Ninguna escritura del catálogo sin validación de schema.** Sin excepciones ni rodeos.
-5. **ADR antes que código.** Una decisión de arquitectura sin ADR en `docs/decisions/` no está tomada.
+5. **ADR antes que código, para decisiones de Nivel A.** Los niveles A/B/C los define [ADR-0009](docs/decisions/0009-niveles-de-decision.md). Una decisión de Nivel A sin ADR no está tomada. Las de Nivel B se registran en [`derivations.md`](docs/decisions/derivations.md) **antes** de actuar. Antes de escalar al director, aplicar el protocolo de [`docs/governance.md`](docs/governance.md).
 6. **La descripción es el descubrimiento.** El About de GitHub y el inicio del README contienen: MCP, Claude Code, AI agent tools, verified toolbox, trust layer, supply chain.
+7. **Ninguna dependencia sin registro.** Cada dependencia directa se anota en [`docs/dependencies.md`](docs/dependencies.md) antes de añadirla, con propósito, licencia compatible con Apache-2.0, evidencia de mantenimiento con fecha y alternativas descartadas.
+8. **Ningún cambio de schema sin fixtures.** Todo cambio en `docs/schema.md` trae al menos un fixture válido y uno inválido por cada regla afectada. El ejemplo de `schema.md` siempre valida.
 
 ## No-goals
 
@@ -28,6 +30,9 @@
 | `README.md` | Cara pública | Editar reflejando decisiones ya tomadas |
 | `docs/schema.md` | **Contrato del catálogo (fuente de verdad)** | Editar solo con ADR + confirmación |
 | `docs/architecture.md`, `verification.md`, `glossary.md` | Diseño | Editar |
+| `docs/governance.md` | Protocolo de derivación (fuentes, precedencia, clasificación) | Editar solo con confirmación (Nivel A) |
+| `docs/dependencies.md` | Registro de dependencias directas | Añadir antes de cada dependencia nueva |
+| `docs/decisions/derivations.md` | Registro de derivaciones y decisiones de Nivel B | Añadir entradas; nunca borrarlas |
 | `docs/decisions/NNNN-*.md` | ADRs | Crear nuevos; los aceptados no se reescriben, se superan con otro ADR |
 | `LICENSE`, `LICENSE-DATA` | Textos legales canónicos (Apache-2.0 código; CC-BY-4.0 datos) | **Nunca editar** |
 | `catalog/tools/<id>.yaml` | Entradas (desde Fase 1) | Solo con **Write** vía `/add-tool`; Edit denegado |
@@ -55,16 +60,17 @@
 | [0006](docs/decisions/0006-lenguaje-de-implementacion.md) | Validador y CLI en Go; JSON Schema como artefacto canónico; spike bloqueante | Aceptada |
 | [0007](docs/decisions/0007-licencia-de-datos.md) | `catalog/` bajo CC-BY-4.0 (`LICENSE-DATA`) | Aceptada |
 | [0008](docs/decisions/0008-motores-de-evidencia.md) | Scorecard (CLI) + API de GitHub en Fase 1; especialista MCP en Fase 2; motores fuera del pre-commit; API solo vía `api.scorecard.dev` | Aceptada |
+| [0009](docs/decisions/0009-niveles-de-decision.md) | Niveles de decisión A/B/C, delegación y protocolo de gobernanza | Aceptada (por delegación del director) |
 
 Un ADR en estado "Propuesta" no es vinculante hasta que el director lo apruebe y pase a "Aceptada". Los ADRs nuevos se añaden a esta tabla.
 
 ## Workflow
 
 1. **Al empezar:** leer `progress.md` (el hook SessionStart lo inyecta) y trabajar sobre "Siguiente".
-2. **Durante:** decisiones nuevas, primero como ADR. Cambios de schema: ADR + `schema_version`.
+2. **Durante:** las decisiones nuevas se clasifican con `docs/governance.md`. Nivel A → ADR. Nivel B → entrada en `derivations.md` antes de actuar. Cambios de schema: ADR + `schema_version` + fixtures.
 3. **Al terminar:** `/session-end`. Actualiza `progress.md` como tablero, con una sola entrada de bitácora.
 4. **Commits:** solo con aprobación explícita del director y con los hooks de validación pasando. Nunca `--no-verify`.
-5. **Fase actual: 1, abierta pero sin código.** El primer trabajo es el spike bloqueante de ADR-0006. No se escribe código de la CLI ni se instalan dependencias hasta que el director apruebe el alcance de Fase 1 en `progress.md` y el spike pase.
+5. **Fase actual: 1, alcance aprobado (D-008, por delegación del director).** El trial de ADR-0006 corre en la rama `trial/go-jsonschema` y no se mergea a `main` sin aprobación del director. No se escribe código de producción hasta que el trial esté aprobado y mergeado.
 
 ## Prohibiciones duras
 
