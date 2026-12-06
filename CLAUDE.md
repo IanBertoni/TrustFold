@@ -35,7 +35,11 @@
 | `docs/decisions/derivations.md` | Registro de derivaciones y decisiones de Nivel B | Añadir entradas; nunca borrarlas |
 | `docs/decisions/NNNN-*.md` | ADRs | Crear nuevos; los aceptados no se reescriben, se superan con otro ADR |
 | `LICENSE`, `LICENSE-DATA` | Textos legales canónicos (Apache-2.0 código; CC-BY-4.0 datos) | **Nunca editar** |
-| `catalog/tools/<id>.yaml` | Entradas (desde Fase 1) | Solo con **Write** vía `/add-tool`; Edit denegado |
+| `catalog/tools/<id>.yaml` | Entradas (desde Fase 1) | Solo con **Write** vía `/add-tool`, validado por el hook. **Hoy bloqueado:** la regla `deny` `Edit(catalog/**)` también impide Write (D-022, pendiente del director) |
+| `cmd/trustfold/`, `internal/validator/` | Validador de producción (`trustfold validate`, `trustfold hook claude`) y su JSON Schema | Editar con tests en verde; cambios de reglas solo junto con `schema.md` (ADR-0011) |
+| `scripts/hooks/`, `scripts/git-hooks/` | Hook de Claude Code y `pre-commit` de git, ambos versionados | Editar con confirmación; endurecer es Nivel B y relajar es Nivel A |
+| `spikes/` | Trials desechables (referencia, no producción) | No usar como dependencia |
+| `bin/` | Binario compilado (ignorado por git) | `go build -o bin/trustfold ./cmd/trustfold` |
 | `.claude/settings.json` | Permisos y hooks | Editar solo con confirmación |
 | `.claude/commands/` | `/add-tool`, `/verify`, `/session-end` | Editar con confirmación |
 | `.claude/agents/` | `verifier` (solo lectura), `curator` (solo lectura) | Editar con confirmación |
@@ -43,7 +47,8 @@
 
 ## Contratos de datos
 
-- Catálogo: [`docs/schema.md`](docs/schema.md) v0.2.0. Tipo U1 (URL verificable) y reglas cruzadas R1–R6 obligatorias.
+- Catálogo: [`docs/schema.md`](docs/schema.md) v0.2.0. Tipo U1 (URL verificable) y reglas cruzadas R1–R6 obligatorias. Validador: `internal/validator`, en coherencia con el documento mediante los tests de ADR-0011.
+- **Setup por clon:** `go build -o bin/trustfold ./cmd/trustfold` y `git config core.hooksPath scripts/git-hooks`.
 - Modelo de verificación: [`docs/verification.md`](docs/verification.md) y ADR-0003.
 
 ## Decisiones vinculantes
@@ -62,6 +67,7 @@
 | [0008](docs/decisions/0008-motores-de-evidencia.md) | Scorecard (CLI) + API de GitHub en Fase 1; especialista MCP en Fase 2; motores fuera del pre-commit; API solo vía `api.scorecard.dev` | Aceptada |
 | [0009](docs/decisions/0009-niveles-de-decision.md) | Niveles de decisión A/B/C, delegación y protocolo de gobernanza | Aceptada (por delegación del director) |
 | [0010](docs/decisions/0010-urls-verificables.md) | Tipo U1 "URL verificable" en `schema.md` 0.2.0; el hook la cita sin "etc." | Aceptada (por delegación del director) |
+| [0011](docs/decisions/0011-coherencia-schema-validador.md) | JSON Schema a mano + tests de coherencia anclados en `schema.md` (supera parcialmente a 0006) | Aceptada (por delegación del director) |
 
 Un ADR en estado "Propuesta" no es vinculante hasta que el director lo apruebe y pase a "Aceptada". Los ADRs nuevos se añaden a esta tabla.
 
@@ -71,7 +77,7 @@ Un ADR en estado "Propuesta" no es vinculante hasta que el director lo apruebe y
 2. **Durante:** las decisiones nuevas se clasifican con `docs/governance.md`. Nivel A → ADR. Nivel B → entrada en `derivations.md` antes de actuar. Cambios de schema: ADR + `schema_version` + fixtures.
 3. **Al terminar:** `/session-end`. Actualiza `progress.md` como tablero, con una sola entrada de bitácora.
 4. **Commits:** solo con aprobación explícita del director y con los hooks de validación pasando. Nunca `--no-verify`.
-5. **Fase actual: 1, alcance aprobado (D-008).** El trial de ADR-0006 está aprobado y mergeado (D-018), y es referencia, no producción (`spikes/`). El siguiente entregable es el validador de producción.
+5. **Fase actual: 1, alcance aprobado (D-008).** El trial está mergeado (D-018). El validador de producción está en marcha (`internal/validator`, D-020–D-023). El siguiente entregable lo marca "Próximo paso" en `progress.md`.
 
 ## Prohibiciones duras
 

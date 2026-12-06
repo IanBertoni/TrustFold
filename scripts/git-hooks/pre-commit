@@ -1,0 +1,32 @@
+#!/bin/sh
+# Versioned git pre-commit (ADR-0011). Enable once per clone:
+#   git config core.hooksPath scripts/git-hooks
+# 1. Validates the *staged* catalog (what will be committed, not the working tree),
+#    which closes the Bash bypass of the Claude Code hook.
+# 2. Warns (does not block) when progress.md is not part of the commit.
+root=$(git rev-parse --show-toplevel) || exit 1
+staged=$(git diff --cached --name-only --diff-filter=ACMRD)
+
+if printf '%s\n' "$staged" | grep -q '^catalog/'; then
+  stray=$(git ls-files -- catalog | grep -Ev '^catalog/tools/[^/]+\.yaml$')
+  if [ -n "$stray" ]; then
+    printf 'pre-commit: catalog/ only holds catalog/tools/<id>.yaml; found:\n%s\n' "$stray" >&2
+    exit 1
+  fi
+  tmp=$(mktemp -d) || exit 1
+  trap 'rm -rf "$tmp"' EXIT
+  git ls-files -- catalog | git checkout-index --prefix="$tmp/" --stdin || exit 1
+  if [ -f "$root/bin/trustfold.exe" ] || [ -f "$root/bin/trustfold" ]; then
+    "$root/bin/trustfold" validate "$tmp/catalog/tools"
+  elif command -v go >/dev/null 2>&1; then
+    (cd "$root" && go run ./cmd/trustfold validate "$tmp/catalog/tools")
+  else
+    echo "pre-commit: TrustFold validator not available; run 'go build -o bin/trustfold ./cmd/trustfold'" >&2
+    exit 1
+  fi || { echo "pre-commit: catalog validation failed; commit blocked (never use --no-verify)" >&2; exit 1; }
+fi
+
+if ! printf '%s\n' "$staged" | grep -qx 'progress.md'; then
+  echo "pre-commit: warning, progress.md is not in this commit (CLAUDE.md, Workflow 3)" >&2
+fi
+exit 0

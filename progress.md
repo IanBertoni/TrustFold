@@ -5,9 +5,9 @@
 ## Milestone actual
 
 **Fase 1: Validador, CLI y primeras entradas. ALCANCE APROBADO (2026-12-06, por delegación explícita del director; [D-008](docs/decisions/derivations.md)).**
-**Trial de Go + JSON Schema: aprobado y mergeado a `main`** (D-018, por delegación; [RESULTS.md](spikes/go-jsonschema/RESULTS.md)). **Siguiente: validador de producción.**
+**Trial de Go + JSON Schema: aprobado y mergeado a `main`** (D-018, por delegación; [RESULTS.md](spikes/go-jsonschema/RESULTS.md)). **Validador de producción: en `main`** (`internal/validator`, `cmd/trustfold`; ADR-0011, D-020–D-023). **Bloqueo abierto de Nivel A: D-022** (el `deny` impide a `/add-tool` escribir en `catalog/`).
 Contrato: `schema.md` **0.2.0** con el tipo U1 "URL verificable" (ADR-0010).
-Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-019).
+Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-023).
 Repositorio: https://github.com/IanBertoni/TrustFold
 
 ## Hecho
@@ -22,6 +22,7 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 - `docs/`: `architecture.md`, `schema.md` (v0.1.0 → **v0.2.0**, ADR-0010), `verification.md`, `glossary.md`, ADRs 0001–0010.
 - **Trial de Go + JSON Schema** (`spikes/go-jsonschema/`, referencia y no producción): mergeado en `5b9229f`. Con schema 0.2.0: catálogo real 59,8 ms, 500 sintéticas 199,3 ms; suite 251/251; 4 fixtures válidos + 18 inválidos + ejemplo. Primera ejecución de un binario nuevo: 662–727 ms (Defender, una vez por instalación).
 - Hook de `catalog/` alineado con el contrato: cita U1 literalmente, sin "etc." (ADR-0010).
+- **Validador de producción (2026-12-06):** `trustfold validate [dir]` y `trustfold hook claude`; JSON Schema a mano con tests de coherencia anclados en `schema.md` (ADR-0011, verificados por mutación); unicidad de `id` en todo el catálogo; 22 fixtures + 2 catálogos de directorio. Rendimiento: catálogo real **48,0 ms**, 500 sintéticas **186,9 ms**. Hook de Claude Code de comando (determinista) y `pre-commit` de git versionado (valida el índice y avisa si falta `progress.md`).
 - `README.md` en inglés con las palabras clave de descubrimiento.
 - `LICENSE`: texto canónico de la ASF (`https://www.apache.org/licenses/LICENSE-2.0.txt`), sin editar. 11 358 bytes, SHA-256 `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`.
 - Repositorio renombrado a `IanBertoni/TrustFold`; About (ADR-0005) y topics `mcp`, `claude-code`, `ai-agents`, `tool-registry`, `supply-chain-security`, `developer-tools` aplicados con `gh`.
@@ -34,13 +35,17 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 
 ## Deuda técnica (a resolver en Fase 1)
 
-1. **Validación de schema no determinista:** el hook de `catalog/` lo evalúa un modelo. Sustituir por un validador generado desde `schema.md`.
-2. **`progress.md` no forzable al cierre:** solo hay un recordatorio en `SessionStart`. Cerrarlo con una comprobación en pre-commit.
-3. **Bash puede escribir en `catalog/` sin pasar por el hook:** solo lo impide `CLAUDE.md`. Cerrarlo con validación en pre-commit y en CI.
+1. ~~Validación de schema no determinista~~ **Cerrada** (D-023): hook de comando con el binario.
+2. ~~`progress.md` no forzable~~ **Mitigada** (D-023): el `pre-commit` avisa sin bloquear, como se decidió en el dry-run.
+3. ~~Bash puede escribir en `catalog/`~~ **Cerrada al commitear** (D-023): el `pre-commit` valida el índice. Probado: el bypass queda bloqueado. Pendiente: CI (Fase 2) para clones sin `core.hooksPath`.
 4. **Patrones de secretos fuera de las reglas deny:** `*.pem`, `*.key` y `secrets.*` están en `.gitignore` pero no tienen reglas `Read` deny. Añadirlas si aparecen en el repo.
 5. **`gh` y `go` fuera del PATH de la sesión del agente** hasta reiniciar la terminal (se usó la ruta completa).
 6. **Rendimiento solo medido en Windows**, en una máquina, con la caché de disco caliente. Medir en Linux y macOS en la CI de Fase 2.
 7. **Primera ejecución de un binario nuevo ≈ 0,7 s** (análisis de Defender). Aceptado: ocurre una vez por instalación (D-018).
+8. **D-022 (Nivel A, pendiente del director):** `deny Edit(catalog/**)` también bloquea Write, así que `/add-tool` no puede escribir. Propuesta: quitar el `deny` y bloquear `Edit`/`MultiEdit` en `catalog/` con el hook del binario.
+9. **Hook de comando sin probar en vivo:** Claude Code toma una foto de los hooks al iniciar sesión, y además el `deny` impide llegar al hook. Probado con el payload exacto del protocolo. Probar en vivo en una sesión nueva tras resolver D-022.
+10. **El README dice "no code yet"**, ya falso (Nivel A, promesa pública): actualizarlo con el director.
+11. **`setup` manual por clon** (`go build`, `core.hooksPath`), documentado en `CLAUDE.md`; debe ir a `CONTRIBUTING.md`.
 
 ## Próximo paso: alcance de Fase 1 (aprobado, D-008)
 
@@ -57,7 +62,8 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 ### Entregables (en orden)
 
 0. ~~**Trial**~~ **Hecho y mergeado** (D-018).
-1. **← SIGUIENTE. Validador de producción en Go:** el JSON Schema de `schema.md` 0.2.0 (U1, R1–R3, R6) + R4 y R5 en Go (D-017). Tests según D-014 (se reutilizan los fixtures del trial). Sustituye el hook de prompt y se ejecuta en pre-commit (cierra las deudas 1–3).
+1. ~~Validador de producción~~ **Hecho** (ADR-0011, D-020–D-023), salvo la prueba en vivo del hook (deuda 9).
+   - **← ANTES DEL SIGUIENTE: resolver D-022 (director).** Sin eso, el entregable 4 (entradas vía `/add-tool`) es imposible.
 2. **`verify` con OpenSSF Scorecard (versión fijada) + API de GitHub** (ADR-0008): tabla de mapeo versionada, tests con salidas grabadas y degradación a `failed`.
 3. **CLI de solo lectura:** `list`, `show`, `search`, `validate` (ADR-0004).
 4. **Tres entradas reales** vía `/add-tool`, con veredicto humano en al menos una.
@@ -87,9 +93,13 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 | R4 y R5 en código Go (JSON Schema no expresa R4) | [D-017](docs/decisions/derivations.md) |
 | Merge del trial aprobado (por delegación) | [D-018](docs/decisions/derivations.md) |
 | Tipo U1 "URL verificable"; `schema.md` 0.2.0 (por delegación) | [0010](docs/decisions/0010-urls-verificables.md), [D-019](docs/decisions/derivations.md) |
+| JSON Schema a mano + tests de coherencia anclados; supera parcialmente a 0006 (por delegación) | [0011](docs/decisions/0011-coherencia-schema-validador.md), [D-020](docs/decisions/derivations.md) |
+| Paquete `internal/validator` (Nivel C); hooks deterministas (Nivel B) | [D-021, D-023](docs/decisions/derivations.md) |
 
 ## Preguntas abiertas
 
+- **(Nivel A, director) D-022:** ¿se aprueba sustituir `deny Edit(catalog/**)` por un hook que bloquee `Edit`/`MultiEdit` en `catalog/`? Hoy bloquea también Write y deja `/add-tool` inservible.
+- **(Nivel A, director) README:** la línea de estado ("no code yet") es falsa desde este commit.
 - **`forge verify`:** ningún proyecto encontrado coincide con la descripción del brief. ¿Tiene el director la URL exacta? (ADR-0008)
 - **HarnessKit:** se confirmaron 18 reglas (no 20) y un score 0–100, pero no la fórmula; descartado como motor por opacidad (ADR-0008).
 - **`mcp-trust`:** existe (`SteveMonsway/mcp-trust`, v0.5.3); falta confirmar licencia y salida JSON. Hay otro proyecto distinto con el mismo nombre.
@@ -104,3 +114,4 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 - **2026-12-06, gobernanza.** Dry-run del protocolo (7 derivaciones). Por delegación del director: alcance de Fase 1 aprobado (D-008), E1–E6 resueltas (ADR-0009, `governance.md`, `dependencies.md`, `derivations.md`, principios 7 y 8, caducidad por motor). Go 1.27.4 instalado. Siguiente: trial en `trial/go-jsonschema`.
 - **2026-12-06, trial.** Pasa las 4 medidas (rendimiento 55,1 / 190,2 ms; suite 251/251; integración completa). Hallazgos: R4 en código (D-017); discrepancia entre el hook y el contrato sobre URLs con marcadores (Nivel A, abierta). Siguiente: aprobación del merge por el director.
 - **2026-12-06, cierre del trial.** Por delegación (solo esta sesión): merge aprobado (D-018, `5b9229f`) tras medir la primera ejecución de un binario nuevo; hallazgo 2 resuelto con ADR-0010 (U1, schema 0.2.0, ejemplo con datos reales, hook alineado, 3 fixtures). Siguiente: validador de producción.
+- **2026-12-06, validador de producción.** Por delegación: ADR-0011 (tests anclados en lugar de generación; supera en parte a 0006). `cmd/trustfold` + `internal/validator`, unicidad de `id`, hook de comando, `pre-commit` versionado. Los 5 criterios se cumplen (48,0 / 186,9 ms; fixtures; unicidad; `<owner>` bloqueado; bypass por Bash bloqueado). Hallazgo D-022: el `deny` bloquea Write en `catalog/`. Siguiente: el director resuelve D-022 y luego Scorecard.

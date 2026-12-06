@@ -1,8 +1,7 @@
-# expect: /repo_url
 schema_version: "0.2.0"
-id: url-placeholder-repo
+id: dup-tool
 name: Fixture
-repo_url: "https://github.com/<owner>/<repo>"
+repo_url: "https://github.com/IanBertoni/TrustFold"
 kind: cli
 added_at: 2026-12-06
 source:

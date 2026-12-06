@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trustfold.local/schema/catalog-entry/0.2.0",
+  "title": "TrustFold catalog entry (trial translation of docs/schema.md v0.2.0)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "name", "repo_url", "kind", "added_at", "source", "promise", "verification", "verdict"],
+  "properties": {
+    "schema_version": { "const": "0.2.0" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 64 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "repo_url": { "$ref": "#/$defs/httpsUrl" },
+    "kind": { "enum": ["mcp-server", "claude-code-plugin", "skill", "subagent", "cli", "library", "other"] },
+    "compatible_agents": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" } },
+    "tags": { "type": "array", "maxItems": 10, "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" } },
+    "added_at": { "$ref": "#/$defs/date" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["platform", "url", "author", "seen_at"],
+      "properties": {
+        "platform": { "enum": ["youtube", "instagram", "tiktok", "x", "linkedin", "blog", "direct", "other"] },
+        "url": { "oneOf": [{ "$ref": "#/$defs/httpsUrl" }, { "type": "null" }] },
+        "author": { "type": ["string", "null"] },
+        "seen_at": { "$ref": "#/$defs/date" }
+      }
+    },
+    "promise": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "verification": { "$ref": "#/$defs/verification" },
+    "verdict": { "$ref": "#/$defs/verdict" }
+  },
+  "allOf": [
+    {
+      "$comment": "R1: verdict fulfilled/partial => verification.status completed",
+      "if": { "properties": { "verdict": { "properties": { "status": { "enum": ["fulfilled", "partial"] } } } } },
+      "then": { "properties": { "verification": { "properties": { "status": { "const": "completed" } } } } }
+    },
+    {
+      "$comment": "R6: archived repo => no 'fulfilled' unless notes mention archiving",
+      "if": {
+        "properties": {
+          "verification": { "properties": { "evidence": { "properties": { "activity": { "properties": { "archived": { "const": true } }, "required": ["archived"] } } } } },
+          "verdict": { "properties": { "status": { "const": "fulfilled" } } }
+        }
+      },
+      "then": { "properties": { "verdict": { "properties": { "notes": { "type": "string", "pattern": "[Aa]rchiv" } } } } }
+    }
+  ],
+  "$defs": {
+    "httpsUrl": {
+      "$comment": "U1 (schema.md 0.2.0, ADR-0010)",
+      "type": "string",
+      "pattern": "^https://[a-z0-9.-]+(:[0-9]+)?(/[^\\s<>{}]*)?$",
+      "not": { "pattern": "^https://([a-z0-9-]+\\.)*(example\\.(com|net|org)|[a-z0-9-]+\\.(example|test|invalid|localhost)|localhost)(:[0-9]+)?(/|$)" }
+    },
+    "date": { "type": "string", "format": "date" },
+    "nullableDateTime": { "oneOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }] },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "checked_at", "commit_sha", "engines", "evidence"],
+      "properties": {
+        "status": { "enum": ["pending", "completed", "failed"] },
+        "checked_at": { "$ref": "#/$defs/nullableDateTime" },
+        "commit_sha": { "oneOf": [{ "type": "string", "pattern": "^[0-9a-f]{40}$" }, { "type": "null" }] },
+        "engines": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["name", "version"],
+            "properties": { "name": { "type": "string", "minLength": 1 }, "version": { "type": "string", "minLength": 1 } }
+          }
+        },
+        "evidence": { "$ref": "#/$defs/evidence" }
+      },
+      "$comment": "R3",
+      "if": { "properties": { "status": { "const": "pending" } } },
+      "then": { "properties": { "checked_at": { "type": "null" }, "commit_sha": { "type": "null" }, "engines": { "maxItems": 0 } } },
+      "else": { "properties": { "checked_at": { "type": "string" }, "commit_sha": { "type": "string" }, "engines": { "minItems": 1 } } }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["activity", "license", "security", "quality"],
+      "properties": {
+        "activity": {
+          "oneOf": [{ "type": "null" }, {
+            "type": "object", "additionalProperties": false,
+            "properties": {
+              "last_commit_at": { "type": "string", "format": "date-time" },
+              "archived": { "type": "boolean" },
+              "open_issues": { "type": "integer", "minimum": 0 },
+              "contributors_90d": { "type": ["integer", "null"], "minimum": 0 }
+            }
+          }]
+        },
+        "license": {
+          "oneOf": [{ "type": "null" }, {
+            "type": "object", "additionalProperties": false,
+            "properties": { "spdx_id": { "type": "string" }, "osi_approved": { "type": "boolean" } }
+          }]
+        },
+        "security": {
+          "oneOf": [{ "type": "null" }, {
+            "type": "object", "additionalProperties": false, "required": ["score", "score_scale", "engine"],
+            "properties": {
+              "score": { "type": ["number", "null"] },
+              "score_scale": { "type": "string" },
+              "engine": { "type": "string" },
+              "findings": {
+                "type": "array",
+                "items": {
+                  "type": "object", "additionalProperties": false, "required": ["severity", "summary"],
+                  "properties": { "severity": { "enum": ["low", "medium", "high", "critical"] }, "summary": { "type": "string", "minLength": 1 } }
+                }
+              }
+            }
+          }]
+        },
+        "quality": {
+          "oneOf": [{ "type": "null" }, {
+            "type": "object", "additionalProperties": false,
+            "properties": {
+              "has_tests": { "type": "boolean" }, "has_ci": { "type": "boolean" }, "has_readme": { "type": "boolean" },
+              "latest_release": { "type": ["string", "null"] }
+            }
+          }]
+        }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "decided_by", "decided_at", "notes"],
+      "properties": {
+        "status": { "enum": ["untested", "fulfilled", "partial", "not_fulfilled", "rejected"] },
+        "decided_by": { "type": ["string", "null"] },
+        "decided_at": { "oneOf": [{ "$ref": "#/$defs/date" }, { "type": "null" }] },
+        "notes": { "type": ["string", "null"] }
+      },
+      "$comment": "R2",
+      "if": { "properties": { "status": { "const": "untested" } } },
+      "then": { "properties": { "decided_by": { "type": "null" }, "decided_at": { "type": "null" }, "notes": { "type": "null" } } },
+      "else": {
+        "properties": {
+          "decided_by": { "type": "string", "minLength": 1 },
+          "decided_at": { "type": "string" },
+          "notes": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

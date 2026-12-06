@@ -1,7 +1,8 @@
 # Schema del catálogo — fuente de verdad
 
 - **Versión del schema:** `0.2.0` (Fase 1). Historial: 0.1.0 (Fase 0) → 0.2.0 regla U1 de URL verificable ([ADR-0010](decisions/0010-urls-verificables.md)).
-- **Estado:** este documento **es** el contrato. El validador de Fase 1 (JSON Schema + reglas cruzadas) se genera a partir de aquí. Si el validador y este documento discrepan, manda este documento y el validador es un bug.
+- **Estado:** este documento **es** el contrato. El validador (`internal/catalog/catalog.schema.json` + reglas R4/R5 en Go) se mantiene en coherencia con este documento mediante los tests anclados de [ADR-0011](decisions/0011-coherencia-schema-validador.md). Si el validador y este documento discrepan, manda este documento y el validador es un bug.
+- **Formato con anclas (ADR-0011):** reglas como `N. **Rk:**`, tipos como `### Uk:`, campos en backticks en la primera celda, `sí`/`no` en la tercera, valores de enum en backticks. Si cambia el formato, los tests de coherencia fallan a propósito.
 - Cualquier cambio a este archivo requiere un ADR y subir `schema_version`.
 
 ## Formato y ubicación

@@ -162,3 +162,30 @@ El director delega explícitamente en el agente, **solo para esta sesión** (ADR
 - Premisa corregida: el brief hablaba de "3 entradas de ejemplo existentes", pero `catalog/` **no existe** (0 entradas). Lo que se ve afectado es 1 ejemplo en `schema.md`, 19 fixtures del trial y el generador sintético. Nada se rompe sin actualizar a la vez.
 - Decisión: opción 4, tipo **U1 "URL verificable"** con una definición cerrada; `schema_version` 0.2.0; el ejemplo pasa a usar datos reales (TrustFold); el hook cita U1 sin "etc."; 3 fixtures nuevos.
 - Verificación: tests del trial en verde (4 válidos + 18 inválidos + ejemplo extraído del documento). Rendimiento con 0.2.0: 59,8 ms / 199,3 ms.
+
+---
+
+## Validador de producción (2026-12-06)
+
+El director delega explícitamente en el agente, **solo para esta sesión**, la decisión de Nivel A sobre la letra de ADR-0006.
+
+### D-020: Coherencia schema/validador (letra frente a propósito de ADR-0006)
+- 2026-12-06 · **Nivel A, aprobado por delegación explícita del director (solo esta sesión)** → [ADR-0011](0011-coherencia-schema-validador.md)
+- Fuentes: ADR-0006 (letra "generado" y propósito "no divergencia"); `governance.md` §3; `CLAUDE.md` (regla de supersesión).
+- Decisión: opción 4, JSON Schema a mano + tests de coherencia **anclados** en `schema.md` (versión, ejemplo, ids de regla → fixtures, tablas de campos → `properties`/`required`, enums). Supersesión parcial de ADR-0006, anotada en su estado.
+- Verificación: prueba de mutación sobre `schema.md` (versión, regla R7 nueva, `name` opcional, enum `extension`): los 4 cambios hacen fallar un test que nombra el ancla; `schema.md` restaurado.
+
+### D-021: El paquete se llama `internal/validator`, no `internal/catalog`
+- 2026-12-06 · **Nivel C** (nombre interno)
+- Motivo: la regla `deny` `Edit(catalog/**)` de `.claude/settings.json` no está anclada a la raíz y bloquea **cualquier** directorio `catalog/`, también `internal/catalog/`. Renombrar evita tocar permisos.
+
+### D-022: La regla `deny` `Edit(catalog/**)` también bloquea Write: `/add-tool` no puede escribir
+- 2026-12-06 · Hallazgo · **Escalable (Nivel A: relajar un `deny`)**, no delegado → pendiente del director
+- Evidencia: dos `Write` reales a `catalog/tools/` (una entrada con `<owner>` y un control válido) devolvieron ambos `File is in a directory that is denied by your permission settings`. Las reglas `Edit(...)` cubren todas las herramientas que editan archivos, incluido Write.
+- Consecuencia: el diseño de Fase 0 ("Edit denegado, Write permitido bajo hook") **nunca funcionó**. Hoy el agente no puede escribir en el catálogo de ninguna forma permitida; el hook de comando nuevo solo se pudo probar con el payload exacto del protocolo, no en vivo.
+- Propuesta: sustituir `Edit(catalog/**)` por (a) quitar el `deny` y (b) bloquear las ediciones parciales de `catalog/` con un hook `PreToolUse` para `Edit`/`MultiEdit` en el mismo binario (exit 2). Así se conserva la intención original ("el hook ve el archivo completo") por un mecanismo que no impide Write.
+
+### D-023: Hooks deterministas
+- 2026-12-06 · **Nivel B** (endurecimiento: sustituye un validador por prompt, no determinista, por el binario)
+- Claude Code: el hook `PreToolUse(Write)` ejecuta `scripts/hooks/claude-pretooluse.sh` → `bin/trustfold hook claude` (exit 2 bloquea). Sin binario usa `go run`; sin Go, bloquea toda escritura que mencione `catalog` (fail closed).
+- Git: `scripts/git-hooks/pre-commit` (versionado; se activa con `git config core.hooksPath scripts/git-hooks`) valida el catálogo **stageado** y avisa, sin bloquear, si `progress.md` no está en el commit.

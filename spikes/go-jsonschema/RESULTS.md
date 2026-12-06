@@ -60,3 +60,4 @@ go build -o trial.exe . && ./trial.exe gen ./synthetic 500 && ./trial.exe valida
 
 - **Merge aprobado** por delegación (D-018), incluida la medición de primera ejecución de un binario nuevo: 662–727 ms, una vez por instalación.
 - **Hallazgo 2 resuelto** con [ADR-0010](../../docs/decisions/0010-urls-verificables.md): tipo U1 en `schema.md` 0.2.0; fixtures `url-*` añadidos; con 0.2.0, catálogo real 59,8 ms y 500 sintéticas 199,3 ms.
+- **Promoción a producción (D-020–D-023):** los fixtures se movieron a `internal/validator/testdata/` y el test de integración del trial se retiró. El spike conserva el runner de la suite (conformidad de la biblioteca) y el generador sintético (`gen`) que usan las medidas de rendimiento.

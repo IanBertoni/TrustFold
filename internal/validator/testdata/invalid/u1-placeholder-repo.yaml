@@ -1,8 +1,8 @@
 # expect: /repo_url
 schema_version: "0.2.0"
-id: url-reserved-domain
+id: u1-placeholder-repo
 name: Fixture
-repo_url: "https://git.example.com/acme/tool"
+repo_url: "https://github.com/<owner>/<repo>"
 kind: cli
 added_at: 2026-12-06
 source:

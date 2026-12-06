@@ -1,6 +1,6 @@
 # ADR-0006 — Lenguaje de implementación del validador y la CLI: Go
 
-- **Estado:** Aceptada, 2026-12-06. Aprobado por: director (con condiciones; ver "Condiciones de aprobación").
+- **Estado:** Aceptada, 2026-12-06. Aprobado por: director (con condiciones; ver "Condiciones de aprobación"). **Parcialmente superada por [ADR-0011](0011-coherencia-schema-validador.md):** el JSON Schema ya no se *genera* desde `schema.md`; se mantiene a mano y en coherencia mediante tests anclados.
 - **Fecha:** 2026-12-06
 - **Relacionados:** ADR-0004 (CLI + futuro servidor MCP), ADR-0008 (motores de evidencia)
 
