@@ -1,0 +1,54 @@
+# Verificación: evidencia automática y veredicto humano
+
+Decisión de base: [ADR-0003](decisions/0003-modelo-de-verificacion.md). Contrato de campos: [schema.md](schema.md).
+
+## Dos preguntas distintas
+
+| | Evidencia automática (`verification`) | Veredicto humano (`verdict`) |
+|---|---|---|
+| Pregunta | ¿Está el repositorio sano, licenciado y libre de riesgos conocidos? | ¿Hace lo que prometía la fuente? |
+| Quién la produce | Motores externos, orquestados por el subagente `verifier` | Una persona identificada (`decided_by`) |
+| Naturaleza | Reproducible, fechada y atada a un `commit_sha`; caduca | Subjetiva, atribuida y razonada en `notes` |
+| Puede bloquear | Sí: evidencia ausente impide un veredicto positivo (R1) | No bloquea la evidencia |
+
+Un score de seguridad alto **no** implica `fulfilled`. Una herramienta segura puede no cumplir su promesa, y una que la cumple puede ser arriesgada.
+
+## Dimensiones de evidencia
+
+1. **Actividad:** último commit, archivado, issues abiertas, contribuidores recientes. Fuente: API del host (GitHub).
+2. **Licencia:** identificador SPDX y si es aprobada por OSI.
+3. **Seguridad:** score y hallazgos de un motor externo, guardados con su escala original.
+4. **Calidad:** tests, CI, README, releases.
+
+## Canalización (diseño; se implementa en Fase 1)
+
+```
+URL ──► normalizar y comprobar que existe ──► fijar commit_sha
+     ──► motores de evidencia (lectura; código de terceros solo en sandbox)
+     ──► informe del verifier (no escribe el catálogo)
+     ──► revisión del curator contra CLAUDE.md
+     ──► /add-tool escribe la entrada ──► hook valida el schema ──► commit con aprobación
+```
+
+Reglas:
+
+- **Ningún paso ejecuta código del repositorio evaluado fuera de un sandbox.** El análisis estático y los metadatos de la API van primero.
+- Si un motor falla, `verification.status = failed` y se registra qué motor falló. No se rellena a mano.
+- La evidencia caduca: re-verificar si `checked_at` tiene más de 90 días o si cambió el `commit_sha` por defecto (umbral provisional).
+
+## Motores candidatos a evaluar en Fase 1
+
+No se ha verificado en esta sesión nada de lo que sigue; viene del brief de Fase 0 y se comprobará en Fase 1 contra sus repositorios reales:
+
+- **HarnessKit:** según el brief, ofrece un motor de seguridad con trust score de 0 a 100.
+- **`forge verify`:** candidato mencionado en el brief.
+- **`mcp-trust`:** candidato mencionado en el brief.
+
+Criterios de evaluación: licencia compatible con Apache-2.0; ejecutable sin enviar código a terceros; salida estructurada (JSON); versión identificable para `engines[].version`; que no ejecute el código analizado.
+
+## Veredicto humano: procedimiento mínimo
+
+1. Leer la `promise` y reducirla a uno o dos criterios comprobables.
+2. Probar la herramienta en un entorno aislado (proyecto desechable, contenedor o VM).
+3. Elegir el `status` y escribir en `notes` qué se probó, con qué versión y qué pasó.
+4. Si la evidencia está `pending` o `failed`, el veredicto solo puede ser `untested`, `not_fulfilled` o `rejected`.

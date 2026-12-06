@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Read",
+      "Grep",
+      "Glob",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:api.github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)"
+    ],
+    "ask": [
+      "Bash(git commit*)",
+      "Bash(git push*)",
+      "Bash(git tag*)",
+      "Write(docs/schema.md)",
+      "Write(docs/decisions/**)",
+      "Write(CLAUDE.md)",
+      "Write(.claude/**)",
+      "Edit(docs/schema.md)",
+      "Edit(docs/decisions/**)",
+      "Edit(CLAUDE.md)",
+      "Edit(.claude/**)"
+    ],
+    "deny": [
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push --force-with-lease*)",
+      "Bash(git reset --hard*)",
+      "Bash(git commit --no-verify*)",
+      "Bash(npm install*)",
+      "Bash(pip install*)",
+      "Edit(catalog/**)",
+      "Read(.env)",
+      "Read(.env.*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"$CLAUDE_PROJECT_DIR/progress.md\"; echo; echo '[TrustFold] Estado cargado desde progress.md. Al cerrar la sesion ejecuta /session-end para actualizarlo.'"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "prompt",
+            "timeout": 30,
+            "prompt": "Eres el validador provisional (Fase 0) del catalogo de TrustFold. Entrada del hook: $ARGUMENTS\n\nSi tool_input.file_path NO contiene 'catalog/' (o 'catalog\\\\'), responde {\"ok\": true}.\n\nSi lo contiene, valida tool_input.content contra este resumen de docs/schema.md v0.1.0 (si discrepan, manda schema.md):\n- YAML valido. Campos raiz permitidos y ningun otro: schema_version (\"0.1.0\"), id, name, repo_url, kind, compatible_agents?, tags?, added_at, source, promise, verification, verdict.\n- id kebab-case y igual al nombre del archivo sin .yaml; la ruta debe ser catalog/tools/<id>.yaml.\n- repo_url empieza por https://. kind en {mcp-server, claude-code-plugin, skill, subagent, cli, library, other}.\n- source: platform en {youtube, instagram, tiktok, x, linkedin, blog, direct, other}; url (URL https o null); author (string o null); seen_at YYYY-MM-DD.\n- promise: string no vacio, max 500 caracteres.\n- verification.status en {pending, completed, failed}; si pending: checked_at null, commit_sha null, engines []. Si completed/failed: los tres presentes y commit_sha de 40 hex.\n- verdict.status en {untested, fulfilled, partial, not_fulfilled, rejected}; si != untested: decided_by, decided_at y notes no vacios.\n- REGLA CRITICA: verdict.status fulfilled o partial exige verification.status completed.\n- Ninguna URL puede ser un marcador (<owner>, example.com, etc.).\n\nResponde SOLO JSON: {\"ok\": true} si cumple, o {\"ok\": false, \"reason\": \"<regla incumplida y campo>\"} si no."
+          }
+        ]
+      }
+    ]
+  }
+}
