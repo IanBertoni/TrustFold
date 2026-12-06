@@ -76,8 +76,11 @@ func runClaudeHook(r io.Reader) error {
 		root = in.Cwd
 	}
 	target := in.ToolInput.FilePath
+	// Claude Code's file tools take absolute paths. Anything else is ambiguous: on Windows
+	// "\x\catalog\…" (rooted, no drive) and "D:catalog\…" (drive-relative) are not IsAbs,
+	// and joining them to the project root would check a different path than the tool writes (D-028).
 	if !filepath.IsAbs(target) {
-		target = filepath.Join(root, target)
+		return fmt.Errorf("file path must be absolute, got %q", target)
 	}
 	// Both sides go through the same resolution (links, junctions, 8.3 short names);
 	// resolving only one of them would let the paths disagree and skip the check.

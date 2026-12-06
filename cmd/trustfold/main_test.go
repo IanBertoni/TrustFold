@@ -68,6 +68,14 @@ func TestClaudeHook(t *testing.T) {
 				name, tool, path, content string
 				blocked                   bool
 			}{"other volume, unrelated", "Write", `Z:\x\notes.txt`, "x", false},
+			struct {
+				name, tool, path, content string
+				blocked                   bool
+			}{"rooted without drive into catalog", "Write", strings.TrimPrefix(j("catalog", "tools", "trustfold.yaml"), filepath.VolumeName(root)), bad, true},
+			struct {
+				name, tool, path, content string
+				blocked                   bool
+			}{"drive-relative into catalog", "Write", filepath.VolumeName(root) + `catalog\tools\trustfold.yaml`, bad, true},
 		)
 	}
 	for _, c := range cases {

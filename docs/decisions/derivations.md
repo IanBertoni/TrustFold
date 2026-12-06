@@ -221,3 +221,8 @@ El director delega explícitamente en el agente, **solo para esta sesión**, la 
 - Corrección, en dos capas: (1) dentro del proyecto se rechaza `:` y los componentes se normalizan como lo hace Windows antes de comparar; `hasCatalogComponent` hace lo mismo para rutas no comparables. (2) **Identidad de archivo:** si algún ancestro existente del destino es el mismo directorio que `<root>/catalog` (`os.SameFile`), la ruta se trata como catálogo, la escriba como la escriba.
 - Propiedad verificada (`TestClaudeHookWindowsAliases`, con y sin `catalog/` existente): **el contenido inválido no llega a `catalog/` por ningún alias.** El contenido válido puede pasar cuando el alias resuelve a la ruta canónica: es el mismo archivo y se validó completo.
 - No se repone el `deny` que sugería la revisión: bloquea también Write (ADR-0012). En el `pre-commit`, git rechaza esas rutas por su cuenta en Windows (`core.protectNTFS`, activo por defecto) y la comprobación de archivos sueltos exige `catalog/tools/<id>.yaml` exacto.
+
+### D-028: Rutas no absolutas en el hook (revisión de seguridad de `819c5e4`)
+- 2026-12-06 · **Nivel B** (corrección de seguridad) · Derivable
+- Hallazgo (real, HIGH): en Windows, `\Moved\TrustFold\catalog\tools\x.yaml` (con raíz pero sin unidad) y `D:catalog\…` (relativa a la unidad) no son `IsAbs`. El hook las unía a la raíz del proyecto y comprobaba **otra ruta** (`…\TrustFold\Moved\TrustFold\catalog\…`, fuera del catálogo) mientras la herramienta escribía en el catálogo real: un bypass completo.
+- Corrección (fail closed): el hook exige `file_path` absoluta y bloquea cualquier otra. Las herramientas de archivos de Claude Code ya exigen rutas absolutas, así que no hay impacto legítimo. Dos casos nuevos en `TestClaudeHook`.
