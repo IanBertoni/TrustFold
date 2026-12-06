@@ -292,3 +292,22 @@ El director delega explícitamente en el agente, **solo para esta sesión**: el 
 - `source.platform: direct` en ambas: no se aportó vídeo, y el enum no tiene `curated` (premisa del brief corregida). La `promise` parafrasea el README del propio repo.
 - **Entrada 3 no hecha:** requiere un veredicto humano y `CLAUDE.md` prohíbe a un agente ponerlo o ponerlo en nombre de una persona (principio 1 y prohibiciones duras). Además, probar la herramienta exige ejecutar código de terceros en un sandbox que esta sesión no tiene. La delegación de esta sesión solo cubre el README. **Pendiente del director:** probar una herramienta y dictar el veredicto, que el agente registra atribuido a él.
 - **Hallazgo de contrato (Nivel A, pendiente del director):** `schema.md` enumera `license.osi_approved` y `quality.has_tests` sin decir si son opcionales; el JSON Schema los trata como opcionales y `verify` los omite a propósito (D-031). No hay contradicción explícita, pero conviene aclararlo en `schema.md`.
+
+---
+
+## Cierre de Fase 1 por delegación (2026-12-06, sesión tras la pausa)
+
+El director delega explícitamente en el agente, **solo para esta sesión**: cómo cerrar la tercera entrada y la ambigüedad de `license.osi_approved`/`has_tests`.
+
+### D-036: Tercera entrada → ADR-0014
+- 2026-12-06 · **Nivel A, aprobado por delegación explícita del director (solo esta sesión)** → [ADR-0014](0014-cierre-fase-1-sin-veredicto.md)
+- Opción 4 (1 + 3): la Fase 1 se cierra con 2 entradas con evidencia y un canal documentado para el veredicto por uso real; "≥ 1 veredicto humano" pasa a criterio de salida de Fase 2. La opción 2 (veredicto delegado con sandbox) se descarta: no hay sandbox seguro en este entorno y rompe el principio 1. La 3 sola no basta: necesita la elección y las palabras del director, que el agente no puede inventar. `CLAUDE.md` intacto; no se escribe ningún veredicto.
+
+### D-037: `osi_approved`/`has_tests` → ADR-0015
+- 2026-12-06 · **Nivel A, aprobado por delegación explícita del director (solo esta sesión)** → [ADR-0015](0015-evidencia-subcampos-opcionales.md)
+- Tablas de evidencia con obligatoriedad explícita y el principio "omitido = no evaluado"; tests de coherencia extendidos a las 6 tablas nuevas (incluido el enum de `severity`); se cierra el límite conocido de ADR-0011. La regla de versionado de `schema.md` queda precisada (SemVer por conjunto de entradas válidas); **sin subida de versión** porque el JSON Schema no cambia.
+- Verificación: tests en verde; las 2 entradas validan; prueba de mutación sobre las tablas nuevas (campo obligatorio, campo quitado, campo añadido y enum): las 4 detectadas; `schema.md` restaurado. También se corrigió una ruta obsoleta (`internal/catalog` → `internal/validator`).
+
+### D-038: `CONTRIBUTING.md`
+- 2026-12-06 · **Nivel B** (documentación de decisiones ya aceptadas; no cambia la promesa pública)
+- Setup (Go, hooks, Scorecard v5.7.0 con checksum, token), `/add-tool`, `verify` y rate limit, veredictos humanos (incluido el canal de ADR-0014), política de dependencias, licencias y qué comprueba cada etapa de un PR. Cada afirmación se revisó contra un ADR o contra `main`. No se enlazó desde el README (sería tocar la promesa pública, que esta delegación no cubre); GitHub lo muestra por su cuenta.

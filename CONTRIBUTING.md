@@ -1,0 +1,138 @@
+# Contributing to TrustFold
+
+TrustFold is a verified catalog of AI agent tools (MCP servers, Claude Code plugins, skills). Each entry pairs **automated evidence** (produced by tools) with a **human verdict** (written by a person). This guide covers the setup and the rules that keep those two apart.
+
+Internal design documents are in Spanish (`docs/`). This guide and the README are in English.
+
+## 1. Setup
+
+### Requirements
+
+- **Go** (the module targets Go 1.27; see `go.mod`).
+- **git**, with a POSIX `sh` for the hooks. On Windows, Git for Windows provides it.
+- **GitHub CLI** (`gh`), optional but the easiest way to get a token.
+- **OpenSSF Scorecard v5.7.0**, only to collect evidence (`verify`).
+
+### Build and enable the hooks (once per clone)
+
+```
+go build -o bin/trustfold ./cmd/trustfold
+git config core.hooksPath scripts/git-hooks
+go test ./...
+```
+
+- `bin/` is ignored by git. Rebuild after pulling changes to `cmd/` or `internal/`.
+- `core.hooksPath` turns on the versioned **pre-commit** hook (`scripts/git-hooks/pre-commit`): it validates the *staged* catalog and warns when `progress.md` is not part of a commit. **Never commit with `--no-verify`.**
+- The **Claude Code hook** (`scripts/hooks/claude-pretooluse.sh`, configured in `.claude/settings.json`) runs `bin/trustfold hook claude` before every Write/Edit/MultiEdit. If the binary is missing, any write that mentions `catalog` is blocked.
+
+### Install Scorecard v5.7.0
+
+`verify` runs only the exact Scorecard v5.7.0 executable: it checks the binary's SHA-256 against hashes pinned per platform in `internal/evidence/scorecard.go`, and refuses anything else.
+
+1. Download `scorecard_5.7.0_<os>_<arch>.tar.gz` and `scorecard_checksums.txt` from the [v5.7.0 release](https://github.com/ossf/scorecard/releases/tag/v5.7.0). With `gh`:
+   ```
+   gh release download v5.7.0 -R ossf/scorecard -p 'scorecard_5.7.0_<os>_<arch>.tar.gz' -p scorecard_checksums.txt
+   ```
+2. Verify the tarball: `sha256sum` must print the value listed in `scorecard_checksums.txt`.
+3. Extract it, then put `scorecard` on your `PATH` or point `TRUSTFOLD_SCORECARD` at it.
+
+The executable is about 85 MB and is not stored in this repository.
+
+### GitHub token
+
+`verify` reads `GITHUB_AUTH_TOKEN` (or `GITHUB_TOKEN`). Never commit a token or paste one into a catalog entry.
+
+```
+export GITHUB_AUTH_TOKEN="$(gh auth token)"
+```
+
+## 2. Adding a catalog entry
+
+Entries live in `catalog/tools/<id>.yaml`, one file per tool. The contract is [`docs/schema.md`](docs/schema.md) (v0.2.0).
+
+With Claude Code, run **`/add-tool <repo_url>`**. It walks through:
+
+1. **Source and promise.** You provide where you found the tool (platform, URL, author, date) and what the source claims it does. Nothing is guessed. If there is no video or post, the platform is `direct` and the URL is `null`.
+2. **Duplicates.** The command checks whether the `repo_url` is already in the catalog.
+3. **Evidence.** It runs `bin/trustfold verify <repo_url>`. The `verifier` subagent (read-only) reviews the block; nobody edits it by hand.
+4. **Draft.** `verdict` is always `untested` at this point.
+5. **Curation.** The `curator` subagent (read-only) checks the draft against the principles in `CLAUDE.md` and the schema, and approves it or asks for changes.
+6. **Write.** The whole entry is written with Write. The Claude Code hook validates it; partial Edit/MultiEdit on `catalog/` is blocked ([ADR-0012](docs/decisions/0012-escritura-en-catalogo.md)).
+
+Without Claude Code, write the file yourself, run `bin/trustfold validate`, and commit. The pre-commit hook validates it again.
+
+Rules that apply either way:
+
+- **Never invent URLs, authors, dates, scores or SHAs.** Unknown values are `null` or omitted ("omitted = not evaluated", [ADR-0015](docs/decisions/0015-evidencia-subcampos-opcionales.md)).
+- URLs must be real, never placeholders like `<owner>` or `example.com` (rule U1, [ADR-0010](docs/decisions/0010-urls-verificables.md)).
+- The `promise` paraphrases the source and never copies it: the source belongs to its author.
+
+## 3. Collecting evidence with `verify`
+
+```
+bin/trustfold verify <id | https://github.com/owner/repo>
+```
+
+- It **prints** a `verification:` block and never writes the catalog.
+- Exit codes:
+  - **0:** a `completed` block.
+  - **1:** a `failed` block. Use it as is; it cannot back a positive verdict.
+  - **2:** no block (rate limit, missing repository, non-GitHub host, wrong Scorecard binary). The entry keeps its current verification, which is `pending` for a new tool.
+- Findings follow [ADR-0013](docs/decisions/0013-mapeo-scorecard.md): Critical/High checks scoring below 10 and Medium/Low checks scoring below 5. Scorecard's own wording is kept verbatim.
+- **Rate limit.** One verification costs about 77 GitHub API calls and takes 5–60 seconds, so one token allows roughly 60–70 verifications per hour. `verify` refuses to start with fewer than 150 calls left and prints when the quota resets. There is no cache or batch mode yet: when re-verifying many entries (for example, after a Scorecard upgrade), spread the work across hourly windows.
+- Only `github.com` repositories are supported in Phase 1.
+
+## 4. Human verdicts
+
+The verdict answers one question: **does the tool keep the promise recorded in the entry?** It is a person's judgment, never an agent's ([ADR-0003](docs/decisions/0003-modelo-de-verificacion.md)).
+
+| Status | Meaning |
+|---|---|
+| `untested` | Default. No judgment yet. |
+| `fulfilled` | It keeps the promise. Requires `completed` evidence. |
+| `partial` | It keeps part of it; `notes` says which part. Requires `completed` evidence. |
+| `not_fulfilled` | Tried, and it does not keep the promise. |
+| `rejected` | Discarded without a full trial (license, security finding, abandoned); `notes` says why. |
+
+- `decided_by` (your GitHub handle), `decided_at` and `notes` are mandatory for any status other than `untested`.
+- Write `notes` as what you did and what happened: the version, the use case, the result.
+- Test third-party code only in an isolated environment (throwaway project, container or VM). A verdict can also come from **real, ongoing use** of a tool you already rely on. In that case `notes` records how you use it and since when ([ADR-0014](docs/decisions/0014-cierre-fase-1-sin-veredicto.md)).
+- An agent may transcribe your words into `notes`, but it never decides the verdict or writes one on your behalf.
+- The `archived` evidence matters too: an archived repository can be `fulfilled` only if `notes` mentions the archiving (rule R6).
+
+## 5. Dependencies
+
+Every direct dependency is recorded in [`docs/dependencies.md`](docs/dependencies.md) **before** it is added, with:
+
+- its **purpose**;
+- its **license**, which must be compatible with Apache-2.0;
+- **maintenance evidence** with a date (for example, last push, archived or not, open issues);
+- the **alternatives** considered and why they were rejected.
+
+Prefer the standard library and dependencies that are already there. A supply-chain trust tool should practise what it checks: archived or unmaintained dependencies are not accepted.
+
+## 6. Licenses
+
+- **Code, configuration and documentation:** Apache-2.0 ([`LICENSE`](LICENSE)).
+- **Catalog data (`catalog/`):** CC-BY-4.0 ([`LICENSE-DATA`](LICENSE-DATA)).
+
+By contributing you agree that your contribution is licensed under the license of the part you changed (inbound = outbound). Do not paste third-party text (video transcripts, README sections) into catalog entries; paraphrase it.
+
+## 7. Pull requests: what checks what
+
+| Stage | What it checks | Deterministic? |
+|---|---|---|
+| Claude Code hook (`bin/trustfold hook claude`) | Every Write to `catalog/`: schema, U1, cross rules R1–R6, unique `id`, exact `catalog/tools/<id>.yaml` path; blocks partial edits | Yes |
+| git pre-commit (`scripts/git-hooks/pre-commit`) | The **staged** catalog, with the same validator; stray files under `catalog/`; warns if `progress.md` is untouched | Yes |
+| `go test ./...` | Validator fixtures, schema ↔ contract coherence (ADR-0011/0015), evidence mapping on recorded Scorecard outputs | Yes |
+| `verifier` subagent | That the evidence block is coherent and was produced by `verify`, not edited | No (review) |
+| `curator` subagent | Principles and no-goals in `CLAUDE.md`, a faithful promise, no invented data, no duplicates | No (review) |
+| A person | The verdict, and approving the merge | — |
+
+Before opening a PR:
+
+- `go test ./...` passes;
+- `bin/trustfold validate` passes;
+- architecture changes come with an ADR in `docs/decisions/` (see [`docs/governance.md`](docs/governance.md) for which decisions need one).
+
+There is no CI yet; it is planned for Phase 2. Until then, the hooks and the tests above are the gate.

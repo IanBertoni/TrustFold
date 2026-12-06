@@ -1,9 +1,9 @@
 # Schema del catálogo — fuente de verdad
 
 - **Versión del schema:** `0.2.0` (Fase 1). Historial: 0.1.0 (Fase 0) → 0.2.0 regla U1 de URL verificable ([ADR-0010](decisions/0010-urls-verificables.md)).
-- **Estado:** este documento **es** el contrato. El validador (`internal/catalog/catalog.schema.json` + reglas R4/R5 en Go) se mantiene en coherencia con este documento mediante los tests anclados de [ADR-0011](decisions/0011-coherencia-schema-validador.md). Si el validador y este documento discrepan, manda este documento y el validador es un bug.
+- **Estado:** este documento **es** el contrato. El validador (`internal/validator/catalog.schema.json` + reglas R4/R5 en Go) se mantiene en coherencia con este documento mediante los tests anclados de [ADR-0011](decisions/0011-coherencia-schema-validador.md). Si el validador y este documento discrepan, manda este documento y el validador es un bug.
 - **Formato con anclas (ADR-0011):** reglas como `N. **Rk:**`, tipos como `### Uk:`, campos en backticks en la primera celda, `sí`/`no` en la tercera, valores de enum en backticks. Si cambia el formato, los tests de coherencia fallan a propósito.
-- Cualquier cambio a este archivo requiere un ADR y subir `schema_version`.
+- Cualquier cambio a este archivo requiere un ADR. **Versionado SemVer sobre el conjunto de entradas válidas** ([ADR-0015](decisions/0015-evidencia-subcampos-opcionales.md)): si cambia qué entradas son válidas, se sube `schema_version` y se añaden fixtures (principio 8). Las aclaraciones y los cambios de formato que no cambian el resultado del validador no suben versión, pero deben probarlo (fixtures + catálogo).
 
 ## Formato y ubicación
 
@@ -65,16 +65,59 @@ String de 1–500 caracteres. Paráfrasis fiel de lo que la fuente afirma que ha
 | `checked_at` | fecha-hora \| null | sí | ISO 8601 UTC. `null` sii `status = pending`. |
 | `commit_sha` | string \| null | sí | SHA completo (40 hex) del commit evaluado. `null` sii `status = pending`. |
 | `engines` | lista de objeto | sí | Puede estar vacía sii `status = pending`. Cada elemento: `name` (string), `version` (string). |
-| `evidence` | objeto | sí | Ver abajo. Todos sus subcampos pueden ser `null` (= no evaluado). |
+| `evidence` | objeto | sí | Ver abajo. |
 
-`verification.evidence`:
+### `verification.evidence`
 
-| Subcampo | Contenido |
-|---|---|
-| `activity` | `last_commit_at` (fecha-hora), `archived` (bool), `open_issues` (int ≥ 0), `contributors_90d` (int ≥ 0) |
-| `license` | `spdx_id` (string SPDX o `NOASSERTION`), `osi_approved` (bool) |
-| `security` | `score` (número) \| null, `score_scale` (string, ej. `"0-100"`), `engine` (string, debe aparecer en `engines`), `findings` (lista de `{severity: low|medium|high|critical, summary: string}`) |
-| `quality` | `has_tests` (bool), `has_ci` (bool), `has_readme` (bool), `latest_release` (string) \| null |
+| Campo | Tipo | Oblig. | Reglas |
+|---|---|---|---|
+| `activity` | objeto \| null | sí | `null` = no evaluado. |
+| `license` | objeto \| null | sí | `null` = no evaluado. |
+| `security` | objeto \| null | sí | `null` = no evaluado. |
+| `quality` | objeto \| null | sí | `null` = no evaluado. |
+
+**Omitido = no evaluado** ([ADR-0015](decisions/0015-evidencia-subcampos-opcionales.md)): dentro de un subobjeto evaluado, un campo opcional ausente significa que no se pudo observar. Nunca se escribe `false`, `0` ni un valor plausible para algo no observado (ADR-0003). Por ejemplo, `has_tests` omitido no significa "sin tests".
+
+### `verification.evidence.activity`
+
+| Campo | Tipo | Oblig. | Reglas |
+|---|---|---|---|
+| `last_commit_at` | fecha-hora | no | ISO 8601. Último commit de la rama por defecto. |
+| `archived` | bool | no | El repositorio está archivado (R6). |
+| `open_issues` | int | no | ≥ 0. Solo issues, sin pull requests. |
+| `contributors_90d` | int \| null | no | ≥ 0; `null` si no se calculó. |
+
+### `verification.evidence.license`
+
+| Campo | Tipo | Oblig. | Reglas |
+|---|---|---|---|
+| `spdx_id` | string | no | Identificador SPDX o `NOASSERTION`. |
+| `osi_approved` | bool | no | Solo si se comprobó contra la lista de OSI; si no, se omite. |
+
+### `verification.evidence.security`
+
+| Campo | Tipo | Oblig. | Reglas |
+|---|---|---|---|
+| `score` | número \| null | sí | En la escala de `score_scale`, sin reescalar. |
+| `score_scale` | string | sí | Escala del motor, p. ej. `"0-10"`. |
+| `engine` | string | sí | Debe aparecer en `verification.engines[].name` (R4). |
+| `findings` | lista de objeto | no | Ver `findings[]`. |
+
+### `verification.evidence.security.findings[]`
+
+| Campo | Tipo | Oblig. | Reglas |
+|---|---|---|---|
+| `severity` | enum | sí | `low` · `medium` · `high` · `critical` |
+| `summary` | string | sí | No vacío. Texto del motor sin traducir (ADR-0013). |
+
+### `verification.evidence.quality`
+
+| Campo | Tipo | Oblig. | Reglas |
+|---|---|---|---|
+| `has_tests` | bool | no | Solo si se observó; si no, se omite. |
+| `has_ci` | bool | no | Workflows de CI presentes. |
+| `has_readme` | bool | no | README presente. |
+| `latest_release` | string \| null | no | Etiqueta de la última release; `null` si no hay. |
 
 ### `verdict`: juicio humano (solo lo escribe una persona)
 

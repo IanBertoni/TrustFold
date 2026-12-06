@@ -28,6 +28,7 @@
 | `CLAUDE.md` | Esta memoria | Editar solo con confirmación |
 | `progress.md` | Tablero de estado vivo | Leer al empezar; actualizar al terminar |
 | `README.md` | Cara pública | Editar reflejando decisiones ya tomadas |
+| `CONTRIBUTING.md` | Guía pública de contribución (setup, `/add-tool`, `verify`, veredictos, dependencias, licencias, PRs) | Mantener coherente con ADRs y `main` |
 | `docs/schema.md` | **Contrato del catálogo (fuente de verdad)** | Editar solo con ADR + confirmación |
 | `docs/architecture.md`, `verification.md`, `glossary.md` | Diseño | Editar |
 | `docs/governance.md` | Protocolo de derivación (fuentes, precedencia, clasificación) | Editar solo con confirmación (Nivel A) |
@@ -71,6 +72,8 @@
 | [0011](docs/decisions/0011-coherencia-schema-validador.md) | JSON Schema a mano + tests de coherencia anclados en `schema.md` (supera parcialmente a 0006) | Aceptada (por delegación del director) |
 | [0012](docs/decisions/0012-escritura-en-catalogo.md) | Sin `deny` en `catalog/`; el hook determinista bloquea Edit/MultiEdit y valida Write; el `pre-commit` es la segunda capa | Aceptada (por delegación del director) |
 | [0013](docs/decisions/0013-mapeo-scorecard.md) | Mapeo de Scorecard: hallazgos ponderados por riesgo (Critical/High < 10, Medium/Low < 5) y texto original de Scorecard; versión de mapeo en `engines` | Aceptada (por delegación del director) |
+| [0014](docs/decisions/0014-cierre-fase-1-sin-veredicto.md) | Fase 1 se cierra con entradas con evidencia; el primer veredicto humano es criterio diferido (Fase 2), con canal por uso real del director; `CLAUDE.md` intacto | Aceptada (por delegación del director) |
+| [0015](docs/decisions/0015-evidencia-subcampos-opcionales.md) | Evidencia con tablas y obligatoriedad explícita ("omitido = no evaluado"); versionado SemVer del contrato por conjunto de entradas válidas | Aceptada (por delegación del director) |
 
 Un ADR en estado "Propuesta" no es vinculante hasta que el director lo apruebe y pase a "Aceptada". Los ADRs nuevos se añaden a esta tabla.
 

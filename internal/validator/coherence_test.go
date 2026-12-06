@@ -112,7 +112,7 @@ func section(t *testing.T, doc, heading string) string {
 	return body
 }
 
-var fieldRow = regexp.MustCompile("(?m)^\\| `([a-z_]+)` \\|([^|]*)\\|([^|]*)\\|(.*)\\|\\s*$")
+var fieldRow = regexp.MustCompile("(?m)^\\| `([a-z0-9_]+)` \\|([^|]*)\\|([^|]*)\\|(.*)\\|\\s*$")
 
 type docField struct {
 	required bool
@@ -146,20 +146,48 @@ func sortedKeys[V any](m map[string]V) []string {
 	return ks
 }
 
-var tables = []struct {
+// objectAlt returns the object alternative of a {"oneOf": [null, object]} schema.
+func objectAlt(t *testing.T, m map[string]any) map[string]any {
+	t.Helper()
+	alts, _ := m["oneOf"].([]any)
+	for _, a := range alts {
+		if obj, _ := a.(map[string]any); obj["type"] == "object" {
+			return obj
+		}
+	}
+	t.Fatalf("no object alternative in %v", m)
+	return nil
+}
+
+// tables maps each field table of schema.md to the JSON Schema object it describes.
+func tables(t *testing.T, js map[string]any) []struct {
 	heading string
-	path    []string
-}{
-	{"Raíz", nil},
-	{"`source`", []string{"properties", "source"}},
-	{"`verification`", []string{"$defs", "verification"}},
-	{"`verdict`", []string{"$defs", "verdict"}},
+	obj     map[string]any
+} {
+	ev := func(name string) map[string]any {
+		return objectAlt(t, at(t, js, "$defs", "evidence", "properties", name))
+	}
+	return []struct {
+		heading string
+		obj     map[string]any
+	}{
+		{"Raíz", js},
+		{"`source`", at(t, js, "properties", "source")},
+		{"`verification`", at(t, js, "$defs", "verification")},
+		{"`verification.evidence`", at(t, js, "$defs", "evidence")},
+		{"`verification.evidence.activity`", ev("activity")},
+		{"`verification.evidence.license`", ev("license")},
+		{"`verification.evidence.security`", ev("security")},
+		{"`verification.evidence.security.findings[]`", at(t, ev("security"), "properties", "findings", "items")},
+		{"`verification.evidence.quality`", ev("quality")},
+		{"`verdict`", at(t, js, "$defs", "verdict")},
+	}
 }
 
 func TestFieldTablesMatchSchema(t *testing.T) {
 	doc, js := schemaMd(t), jsonSchema(t)
-	for _, tb := range tables {
-		obj := at(t, js, tb.path...)
+	for _, tb := range tables(t, js) {
+		obj := tb.obj
 		fields := docFields(t, section(t, doc, tb.heading), tb.heading)
 		props := at(t, obj, "properties")
 		if got, want := sortedKeys(props), sortedKeys(fields); strings.Join(got, ",") != strings.Join(want, ",") {
@@ -172,7 +200,8 @@ func TestFieldTablesMatchSchema(t *testing.T) {
 			}
 		}
 		var gotReq []string
-		for _, r := range obj["required"].([]any) {
+		req, _ := obj["required"].([]any) // objects with only optional fields have no "required"
+		for _, r := range req {
 			gotReq = append(gotReq, r.(string))
 		}
 		sort.Strings(wantReq)
@@ -209,6 +238,9 @@ func TestEnumsMatchSchema(t *testing.T) {
 		{"`source`", "platform", at(t, js, "properties", "source", "properties", "platform")},
 		{"`verification`", "status", at(t, js, "$defs", "verification", "properties", "status")},
 		{"`verdict`", "status", at(t, js, "$defs", "verdict", "properties", "status")},
+		{"`verification.evidence.security.findings[]`", "severity", at(t,
+			objectAlt(t, at(t, js, "$defs", "evidence", "properties", "security")),
+			"properties", "findings", "items", "properties", "severity")},
 	}
 	for _, c := range cases {
 		f, ok := docFields(t, section(t, doc, c.heading), c.heading)[c.field]
@@ -224,24 +256,4 @@ func TestEnumsMatchSchema(t *testing.T) {
 			t.Errorf("%s.%s: JSON Schema enum %v, schema.md %v", c.heading, c.field, got, want)
 		}
 	}
-	m := anchor(t, regexp.MustCompile(`severity: ([a-z|]+)`), doc, "severity: a|b|…")
-	want := strings.Split(m[0][1], "|")
-	sort.Strings(want)
-	got := enumOf(t, severitySchema(t, js))
-	if strings.Join(got, ",") != strings.Join(want, ",") {
-		t.Errorf("severity: JSON Schema enum %v, schema.md %v", got, want)
-	}
-}
-
-// severitySchema digs through security's oneOf [null, object] to findings.items.severity.
-func severitySchema(t *testing.T, js map[string]any) map[string]any {
-	t.Helper()
-	alts := at(t, js, "$defs", "evidence", "properties", "security")["oneOf"].([]any)
-	for _, a := range alts {
-		if obj, _ := a.(map[string]any); obj["type"] == "object" {
-			return at(t, obj, "properties", "findings", "items", "properties", "severity")
-		}
-	}
-	t.Fatal("security object schema not found")
-	return nil
 }

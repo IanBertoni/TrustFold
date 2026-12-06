@@ -2,6 +2,7 @@
 
 - **Estado:** Aceptada, 2026-12-06. Aprobado por: agente, por **delegación explícita del director** limitada a esta sesión (ADR-0009).
 - **Fecha:** 2026-12-06
+- **Ampliada por [ADR-0015](0015-evidencia-subcampos-opcionales.md):** el "límite conocido" sobre `verification.evidence` queda cerrado (tablas con anclas y tests).
 - **Supera parcialmente:** [ADR-0006](0006-lenguaje-de-implementacion.md), solo la frase "JSON Schema **generado** desde `schema.md`" (Decisión y premisas). El resto de ADR-0006 (Go, bibliotecas, criterios del trial) sigue vigente.
 
 ## Contexto
