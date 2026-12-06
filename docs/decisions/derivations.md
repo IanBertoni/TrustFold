@@ -226,3 +226,12 @@ El director delega explícitamente en el agente, **solo para esta sesión**, la 
 - 2026-12-06 · **Nivel B** (corrección de seguridad) · Derivable
 - Hallazgo (real, HIGH): en Windows, `\Moved\TrustFold\catalog\tools\x.yaml` (con raíz pero sin unidad) y `D:catalog\…` (relativa a la unidad) no son `IsAbs`. El hook las unía a la raíz del proyecto y comprobaba **otra ruta** (`…\TrustFold\Moved\TrustFold\catalog\…`, fuera del catálogo) mientras la herramienta escribía en el catálogo real: un bypass completo.
 - Corrección (fail closed): el hook exige `file_path` absoluta y bloquea cualquier otra. Las herramientas de archivos de Claude Code ya exigen rutas absolutas, así que no hay impacto legítimo. Dos casos nuevos en `TestClaudeHook`.
+
+---
+
+## Trial de Scorecard (2026-12-06)
+
+### D-029: Resultado del trial de Scorecard (rama `trial/scorecard`)
+- 2026-12-06 · Nivel B (trial dentro de ADR-0008; el merge a `main` y la integración necesitan aprobación) · Derivable
+- Resultado: **viable**. Scorecard v5.7.0 (checksum verificado): 5,8 s / ~35 s / ~39 s por repo según la historia de PRs; ~70 llamadas REST por ejecución. Hostname de la API confirmado: `api.scorecard.dev` (ambos sirven los mismos datos; el README solo cita ese), pero la API no cubre ninguno de los 3 repos, lo que confirma el uso de la CLI. Determinismo: score, `checks[].score` y `reason` idénticos entre ejecuciones; `details` cambia de orden, así que el mapeo no lo usa. El mapeo (`spikes/scorecard/mapping.go`) da bloques idénticos entre ejecuciones y válidos para el validador de producción.
+- Pendiente para la integración: fijar el umbral de hallazgos (propuesta: `< 5`, más cualquier vulnerabilidad); decidir si `summary` incluye `reason`.
