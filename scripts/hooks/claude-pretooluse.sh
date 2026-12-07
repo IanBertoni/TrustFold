@@ -12,6 +12,6 @@ fi
 # (No `go run` fallback: a slow compile could hit the hook timeout, which fails open.)
 input=$(cat)
 case "$input" in
-  *[Cc][Aa][Tt][Aa][Ll][Oo][Gg]*) echo "TrustFold validator not built: run 'go build -o bin/trustfold ./cmd/trustfold'" >&2; exit 2 ;;
+  *[Cc][Aa][Tt][Aa][Ll][Oo][Gg]*) echo "TrustFold validator not built: run 'go build -trimpath -ldflags=\"-s -w\" -o bin/trustfold ./cmd/trustfold'" >&2; exit 2 ;;
 esac
 exit 0

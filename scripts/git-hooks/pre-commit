@@ -22,7 +22,7 @@ if printf '%s\n' "$staged" | grep -qi '^catalog/'; then
   elif command -v go >/dev/null 2>&1; then
     (cd "$root" && go run ./cmd/trustfold validate "$tmp/catalog/tools")
   else
-    echo "pre-commit: TrustFold validator not available; run 'go build -o bin/trustfold ./cmd/trustfold'" >&2
+    echo "pre-commit: TrustFold validator not available; run 'go build -trimpath -ldflags=\"-s -w\" -o bin/trustfold ./cmd/trustfold'" >&2
     exit 1
   fi || { echo "pre-commit: catalog validation failed; commit blocked (never use --no-verify)" >&2; exit 1; }
 fi

@@ -324,3 +324,22 @@ El director delega explícitamente en el agente, **solo para esta sesión**: có
 - **`--json` estable:** `list`/`search` → array de `{id, name, source_platform, verification_status}`, ordenado por nombre de archivo (= `id`, R5); `show` → la entrada completa como objeto JSON (claves ordenadas). Sin coincidencias → `[]`.
 - **`search`:** subcadena sin distinguir mayúsculas sobre `id`, `name`, `promise` y `tags`.
 - **Rendimiento** (reloj de pared, proceso incluido, calentamiento + mediana de 10, cronometrado desde un programa Go): build documentado (`go build`, 12,6 MB) **95–99 ms**; build del trial (`-trimpath -ldflags="-s -w"`, 8,7 MB) **77–79 ms**. El trabajo propio es ≈ 9 ms (compilar el schema 4,5 ms + cargar 4,5 ms); el resto es el arranque del proceso, que crece con el tamaño del binario. Pasa el criterio (< 100 ms) en ambos, **sin margen con el build documentado**. Cambiar el comando de build de `CLAUDE.md`/`CONTRIBUTING.md` requiere confirmación: queda como propuesta.
+
+---
+
+## Deudas 21 y 22 y alcance de Fase 2 por delegación (2026-12-07)
+
+El director delega explícitamente en el agente, **solo para esta sesión**: el comando de build (deuda 22), la revisión de seguridad pendiente (deuda 21) y la redacción del alcance de Fase 2 como propuesta.
+
+### D-040: Revisiones de seguridad de `29d5338` y de `aa81b5a..f3ad4e6`
+- 2026-12-07 · **Nivel C** (verificación; no cambia nada)
+- `29d5338` (CLI): revisión automática del plugin completada, "no security issues found" (log del plugin, 03:00:55).
+- `aa81b5a..f3ad4e6`: el hook no revisa commits antiguos, así que se ejecutó `/security-review` apuntando al rango. Sin hallazgos de confianza ≥ 8: el único cambio en Go es `coherence_test.go` (solo test), y el JSON Schema embebido (`catalog.schema.json`), que es lo que aplica el validador en tiempo de ejecución, no cambió en el rango. El resto es Markdown. Deuda 21 cerrada con revisión completa, no solo con la manual.
+
+### D-041: Comando de build → ADR-0016
+- 2026-12-07 · **Nivel A, aprobado por delegación explícita del director (solo esta sesión)** → [ADR-0016](0016-comando-de-build.md)
+- `go build -trimpath -ldflags="-s -w"` como comando único: mediana 71–74 ms (≈ 26 ms de margen) frente a 95–99 ms. Actualizados `CLAUDE.md`, `CONTRIBUTING.md`, `README.md` y el texto de error de los dos hooks (escapando las comillas; la lógica no cambia). Tests en verde con `-trimpath`.
+
+### D-042: Alcance de Fase 2 → ADR-0017 (propuesta)
+- 2026-12-07 · **Nivel A, redactado por delegación; queda en estado Propuesta hasta que el director lo apruebe**
+- Orden CI → especialista MCP → sandbox (se invierten las dos últimas respecto a la propuesta de la sesión anterior): `mcp-trust` no ejecuta código (ADR-0008), así que no depende del sandbox, y sus hallazgos conviene verlos antes de ejecutar un servidor MCP aislado. Plugin y servidor MCP quedan fuera porque no cierran deudas.

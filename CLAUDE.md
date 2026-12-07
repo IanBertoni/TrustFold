@@ -41,7 +41,7 @@
 | `internal/evidence/` | `trustfold verify`: Scorecard (binario comprobado por hash) + API de GitHub → bloque `verification` (ADR-0013). **No escribe el catálogo** | Requiere aprobación (`ask`); tests en verde; cambiar la regla o la tabla de riesgos sube `MappingVersion` (D-015) |
 | `scripts/hooks/`, `scripts/git-hooks/` | Hook de Claude Code y `pre-commit` de git, ambos versionados | Requiere aprobación (`ask`); endurecer es Nivel B y relajar es Nivel A |
 | `spikes/` | Trials desechables (referencia, no producción) | No usar como dependencia |
-| `bin/` | Binario compilado (ignorado por git) | `go build -o bin/trustfold ./cmd/trustfold` |
+| `bin/` | Binario compilado (ignorado por git) | `go build -trimpath -ldflags="-s -w" -o bin/trustfold ./cmd/trustfold` |
 | `.claude/settings.json` | Permisos y hooks | Editar solo con confirmación |
 | `.claude/commands/` | `/add-tool`, `/verify`, `/session-end` | Editar con confirmación |
 | `.claude/agents/` | `verifier` (solo lectura), `curator` (solo lectura) | Editar con confirmación |
@@ -50,7 +50,7 @@
 ## Contratos de datos
 
 - Catálogo: [`docs/schema.md`](docs/schema.md) v0.2.0. Tipo U1 (URL verificable) y reglas cruzadas R1–R6 obligatorias. Validador: `internal/validator`, en coherencia con el documento mediante los tests de ADR-0011.
-- **Setup por clon:** `go build -o bin/trustfold ./cmd/trustfold` y `git config core.hooksPath scripts/git-hooks`. Para `verify`: Scorecard v5.7.0 (en el PATH o con `TRUSTFOLD_SCORECARD`) y `GITHUB_AUTH_TOKEN="$(gh auth token)"`.
+- **Setup por clon:** `go build -trimpath -ldflags="-s -w" -o bin/trustfold ./cmd/trustfold` y `git config core.hooksPath scripts/git-hooks`. Para `verify`: Scorecard v5.7.0 (en el PATH o con `TRUSTFOLD_SCORECARD`) y `GITHUB_AUTH_TOKEN="$(gh auth token)"`.
 - Modelo de verificación: [`docs/verification.md`](docs/verification.md) y ADR-0003.
 
 ## Decisiones vinculantes
@@ -74,6 +74,8 @@
 | [0013](docs/decisions/0013-mapeo-scorecard.md) | Mapeo de Scorecard: hallazgos ponderados por riesgo (Critical/High < 10, Medium/Low < 5) y texto original de Scorecard; versión de mapeo en `engines` | Aceptada (por delegación del director) |
 | [0014](docs/decisions/0014-cierre-fase-1-sin-veredicto.md) | Fase 1 se cierra con entradas con evidencia; el primer veredicto humano es criterio diferido (Fase 2), con canal por uso real del director; `CLAUDE.md` intacto | Aceptada (por delegación del director) |
 | [0015](docs/decisions/0015-evidencia-subcampos-opcionales.md) | Evidencia con tablas y obligatoriedad explícita ("omitido = no evaluado"); versionado SemVer del contrato por conjunto de entradas válidas | Aceptada (por delegación del director) |
+| [0016](docs/decisions/0016-comando-de-build.md) | Un solo comando de build: `go build -trimpath -ldflags="-s -w"` (margen de rendimiento ≈ 26 ms) | Aceptada (por delegación del director) |
+| [0017](docs/decisions/0017-alcance-fase-2.md) | Alcance de Fase 2: CI → especialista MCP → sandbox, con criterios medibles por pieza | **Propuesta** (pendiente del director) |
 
 Un ADR en estado "Propuesta" no es vinculante hasta que el director lo apruebe y pase a "Aceptada". Los ADRs nuevos se añaden a esta tabla.
 

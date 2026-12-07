@@ -56,7 +56,7 @@ catalog/tools/         catalog entries, one YAML file per tool
 Requires Go. Once per clone:
 
 ```
-go build -o bin/trustfold ./cmd/trustfold
+go build -trimpath -ldflags="-s -w" -o bin/trustfold ./cmd/trustfold
 git config core.hooksPath scripts/git-hooks
 ```
 

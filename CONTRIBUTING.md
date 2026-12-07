@@ -16,7 +16,7 @@ Internal design documents are in Spanish (`docs/`). This guide and the README ar
 ### Build and enable the hooks (once per clone)
 
 ```
-go build -o bin/trustfold ./cmd/trustfold
+go build -trimpath -ldflags="-s -w" -o bin/trustfold ./cmd/trustfold
 git config core.hooksPath scripts/git-hooks
 go test ./...
 ```
