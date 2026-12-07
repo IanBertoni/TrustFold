@@ -5,10 +5,10 @@
 ## Milestone actual
 
 **Fase 1: Validador, CLI y primeras entradas. ALCANCE CERRADO (2026-12-06; [D-008](docs/decisions/derivations.md), reinterpretado por [ADR-0014](docs/decisions/0014-cierre-fase-1-sin-veredicto.md)).** **CLI de solo lectura en `main`** (`list`, `show`, `search`, `--json`; D-039): era el último entregable.
-**Fase 2: ALCANCE ACEPTADO con correcciones** ([ADR-0017](docs/decisions/0017-alcance-fase-2.md), D-043; por delegación): CI → especialista MCP → sandbox. **Pieza 1 (CI) en `main`** (D-044, PR #1): verde en Linux, macOS y Windows. Criterio de salida: ≥ 1 veredicto humano (ADR-0014).
+**Fase 2: ALCANCE ACEPTADO** ([ADR-0017](docs/decisions/0017-alcance-fase-2.md); orden de [ADR-0019](docs/decisions/0019-especialista-mcp-tras-sandbox.md)): **CI (hecha) → sandbox → especialista MCP**. Pieza 1 en `main` (D-044), verde en los 3 SO y obligatoria para mergear: **repositorio público y `main` protegida** (ADR-0018). `mcp-trust` rechazado por falta de mantenimiento (spike, D-046). Criterio de salida: ≥ 1 veredicto humano (ADR-0014).
 **Trial de Go + JSON Schema: aprobado y mergeado a `main`** (D-018, por delegación; [RESULTS.md](spikes/go-jsonschema/RESULTS.md)). **Validador de producción: en `main`** (`internal/validator`, `cmd/trustfold`; ADR-0011, D-020–D-023). **D-022 resuelto** con ADR-0012: `/add-tool` puede escribir; el hook determinista valida. **Trial de Scorecard: mergeado** (D-030). **`trustfold verify` en `main`** (ADR-0013, D-031, D-032): Scorecard v5.7.0 comprobado por hash + API de GitHub; probado en vivo sobre `yaml/go-yaml`. **Catálogo: 2 entradas reales** (`mcp-inspector`, `github-mcp-server`, D-035), con evidencia `completed` y veredicto `untested`. **Primer veredicto humano: criterio de salida de Fase 2** (ADR-0014), con canal por uso real disponible para el director.
 Contrato: `schema.md` **0.2.0** con el tipo U1 "URL verificable" (ADR-0010) y tablas de evidencia con "omitido = no evaluado" (ADR-0015, sin cambio de versión).
-Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-044).
+Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-047).
 Repositorio: https://github.com/IanBertoni/TrustFold
 
 ## Hecho
@@ -47,8 +47,8 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 9. ~~Hook sin probar en vivo~~ **Cerrada** (D-034): en vivo, `<owner>` bloqueado por el binario, Write válido aceptado y Edit bloqueado.
 10. ~~README desactualizado~~ **Resuelta** (D-026).
 11. ~~`setup` manual por clon sin `CONTRIBUTING.md`~~ **Cerrada** (D-038): documentado en `CONTRIBUTING.md` §1. El setup sigue siendo manual hasta la CI de Fase 2.
-12. **Secretos en campos de texto libre** (`promise`, `notes`, `name`): pasarían la validación (ADR-0012, riesgo residual). Valorar un escaneo de patrones de secretos en el validador.
-13. **Bash puede recompilar `bin/trustfold`** con un validador debilitado: **parte técnica cerrada** (D-044): la CI nunca usa `bin/` del repositorio y compila desde el código fuente, así que un validador debilitado en local no afecta a lo que valida la CI. **Queda** imponerlo antes del merge (deuda 23).
+12. **Secretos en campos de texto libre** (`promise`, `notes`, `name`): pasarían la validación (ADR-0012, riesgo residual). Valorar un escaneo de patrones de secretos en el validador. **Prioridad alta desde ADR-0018:** el repositorio es público.
+13. ~~Bash puede recompilar `bin/trustfold` con un validador debilitado~~ **Cerrada** (D-044 + ADR-0018): la CI compila desde el código fuente y `main` exige sus 3 checks, también para administradores. Un validador debilitado en local ya no llega a `main`.
 14. **Rate limit de GitHub para `verify`:** mitigado con una consulta previa de `/rate_limit` (mínimo 150; D-032). **Sin caché ni lotes** (deuda): unas 60 verificaciones por hora y token; la re-verificación del catálogo (D-015) va en ventanas de una hora.
 15. ~~Instalación de Scorecard sin documentar~~ **Cerrada** (D-038): `CONTRIBUTING.md` §1 explica la descarga con checksum. El binario de 85 MB sigue siendo requisito de `verify` (comprobado por SHA-256, D-031).
 16. **`has_tests` y `osi_approved` se omiten** en la evidencia (desconocido no es `false`, D-031). Valorar una lista OSI verificada y una heurística de tests documentada.
@@ -58,7 +58,8 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 20. **Veredicto humano pendiente → Fase 2** (reclasificada por ADR-0014): ya no bloquea la Fase 1. Es criterio de salida de Fase 2 (con harness de sandbox), o antes si el director usa el canal por uso real (`CONTRIBUTING.md` §4). Ninguna entrada puede ser `fulfilled` hasta entonces.
 21. ~~Revisión automática de seguridad de `f3ad4e6` sin veredicto~~ **Cerrada** (D-040, 2026-12-07): `/security-review` sobre el rango `aa81b5a..f3ad4e6`, sin hallazgos (solo un test en Go y Markdown; el JSON Schema embebido no cambió). La revisión automática de `29d5338` (CLI) también se completó: sin hallazgos.
 22. ~~Rendimiento de la CLI sin margen con el build documentado~~ **Cerrada** (ADR-0016, D-041): build único `go build -trimpath -ldflags="-s -w"`; mediana 71–74 ms en `validate`/`list`/`show`/`search` (≈ 26 ms de margen).
-23. **Protección de rama no disponible** (D-043): el repositorio es privado en el plan gratuito y la API devuelve 403 para la protección de rama y los rulesets ("Upgrade to GitHub Pro or make this repository public"). La regla "PR + CI verde" está en `CONTRIBUTING.md`, pero GitHub no la impone. **Acción:** hacer público el repositorio (ADR-0005 y el principio 6 ya lo dan por público) o contratar GitHub Pro; después, exigir los 3 checks `test (*)` en `main`. Fuera de la delegación de esta sesión.
+23. ~~Protección de rama no disponible~~ **Cerrada** (ADR-0018, D-045): historial escaneado sin hallazgos, repositorio público (`gh repo edit --visibility public`) y `main` protegida con `gh api` (PR + 3 checks `test (*)` con la rama al día, `enforce_admins`, sin force push ni borrado). Los runners estándar no consumen minutos en un repositorio público.
+24. **Sin análisis específico de MCP** (ADR-0008, D-035): `mcp-trust` rechazado (D-046, ADR-0019). **Sin candidato.** Pasa detrás del sandbox: spike de alternativas, comprobando el mantenimiento antes de instalar nada y probando dentro del sandbox lo que no tenga binario con checksum. Mitigación: la advertencia del `verifier` para `kind: mcp-server`.
 
 ## Alcance de Fase 1: CERRADO (D-008, ADR-0014, ADR-0015)
 
@@ -85,7 +86,7 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 
 ## Próximo paso
 
-**Pieza 2 de Fase 2: spike del especialista MCP** (ADR-0017, ADR-0008). Confirmar la licencia de `SteveMonsway/mcp-trust`, que su salida JSON/SARIF sea estable en 2 ejecuciones sobre el mismo commit, y que **no ejecuta** el código analizado (leyendo su código y observando procesos). El spike va en `spikes/` y no ejecuta ningún servidor MCP. Si ejecuta código, la pieza pasa detrás del sandbox (ADR-0017). Registrar `mcp-trust` en `dependencies.md` antes de integrarlo.
+**Pieza 2 de Fase 2: sandbox** (ADR-0017, orden de ADR-0019). Primero un **ADR de diseño** (Nivel A): tecnología (contenedor o VM, y su disponibilidad en la máquina del director), política de red (salida denegada salvo una lista), aislamiento de disco, formato del registro de prueba y, si toca `schema.md`, ADR + fixtures. Después, la implementación con los criterios de ADR-0017 (test de red bloqueada, destrucción comprobada, reproducibilidad). No se ejecuta ninguna herramienta del catálogo hasta que el sandbox pase sus criterios.
 **Canal de veredicto humano** (ADR-0014): documentado en `CONTRIBUTING.md` §4 y disponible si el director quiere usarlo; no bloquea nada.
 
 ## Decisiones tomadas
@@ -127,12 +128,14 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 | **Aceptada** (por delegación): comando de build único `go build -trimpath -ldflags="-s -w"` | [0016](docs/decisions/0016-comando-de-build.md), [D-041](docs/decisions/derivations.md) |
 | **Aceptada con correcciones** (por delegación): alcance de Fase 2, CI → especialista MCP → sandbox | [0017](docs/decisions/0017-alcance-fase-2.md), [D-042, D-043](docs/decisions/derivations.md) |
 | CI de Fase 2: workflow, acciones fijadas por SHA y `TestPerf` (Nivel B) | [D-044](docs/decisions/derivations.md) |
+| Repositorio público y `main` protegida por la CI (por delegación) | [0018](docs/decisions/0018-repositorio-publico.md), [D-045](docs/decisions/derivations.md) |
+| `mcp-trust` rechazado; Fase 2 = CI → sandbox → especialista MCP (por delegación) | [0019](docs/decisions/0019-especialista-mcp-tras-sandbox.md), [D-046, D-047](docs/decisions/derivations.md) |
 
 ## Preguntas abiertas
 
 - **`forge verify`:** ningún proyecto encontrado coincide con la descripción del brief. ¿Tiene el director la URL exacta? (ADR-0008)
 - **HarnessKit:** se confirmaron 18 reglas (no 20) y un score 0–100, pero no la fórmula; descartado como motor por opacidad (ADR-0008).
-- **`mcp-trust`:** existe (`SteveMonsway/mcp-trust`, v0.5.3); falta confirmar licencia y salida JSON. Hay otro proyecto distinto con el mismo nombre.
+- ~~**`mcp-trust`**~~ **Resuelta** (D-046): licencia Apache-2.0; rechazado por falta de mantenimiento ([spike](spikes/mcp-trust/RESULTS.md)).
 - ¿Disponibilidad del nombre TrustFold en npm/PyPI? No comprobada (menos relevante si se distribuye como binario Go).
 
 ## Bitácora
@@ -155,3 +158,4 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 - **2026-12-07, CLI de solo lectura.** `trustfold list`, `show <id>`, `search <query>` con `--json` (D-039): solo biblioteca estándar, validan el catálogo antes de mostrar, `show` imprime el YAML tal cual y busca el `id` entre las entradas cargadas. 6 tests con las 2 entradas reales, incluido uno de solo lectura (bytes y mtimes). Rendimiento: 95–99 ms con `go build` sin flags, 77–79 ms con el build del trial (deuda 22). README: Fase 1 completa. Siguiente: ADR de alcance de Fase 2.
 - **2026-12-07, deudas 21 y 22 + alcance de Fase 2.** Por delegación: revisiones de seguridad completadas sin hallazgos (`29d5338` por el hook; `aa81b5a..f3ad4e6` con `/security-review`, D-040). ADR-0016: build con `-trimpath -ldflags="-s -w"` en `CLAUDE.md`, `CONTRIBUTING.md`, README y mensajes de los hooks; 71–74 ms de mediana. ADR-0017 redactado como **Propuesta** (CI → especialista MCP → sandbox, con criterios por pieza). Siguiente: aprobación de ADR-0017 por el director.
 - **2026-12-07, Fase 2: alcance aceptado y CI.** Por delegación: revisión de `199a1f7` sin hallazgos; ADR-0017 aceptado con 4 criterios corregidos (D-043); `architecture.md` sincronizado. CI (PR #1, D-044): `checkout` y `setup-go` registrados antes y fijados por SHA; verde en los 3 SO; 19/19 fixtures inválidos rechazados; medianas de 12–26 ms. Deudas 3 y 6 cerradas, la 13 en su parte técnica; la 23 (protección de rama) se abre por el plan del repositorio. Siguiente: spike del especialista MCP.
+- **2026-12-07, repositorio público + spike de `mcp-trust`.** CI de `main` tras el PR #2: verde en los 3 SO (run 47763167428). Por delegación: ADR-0018 (historial de 29 commits escaneado sin hallazgos; repositorio público; `main` protegida; deudas 13 y 23 cerradas). Spike de `mcp-trust` solo por API, sin instalar nada: licencia Apache-2.0, análisis estático por defecto (revisión de código) y **sin mantenimiento**, así que se rechaza; estabilidad y mapeo no evaluados. ADR-0019: el sandbox pasa delante del especialista MCP (deuda 24). Siguiente: ADR de diseño del sandbox.

@@ -33,7 +33,7 @@ Estado (2026-12-07): Fase 1 cerrada; Fase 2 con alcance aceptado ([ADR-0017](dec
 
 - `trustfold verify <id|url>` llama a los motores (Scorecard v5.7.0 comprobado por hash + API de GitHub; ADR-0008, ADR-0013) e **imprime** el bloque `verification`; nunca escribe el catálogo.
 - El subagente `verifier`, que **no puede escribir** en el repositorio, revisa que el bloque sea coherente y venga de `verify`.
-- Los motores son intercambiables (ADR-0003). Fase 2 añade un especialista MCP (ADR-0017).
+- Los motores son intercambiables (ADR-0003). Fase 2 añade un especialista MCP después del sandbox (ADR-0017, ADR-0019).
 - Detalle: [verification.md](verification.md).
 
 ## 3. Capa de exposición al agente
@@ -67,5 +67,5 @@ El veredicto (`verdict`) se actualiza en un paso aparte, siempre por una persona
 
 - **Fase 0 (cerrada):** contratos, configuración de agente, ADRs.
 - **Fase 1 (cerrada):** validador con JSON Schema escrito a mano y tests de coherencia con `schema.md` (ADR-0011), CLI de solo lectura, `verify` con Scorecard + API de GitHub, 2 entradas reales con evidencia (veredicto `untested`; ADR-0014).
-- **Fase 2 (en curso, [ADR-0017](decisions/0017-alcance-fase-2.md)):** en este orden, (1) CI que compila y valida cada push y PR en Linux, macOS y Windows; (2) especialista MCP como motor de evidencia, tras un spike; (3) sandbox para veredictos reproducibles. Criterio de salida: ≥ 1 veredicto humano (ADR-0014).
+- **Fase 2 (en curso, [ADR-0017](decisions/0017-alcance-fase-2.md), orden de [ADR-0019](decisions/0019-especialista-mcp-tras-sandbox.md)):** en este orden, (1) CI que compila y valida cada push y PR en Linux, macOS y Windows (**hecha**; `main` protegida, ADR-0018); (2) sandbox para veredictos reproducibles; (3) especialista MCP como motor de evidencia, tras un spike de alternativas (`mcp-trust` descartado). Criterio de salida: ≥ 1 veredicto humano (ADR-0014).
 - **Fuera de la Fase 2:** empaquetado del plugin y servidor MCP propio (ADR-0004 sigue vigente: aplazados, no descartados).

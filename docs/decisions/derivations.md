@@ -364,3 +364,26 @@ El director delega explícitamente en el agente, **solo para esta sesión**: apr
 - Evidencia: PR #1, run 47762499107, verde en los 3 SO. Medianas: ubuntu 12,7–13,6 ms, windows 12,2–13,4, macOS 17,7–26,3. Probado en local: el paso de SHA detecta un `@v4`; el bucle negativo rechaza 19/19, y un fixture válido de control pasa.
 - `CONTRIBUTING.md` §7: la CI en la tabla de etapas y la regla "PR + CI verde" para `main`, con la advertencia de que GitHub no la impone (deuda 23).
 
+---
+
+## Repositorio público y spike de `mcp-trust` por delegación (2026-12-07)
+
+El director delega explícitamente en el agente, **solo para esta sesión**: la deuda 23 (visibilidad y protección), la verificación de la CI pendiente y el spike de `mcp-trust`.
+
+- **CI pendiente:** run 47763167428 (merge del PR #2 en `main`): verde en ubuntu, macOS y Windows.
+
+### D-045: Repositorio público → ADR-0018
+- 2026-12-07 · **Nivel A, aprobado por delegación explícita del director (solo esta sesión)** → [ADR-0018](0018-repositorio-publico.md)
+- **Antes** del cambio: escaneo de patrones de secretos y de datos personales sobre `git log -p --all` (29 commits), sin hallazgos (detalle en el ADR). Licencias con el SHA-256 registrado.
+- Ejecutado: `gh repo edit IanBertoni/TrustFold --visibility public --accept-visibility-change-consequences` → `PUBLIC`. Protección con `gh api -X PUT …/branches/main/protection`: checks `test (ubuntu-latest)`, `test (macos-latest)` y `test (windows-latest)` con `strict`, PR obligatorio con 0 aprobaciones, `enforce_admins`, sin force push ni borrado.
+- **A partir de aquí, todo cambio a `main` pasa por un PR**, incluido este.
+
+### D-046: Spike de `mcp-trust`
+- 2026-12-07 · **Nivel B** (evaluación de una dependencia; la consecuencia de Nivel A va en D-047) → [RESULTS.md](../../spikes/mcp-trust/RESULTS.md)
+- Solo lectura por API en `fa090d5`. Licencia: Apache-2.0, pasa. No ejecución: pasa por revisión de código (la introspección solo se activa con `--introspect`, y para objetivos reales solo con `--sandbox docker`; el clonado está endurecido). Mantenimiento: **falla** (18 commits en un día, 1 autor, 5 meses sin actividad, sin publicar). Estabilidad y mapeo: no evaluados, porque exigirían instalar su árbol de npm fuera de un sandbox.
+- Registrado como candidato rechazado en `dependencies.md`. Sin `testdata/` (no hubo salidas reales).
+
+### D-047: Orden de Fase 2 → ADR-0019
+- 2026-12-07 · **Nivel A, aprobado por delegación explícita del director (solo esta sesión)** → [ADR-0019](0019-especialista-mcp-tras-sandbox.md)
+- CI → sandbox → especialista MCP, con un spike de alternativas (mantenimiento comprobado antes de instalar; lo que no tenga binario con checksum se prueba dentro del sandbox). Se descartan integrarlo igualmente, bifurcarlo (sería un escáner propio, un no-goal) y quitar la pieza sin buscar alternativas. Solo cambian las líneas de estado de ADR-0008 y ADR-0017.
+
