@@ -61,17 +61,30 @@ jobs:
 
       - name: "Stage 1: download dependencies (npm ci --ignore-scripts: nothing from the tool runs)"
         run: |
+          # A project .npmrc could set node-options (code run by npm itself) or another registry:
+          # drop them all, and accept only lockfiles whose packages come from the npm registry.
+          find "$SRC" -name .npmrc -type f -print -delete
+          for d in $(jq -r '.fetch.npm_ci_dirs[]' "$DEF"); do
+            lock="$SRC/$d/package-lock.json"
+            [ -f "$lock" ] || { echo "::error::$d has no package-lock.json"; exit 1; }
+            bad=$(jq -r '.packages // {} | to_entries[] | select(.value.resolved != null and .value.link != true)
+                         | select(.value.resolved | startswith("https://registry.npmjs.org/") | not)
+                         | "\(.key) -> \(.value.resolved)"' "$lock")
+            [ -z "$bad" ] || { echo "::error::$d/package-lock.json has non-registry dependencies:"; echo "$bad"; exit 1; }
+          done
           docker pull -q "$IMAGE"
           for d in $(jq -r '.fetch.npm_ci_dirs[]' "$DEF"); do
             echo "npm ci --ignore-scripts in $d"
             docker run --rm --network=bridge --user "$(id -u):$(id -g)" --cap-drop=ALL --security-opt=no-new-privileges \
-              --env HOME=/tmp --tmpfs /tmp:rw,exec,size=2g --volume "$SRC:/src:rw" --workdir "/src/$d" \
-              "$IMAGE" npm ci --ignore-scripts --no-audit --no-fund
+              --env HOME=/tmp --env NPM_CONFIG_USERCONFIG=/dev/null --env NPM_CONFIG_GLOBALCONFIG=/dev/null \
+              --tmpfs /tmp:rw,exec,size=2g --volume "$SRC:/src:rw" --workdir "/src/$d" \
+              "$IMAGE" npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/
           done
 
       - name: "Stage 2: isolation checks, then the steps (no network)"
         run: |
-          out="$RUNNER_TEMP/out"; mkdir -p "$out"
+          # Evidence dir: written only by the host (redirects of docker's own streams), never mounted.
+          out="$RUNNER_TEMP/evidence"; mkdir -p "$out"
           rc=0; sh scripts/sandbox/run.sh trial "$DEF_DIR" "$SRC" "$out" || rc=$?
           if [ "$rc" -eq 42 ]; then echo "::error::Isolation check failed: the trial did NOT run (see the FAIL lines above)"; exit 1; fi
           [ "$rc" -eq 0 ] || { echo "::error::harness exited $rc"; exit 1; }
