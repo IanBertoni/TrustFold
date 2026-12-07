@@ -455,3 +455,13 @@ El director delega explícitamente en el agente, **solo para esta sesión**: el 
 - 2026-12-07 · **Nivel A, aprobado por delegación explícita del director (solo esta sesión)** → [ADR-0023](0023-cierre-fase-2.md)
 - El criterio de salida de ADR-0014 se cumple con `mcp-inspector` = `partial` (PR #11). El especialista MCP pasa a la Fase 3, condicionado a un candidato viable (deuda 24). La Fase 3 empieza con un análisis de brecha y un ADR de alcance del director; este ADR no fija ese alcance.
 - ADR-0017 y ADR-0019: solo cambia su línea de estado. `CLAUDE.md`: fila nueva en la tabla de ADRs (lo exige la propia tabla) y nota en la fila de 0019. `docs/architecture.md` sincronizado.
+
+---
+
+## Fase 3: alcance y pulido (2026-12-07)
+
+El director decide el alcance de la Fase 3 (9 decisiones) y delega la ejecución de la primera mitad sin volver a escalar esas decisiones.
+
+### D-056: Alcance de Fase 3 → ADR-0024
+- 2026-12-07 · **Nivel A, decidido por el director**; redactado por delegación → [ADR-0024](0024-alcance-fase-3.md)
+- Pulido (puntos 1–9 del análisis de brecha, `decided_by` verificable, resumen en inglés) y después, con aprobación expresa, el hackathon (plugin + más entradas). Fuera de alcance: servidor MCP, overlay, captura desde vídeo, sandbox con red, especialista MCP, traducción de ADRs y publicación en npm o PyPI.
