@@ -6,10 +6,10 @@
 
 **Fase 1: Validador, CLI y primeras entradas. ALCANCE CERRADO (2026-12-06; [D-008](docs/decisions/derivations.md), reinterpretado por [ADR-0014](docs/decisions/0014-cierre-fase-1-sin-veredicto.md)).** **CLI de solo lectura en `main`** (`list`, `show`, `search`, `--json`; D-039): era el último entregable.
 **Fase 2: CERRADA (2026-12-07, [ADR-0023](docs/decisions/0023-cierre-fase-2.md)).** CI (D-044, `main` protegida, ADR-0018) y sandbox ([ADR-0021](docs/decisions/0021-diseno-del-sandbox.md), `trials/`) hechos. Criterio de salida de ADR-0014 cumplido: **`mcp-inspector` = `partial`** (IanBertoni, PR #11), apoyado en 2 ejecuciones reproducibles del sandbox (runs 47847406167 y 47847648467). El especialista MCP pasa a la **Fase 3**, condicionado a un candidato viable (deuda 24).
-**Fase 3: SIN ALCANCE.** Criterio de entrada (ADR-0023): Fase 2 cerrada en los documentos, análisis de brecha leído por el director y ADR de alcance de Fase 3 aprobado. Nada de Fase 3 se implementa antes.
+**Fase 3: ALCANCE APROBADO ([ADR-0024](docs/decisions/0024-alcance-fase-3.md)); primera mitad (pulido) en curso.** La segunda mitad (plugin de Claude Code + más entradas) no empieza sin aprobación expresa del director. Fase 4: servidor MCP, overlay personal, captura desde vídeo, sandbox con red (`github-mcp-server`).
 **Trial de Go + JSON Schema: aprobado y mergeado a `main`** (D-018, por delegación; [RESULTS.md](spikes/go-jsonschema/RESULTS.md)). **Validador de producción: en `main`** (`internal/validator`, `cmd/trustfold`; ADR-0011, D-020–D-023). **D-022 resuelto** con ADR-0012: `/add-tool` puede escribir; el hook determinista valida. **Trial de Scorecard: mergeado** (D-030). **`trustfold verify` en `main`** (ADR-0013, D-031, D-032): Scorecard v5.7.0 comprobado por hash + API de GitHub; probado en vivo sobre `yaml/go-yaml`. **Catálogo: 2 entradas reales** (`mcp-inspector`, `github-mcp-server`, D-035), con evidencia `completed` y veredicto `untested`. **Primer veredicto humano: criterio de salida de Fase 2** (ADR-0014), con canal por uso real disponible para el director.
 Contrato: `schema.md` **0.3.0**: tipo U1 "URL verificable" (ADR-0010), tablas de evidencia con "omitido = no evaluado" (ADR-0015) y regla **R7**, sin credenciales reconocibles en la entrada (ADR-0022).
-Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-055).
+Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-056).
 Repositorio: https://github.com/IanBertoni/TrustFold
 
 ## Hecho
@@ -99,7 +99,23 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 
 ## Próximo paso
 
-**Análisis de brecha para la Fase 3** (criterio de entrada de ADR-0023): estado frente a la misión (ADR-0001), deudas abiertas (4, 5, 7, 14, 16, 24, 27), límites del sandbox v1 (solo Linux y Node, sin red en la etapa 2, sin pasos interactivos; `github-mcp-server` no se puede probar) y piezas aplazadas (plugin y servidor MCP, ADR-0004; especialista MCP). Se presenta al director, que decide el alcance en un ADR. El agente no decide el alcance.
+**Fase 3, primera mitad (ADR-0024).** Un PR por punto, con la CI en verde.
+
+| # | Punto | Estado |
+|---|---|---|
+| 1 | README alineado con el estado real | pendiente |
+| 2 | Escritura protegida (Edit y Write) en `cmd/trustfold/`, `internal/validator/`, `internal/evidence/`, `scripts/` | pendiente |
+| 3 | Veredicto visible en `list` y `search` | pendiente |
+| 4 | Consulta desde cualquier directorio | pendiente |
+| 5 | Comando `/verdict` | pendiente |
+| 6 | `/add-tool` actualiza entradas existentes | pendiente |
+| 7 | macOS en la CI: reintento automático y timeout | pendiente |
+| 8 | Docs desfasadas (`progress.md` "Hecho", `verification.md`, `CONTRIBUTING.md`) | pendiente |
+| 9 | Prueba real del trial tras el PR #10 | pendiente |
+| — | `decided_by` verificable (ADR propio) | pendiente |
+| — | Resumen en inglés (`docs/decisions/summary-en.md`) | pendiente |
+
+**Después:** proponer al director la segunda mitad (puntos 13 y 15). No se empieza sin su aprobación.
 
 ## Decisiones tomadas
 
@@ -147,6 +163,7 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 | Etapa 1: `npm ci` sin cargar `/dev/null` dos veces (Nivel B) | [D-052](docs/decisions/derivations.md) |
 | Etapa 1 compartida y probada en la CI; `CLAUDE.md` sincronizado con ADR-0021 (por delegación) | [D-053, D-054](docs/decisions/derivations.md) |
 | Fase 2 cerrada; especialista MCP a Fase 3, condicionado (por delegación) | [0023](docs/decisions/0023-cierre-fase-2.md), [D-055](docs/decisions/derivations.md) |
+| Alcance de Fase 3 (decisiones del director) | [0024](docs/decisions/0024-alcance-fase-3.md), [D-056](docs/decisions/derivations.md) |
 | Regla R7 y `schema.md` 0.3.0 (por delegación) | [0022](docs/decisions/0022-r7-credenciales-en-texto-libre.md), [D-051](docs/decisions/derivations.md) |
 
 ## Preguntas abiertas
@@ -184,3 +201,4 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 - **2026-12-07, primer veredicto humano.** El director dicta `partial` para `mcp-inspector` con sus `notes`; transcritos literalmente (`decided_by: IanBertoni`, `decided_at: 2026-12-07`) con Write de la entrada completa, aceptado por el hook (`validate`: 2 archivos, 0 errores). `/add-tool` adaptado: la entrada ya existía, así que no se repitieron `verify`, `verifier` ni `curator`; solo cambia `verdict`. Deuda 20 cerrada. Siguiente: el director decide el cierre de Fase 2.
 - **2026-12-07, cierre de Fase 2.** CI de `main` en 0dc1b1a: ubuntu, windows y canarios en verde; macOS en cola sin runner (deuda 27). Excepción de `TestShow` revisada y registrada: el cambio es correcto y mínimo. Por delegación: ADR-0023 (Fase 2 cerrada con el criterio de ADR-0014 cumplido; especialista MCP a Fase 3, condicionado a un candidato; criterio de entrada de Fase 3 definido; ADR-0017 y ADR-0019 solo cambian su línea de estado; `architecture.md` sincronizado). Siguiente: análisis de brecha para el director.
 - **2026-12-07, pendientes del cierre de Fase 2.** El director aprueba la excepción de `TestShow` (`1ec65ca`). Por delegación: `CLAUDE.md` § Workflow, punto 5 → "Fase actual: 3 (pendiente de análisis de brecha y aprobación de alcance)". CI de `main` en def7d65: macOS en cola sin runner (deuda 27). Siguiente: análisis de brecha para el director.
+- **2026-12-07, alcance de Fase 3.** El director decide el alcance tras el análisis de brecha (9 decisiones). ADR-0024 redactado; `CLAUDE.md` actualizado con la tabla de ADRs y la fase actual. Tabla de la primera mitad en "Próximo paso". Siguiente: punto 1 (README).

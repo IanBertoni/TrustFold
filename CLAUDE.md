@@ -82,6 +82,7 @@
 | [0021](docs/decisions/0021-diseno-del-sandbox.md) | Sandbox: VM desechable de GitHub Actions + contenedor endurecido sin red; canarios; registro en `trials/` | Aceptada con correcciones (por delegación del director) |
 | [0022](docs/decisions/0022-r7-credenciales-en-texto-libre.md) | Regla R7 (sin credenciales reconocibles en la entrada); `schema.md` 0.3.0 | Aceptada (por delegación del director) |
 | [0023](docs/decisions/0023-cierre-fase-2.md) | Fase 2 cerrada (criterio de ADR-0014 cumplido: `mcp-inspector` `partial`); especialista MCP a Fase 3 condicionado a candidato; criterio de entrada de Fase 3 | Aceptada (por delegación del director) |
+| [0024](docs/decisions/0024-alcance-fase-3.md) | Alcance de Fase 3: pulido (puntos 1–9, `decided_by` verificable, resumen en inglés) y después hackathon (plugin + más entradas, con aprobación expresa); MCP server, overlay y sandbox con red en Fase 4 | Aceptada (decisiones del director) |
 
 Un ADR en estado "Propuesta" no es vinculante hasta que el director lo apruebe y pase a "Aceptada". Los ADRs nuevos se añaden a esta tabla.
 
@@ -91,7 +92,7 @@ Un ADR en estado "Propuesta" no es vinculante hasta que el director lo apruebe y
 2. **Durante:** las decisiones nuevas se clasifican con `docs/governance.md`. Nivel A → ADR. Nivel B → entrada en `derivations.md` antes de actuar. Cambios de schema: ADR + `schema_version` + fixtures.
 3. **Al terminar:** `/session-end`. Actualiza `progress.md` como tablero, con una sola entrada de bitácora.
 4. **Commits:** solo con aprobación explícita del director y con los hooks de validación pasando. Nunca `--no-verify`.
-5. **Fase actual: 3 (pendiente de análisis de brecha y aprobación de alcance).** Fases 1 y 2 cerradas (ADR-0014, ADR-0023). Nada de la Fase 3 se implementa hasta que el director apruebe su ADR de alcance. El siguiente entregable lo marca "Próximo paso" en `progress.md`.
+5. **Fase actual: 3, alcance aprobado ([ADR-0024](docs/decisions/0024-alcance-fase-3.md)); primera mitad (pulido) en curso.** Fases 1 y 2 cerradas (ADR-0014, ADR-0023). La segunda mitad (plugin + más entradas) no empieza sin aprobación expresa del director. El siguiente entregable lo marca "Próximo paso" en `progress.md`.
 
 ## Prohibiciones duras
 
