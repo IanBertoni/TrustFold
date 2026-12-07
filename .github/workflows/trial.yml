@@ -63,14 +63,18 @@ jobs:
         run: |
           # A project .npmrc could set node-options (code run by npm itself) or another registry:
           # drop them all, and accept only lockfiles whose packages come from the npm registry.
-          find "$SRC" -name .npmrc -type f -print -delete
+          # Any kind of entry named .npmrc (file, symlink, directory) goes.
+          find "$SRC" -name .npmrc -print -exec rm -rf {} +
           for d in $(jq -r '.fetch.npm_ci_dirs[]' "$DEF"); do
             lock="$SRC/$d/package-lock.json"
-            [ -f "$lock" ] || { echo "::error::$d has no package-lock.json"; exit 1; }
-            bad=$(jq -r '.packages // {} | to_entries[] | select(.value.resolved != null and .value.link != true)
-                         | select(.value.resolved | startswith("https://registry.npmjs.org/") | not)
-                         | "\(.key) -> \(.value.resolved)"' "$lock")
-            [ -z "$bad" ] || { echo "::error::$d/package-lock.json has non-registry dependencies:"; echo "$bad"; exit 1; }
+            [ -f "$lock" ] && [ ! -L "$lock" ] || { echo "::error::$d has no regular package-lock.json"; exit 1; }
+            # npm ci reads npm-shrinkwrap.json instead of package-lock.json when both exist: the
+            # file checked below must be the file npm installs from, so any shrinkwrap is refused.
+            if [ -e "$SRC/$d/npm-shrinkwrap.json" ] || [ -L "$SRC/$d/npm-shrinkwrap.json" ]; then
+              echo "::error::$d has npm-shrinkwrap.json; only package-lock.json is supported"; exit 1
+            fi
+            bad=$(jq -r -f scripts/sandbox/lockfile-rule.jq "$lock")
+            [ -z "$bad" ] || { echo "::error::$d/package-lock.json is not registry-only:"; echo "$bad"; exit 1; }
           done
           docker pull -q "$IMAGE"
           for d in $(jq -r '.fetch.npm_ci_dirs[]' "$DEF"); do
