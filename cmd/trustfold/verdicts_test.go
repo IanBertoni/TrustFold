@@ -51,6 +51,14 @@ func TestCheckVerdicts(t *testing.T) {
 			t.Errorf("symlinked entry: got %v, want 1 error", errs)
 		}
 	}
+	// So is a symlinked catalog directory.
+	root := t.TempDir()
+	abs, _ := filepath.Abs(realCatalog)
+	if err := os.Symlink(abs, filepath.Join(root, "tools")); err == nil {
+		if errs := checkVerdicts(write(nil), filepath.Join(root, "tools"), "ana"); len(errs) != 1 {
+			t.Errorf("symlinked catalog dir: got %v, want 1 error", errs)
+		}
+	}
 	// The real catalog compared with itself changes nothing, whoever the author is.
 	if errs := checkVerdicts(realCatalog, realCatalog, "someone-else"); len(errs) != 0 {
 		t.Errorf("unchanged real catalog: %v", errs)

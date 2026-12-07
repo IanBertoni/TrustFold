@@ -12,6 +12,13 @@ import (
 
 // verdictsIn maps each entry file name in dir to its verdict block (nil if the file has none).
 func verdictsIn(dir string) (map[string]map[string]any, error) {
+	// A symlinked catalog/tools (or catalog) would make the check read another directory
+	// than the one the PR really changes: both must be real directories.
+	for _, d := range []string{dir, filepath.Dir(dir)} {
+		if fi, err := os.Lstat(d); err != nil || !fi.IsDir() {
+			return nil, fmt.Errorf("%s: not a real directory", d)
+		}
+	}
 	files, err := filepath.Glob(filepath.Join(dir, "*.yaml"))
 	if err != nil {
 		return nil, err
