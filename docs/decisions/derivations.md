@@ -202,7 +202,7 @@ El director delega explícitamente en el agente, **solo para esta sesión**, la 
   3. **Fallback `go run` con fail-open** (un timeout o fallo de compilación da un código distinto de 2 → no bloquea): se elimina el fallback; cualquier salida distinta de 0 del binario se convierte en 2.
   4. **Binario y validador modificables por el agente**: `ask` para `Edit` en `bin/`, `cmd/trustfold/`, `internal/validator/`, `scripts/hooks/` y `scripts/git-hooks/`. Residual: Bash puede recompilar; la defensa completa es la CI de Fase 2.
   5. **U1 se saltaba con un punto final** (`https://example.com./`): el patrón de hosts reservados acepta el punto final del FQDN. Es una corrección de implementación de U1 cláusula 4, no un cambio de contrato. Fixture `u1-reserved-trailing-dot`.
-- **Bug propio encontrado por los tests:** al resolver enlaces solo de la raíz, una raíz con nombre corto 8.3 (`MARKIN~1`) y un destino aún inexistente divergían, y el hook dejaba pasar la escritura. Ahora ambos lados se resuelven por su ancestro existente más profundo. Hay 16 casos en `cmd/trustfold/main_test.go`.
+- **Bug propio encontrado por los tests:** al resolver enlaces solo de la raíz, una raíz con nombre corto 8.3 (del tipo `<NOMBRE~1>`) y un destino aún inexistente divergían, y el hook dejaba pasar la escritura. Ahora ambos lados se resuelven por su ancestro existente más profundo. Hay 16 casos en `cmd/trustfold/main_test.go`.
 
 ### D-025: Escritura en `catalog/` (D-022)
 - 2026-12-06 · **Nivel A, aprobado por delegación explícita del director (solo esta sesión)** → [ADR-0012](0012-escritura-en-catalogo.md)
@@ -386,4 +386,16 @@ El director delega explícitamente en el agente, **solo para esta sesión**: la 
 ### D-047: Orden de Fase 2 → ADR-0019
 - 2026-12-07 · **Nivel A, aprobado por delegación explícita del director (solo esta sesión)** → [ADR-0019](0019-especialista-mcp-tras-sandbox.md)
 - CI → sandbox → especialista MCP, con un spike de alternativas (mantenimiento comprobado antes de instalar; lo que no tenga binario con checksum se prueba dentro del sandbox). Se descartan integrarlo igualmente, bifurcarlo (sería un escáner propio, un no-goal) y quitar la pieza sin buscar alternativas. Solo cambian las líneas de estado de ADR-0008 y ADR-0017.
+
+---
+
+## Auditoría de sanitización del repositorio público (2026-12-07)
+
+### D-048: gitleaks, PII, rutas locales y notas internas
+- 2026-12-07 · **Nivel B** por delegación explícita del director (solo esta sesión): auditoría y saneamiento hacia delante, **sin reescribir historial**
+- **CI previa:** run 47764637864 (merge del PR #3): verde en los 3 SO.
+- **gitleaks v8.30.1:** registrado en `dependencies.md` antes de descargarlo; binario oficial `windows_x64` con SHA-256 `d29144de…afc4e` igual al de `gitleaks_8.30.1_checksums.txt`, guardado fuera del repositorio. Comandos: `gitleaks git . --log-opts="--all" --report-format json --redact` → 26 commits escaneados (de 31 en `rev-list --all`; los otros 5 son merges con el diff combinado vacío), **0 hallazgos**. `gitleaks dir .` → **0**. Repetido tras el saneamiento, con el mismo resultado. Los informes se generaron y borraron fuera del repositorio.
+- **Contenido actual:** rutas → solo `MARKIN~1`; PII → ningún correo; el único nombre es el usuario de GitHub `IanBertoni`, inherente al repo (propietario, módulo Go, URLs); placeholders → `test-token` (fake de un test), la regex `tokenLike` (código de redacción) y la lista de patrones de ADR-0018: ninguno es un secreto. "director" es un rol de gobernanza (ADR-0009), no un nombre.
+- **Saneado:** `derivations.md` (`MARKIN~1` → `<NOMBRE~1>`); `progress.md` ("por el límite de uso" → "porque la sesión se interrumpió"; quitado el detalle de cómo se instaló `gh` y el scope del token).
+- **No saneado:** ADR-0018 línea 36 (los ADR aceptados no se reescriben; `CLAUDE.md`) y las trazas del historial (`59ded89`, `fcfe968`, `f3ad4e6`, `c78f96e`). Corrección de un hecho: ADR-0018 dice que `MARKIN~1` "no revela nada más allá del usuario de GitHub", pero no coincide con ese usuario. Deuda 25, para que decida el director.
 
