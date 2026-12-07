@@ -499,3 +499,11 @@ El director decide el alcance de la Fase 3 (9 decisiones) y delega la ejecución
 - El veredicto **no se toca** en este modo. Si cambia el `commit_sha` y hay un veredicto, se avisa de que se decidió sobre la evidencia anterior, y la persona decide si lo revisa con `/verdict`. Si hay una definición del sandbox, se avisa de que T2 exige actualizar su `commit_sha` en el mismo PR.
 - Si `verify` no devuelve bloque (código 2), se conserva la evidencia anterior en lugar de degradarla a `pending`.
 - **No probado de extremo a extremo** en esta sesión: re-verificar exige Scorecard v5.7.0 y un token, y cambiaría la evidencia de una entrada con veredicto.
+
+### D-062: Reintento automático de macOS y timeout en la CI (punto 7)
+- 2026-12-07 · **Nivel B** (no relaja ningún check; decisión 6 de ADR-0024)
+- `.github/workflows/rerun-macos.yml` (`workflow_run` sobre `ci`, `permissions: actions: write`, sin `checkout` ni acciones de terceros) relanza los jobs fallidos **solo** si `test (macos-latest)` se canceló sin ejecutar ningún paso y todos los demás jobs pasaron, que es el patrón de la deuda 27. Como mucho lo hace dos veces (`run_attempt < 3`). Un fallo real (algún paso se ejecutó, u otro job falló) no se reintenta.
+- `timeout-minutes: 20` en `test` y `sandbox-canaries`: un job colgado termina en lugar de bloquear el PR.
+- La condición se comprobó en local con tres casos: solo macOS sin runner → reintenta; macOS sin runner y otro job fallido → no; macOS con pasos fallidos → no.
+- **Límite:** `workflow_run` solo se ejecuta con la versión del workflow que está en `main`, así que el reintento empieza a funcionar después de este merge. En este PR, macOS se gestiona a mano.
+- **Seguridad:** el workflow no ejecuta código del repositorio ni de un PR. Solo lee la lista de jobs de la ejecución y llama a la API de reintento con el token del workflow.
