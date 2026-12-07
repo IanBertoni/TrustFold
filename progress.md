@@ -5,10 +5,10 @@
 ## Milestone actual
 
 **Fase 1: Validador, CLI y primeras entradas. ALCANCE CERRADO (2026-12-06; [D-008](docs/decisions/derivations.md), reinterpretado por [ADR-0014](docs/decisions/0014-cierre-fase-1-sin-veredicto.md)).** **CLI de solo lectura en `main`** (`list`, `show`, `search`, `--json`; D-039): era el último entregable.
-**Fase 2: ALCANCE ACEPTADO** ([ADR-0017](docs/decisions/0017-alcance-fase-2.md); orden de [ADR-0019](docs/decisions/0019-especialista-mcp-tras-sandbox.md)): **CI (hecha) → sandbox → especialista MCP**. Pieza 1 en `main` (D-044), verde en los 3 SO y obligatoria para mergear: **repositorio público y `main` protegida** (ADR-0018). `mcp-trust` rechazado por falta de mantenimiento (spike, D-046). Criterio de salida: ≥ 1 veredicto humano (ADR-0014).
+**Fase 2: ALCANCE ACEPTADO** ([ADR-0017](docs/decisions/0017-alcance-fase-2.md); orden de [ADR-0019](docs/decisions/0019-especialista-mcp-tras-sandbox.md)): **CI (hecha) → sandbox → especialista MCP**. Pieza 1 en `main` (D-044), verde en los 3 SO y obligatoria para mergear: **repositorio público y `main` protegida** (ADR-0018). `mcp-trust` rechazado por falta de mantenimiento (spike, D-046). Criterio de salida: ≥ 1 veredicto humano (ADR-0014). **Sandbox en `main`** ([ADR-0021](docs/decisions/0021-diseno-del-sandbox.md), aceptada con correcciones; PR #6, #7, #8): **primer trial de `mcp-inspector` reproducible** (2 ejecuciones, mismos `sha256` en los pasos `compare: true`, 10/10 canarios en ambas).
 **Trial de Go + JSON Schema: aprobado y mergeado a `main`** (D-018, por delegación; [RESULTS.md](spikes/go-jsonschema/RESULTS.md)). **Validador de producción: en `main`** (`internal/validator`, `cmd/trustfold`; ADR-0011, D-020–D-023). **D-022 resuelto** con ADR-0012: `/add-tool` puede escribir; el hook determinista valida. **Trial de Scorecard: mergeado** (D-030). **`trustfold verify` en `main`** (ADR-0013, D-031, D-032): Scorecard v5.7.0 comprobado por hash + API de GitHub; probado en vivo sobre `yaml/go-yaml`. **Catálogo: 2 entradas reales** (`mcp-inspector`, `github-mcp-server`, D-035), con evidencia `completed` y veredicto `untested`. **Primer veredicto humano: criterio de salida de Fase 2** (ADR-0014), con canal por uso real disponible para el director.
 Contrato: `schema.md` **0.3.0**: tipo U1 "URL verificable" (ADR-0010), tablas de evidencia con "omitido = no evaluado" (ADR-0015) y regla **R7**, sin credenciales reconocibles en la entrada (ADR-0022).
-Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-051).
+Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-052).
 Repositorio: https://github.com/IanBertoni/TrustFold
 
 ## Hecho
@@ -61,6 +61,11 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 23. ~~Protección de rama no disponible~~ **Cerrada** (ADR-0018, D-045): historial escaneado sin hallazgos, repositorio público (`gh repo edit --visibility public`) y `main` protegida con `gh api` (PR + 3 checks `test (*)` con la rama al día, `enforce_admins`, sin force push ni borrado). Los runners estándar no consumen minutos en un repositorio público.
 24. **Sin análisis específico de MCP** (ADR-0008, D-035): `mcp-trust` rechazado (D-046, ADR-0019). **Sin candidato.** Pasa detrás del sandbox: spike de alternativas, comprobando el mantenimiento antes de instalar nada y probando dentro del sandbox lo que no tenga binario con checksum. Mitigación: la advertencia del `verifier` para `kind: mcp-server`.
 25. ~~Trazas locales en el historial público y en un ADR aceptado~~ **Cerrada** (ADR-0020, D-049): se aceptan sin reescribir historial; ADR-0020 corrige la afirmación falsa de ADR-0018 sobre `MARKIN~1`, y ADR-0018 solo cambia su línea de estado.
+26. **Etapa 1 del sandbox sin test en la CI** (D-052): `sandbox-canaries` prueba la etapa 2 y la regla de lockfiles, pero nunca ejecuta `npm ci`. Así, una regresión del PR #7 (`/dev/null` como configuración de usuario y global a la vez) solo apareció al lanzar `trial.yml` (run 47846076360). Ningún código de la herramienta llegó a ejecutarse. Valorar un `npm ci` de la CI sobre un proyecto sin dependencias con los mismos flags, compartidos con `trial.yml` para que no diverjan.
+
+## Lecciones
+
+- **Limpieza con rutas literales o guardas explícitas** (2026-12-07): los comandos de limpieza deben usar rutas literales o guardas explícitas; `$TMP` en Windows apunta a toda la carpeta temporal del usuario. Nunca `rm -rf "$TMP"`: usar directorios propios dentro del scratchpad.
 
 ## Alcance de Fase 1: CERRADO (D-008, ADR-0014, ADR-0015)
 
@@ -87,9 +92,8 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 
 ## Próximo paso
 
-**Pendiente de aprobación del director: [ADR-0021](docs/decisions/0021-diseno-del-sandbox.md)** (diseño del sandbox, **Propuesta**): VM desechable de GitHub Actions + contenedor endurecido sin red, canarios que se prueban a sí mismos, registro en `trials/` y veredicto siempre de una persona.
-**Si se aprueba ADR-0021:** registrar antes sus dependencias (imágenes base por digest, `actions/upload-artifact` por SHA), escribir el contrato `docs/trials.md` con fixtures, implementar `trial.yml` con los canarios y su test de configuración debilitada, y repetir 2 veces una prueba de `mcp-inspector` con los mismos `sha256`. Ninguna herramienta del catálogo se ejecuta hasta que los canarios pasen.
-**Canal de veredicto humano** (ADR-0014): documentado en `CONTRIBUTING.md` §4 y disponible si el director quiere usarlo; no bloquea nada.
+**Primer veredicto humano (criterio de salida de Fase 2, ADR-0014):** el director lee los registros [`2026-12-07-47847406167`](trials/mcp-inspector/2026-12-07-47847406167.json) y [`2026-12-07-47847648467`](trials/mcp-inspector/2026-12-07-47847648467.json) y la evidencia de `mcp-inspector`, y decide el veredicto según `docs/trials.md` § "Del registro al veredicto". Solo cubre la parte "cliente CLI scriptable" de la promesa (`promise_part`). Lo escribe él o lo dicta para transcribirlo literalmente con `decided_by`. El agente no decide.
+**Después:** spike del especialista MCP (pieza 3, ADR-0019; deuda 24) y deuda 26.
 
 ## Decisiones tomadas
 
@@ -133,7 +137,8 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 | Repositorio público y `main` protegida por la CI (por delegación) | [0018](docs/decisions/0018-repositorio-publico.md), [D-045](docs/decisions/derivations.md) |
 | `mcp-trust` rechazado; Fase 2 = CI → sandbox → especialista MCP (por delegación) | [0019](docs/decisions/0019-especialista-mcp-tras-sandbox.md), [D-046, D-047](docs/decisions/derivations.md) |
 | Trazas locales aceptadas sin reescribir historial (por delegación) | [0020](docs/decisions/0020-trazas-locales-aceptadas.md), [D-049](docs/decisions/derivations.md) |
-| **Propuesta** (pendiente del director): diseño del sandbox | [0021](docs/decisions/0021-diseno-del-sandbox.md), [D-050](docs/decisions/derivations.md) |
+| **Aceptada con correcciones:** diseño del sandbox | [0021](docs/decisions/0021-diseno-del-sandbox.md), [D-050](docs/decisions/derivations.md) |
+| Etapa 1: `npm ci` sin cargar `/dev/null` dos veces (Nivel B) | [D-052](docs/decisions/derivations.md) |
 | Regla R7 y `schema.md` 0.3.0 (por delegación) | [0022](docs/decisions/0022-r7-credenciales-en-texto-libre.md), [D-051](docs/decisions/derivations.md) |
 
 ## Preguntas abiertas
@@ -166,3 +171,4 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 - **2026-12-07, repositorio público + spike de `mcp-trust`.** CI de `main` tras el PR #2: verde en los 3 SO (run 47763167428). Por delegación: ADR-0018 (historial de 29 commits escaneado sin hallazgos; repositorio público; `main` protegida; deudas 13 y 23 cerradas). Spike de `mcp-trust` solo por API, sin instalar nada: licencia Apache-2.0, análisis estático por defecto (revisión de código) y **sin mantenimiento**, así que se rechaza; estabilidad y mapeo no evaluados. ADR-0019: el sandbox pasa delante del especialista MCP (deuda 24). Siguiente: ADR de diseño del sandbox.
 - **2026-12-07, auditoría de sanitización.** CI del merge del PR #3 en verde en los 3 SO (run 47764637864). gitleaks v8.30.1 (binario oficial con SHA-256 comprobado, registrado antes en `dependencies.md`): `gitleaks git . --log-opts="--all"` → 26 commits con contenido (los 5 merges tienen el diff combinado vacío), **0 hallazgos**; `gitleaks dir .` → 0. PII: solo el usuario de GitHub, que es inherente al repo. Saneados en el contenido actual: `MARKIN~1` en `derivations.md`, la nota sobre el límite de uso y el detalle de la instalación de `gh` en `progress.md`. Sin reescribir historial. Residual en la deuda 25. Siguiente: ADR de diseño del sandbox y deuda 12.
 - **2026-12-07, deuda 25, ADR del sandbox y R7.** CI de `main` en `13af612` en verde (run 47765803176). Por delegación: ADR-0020 (trazas aceptadas, se corrige un hecho de ADR-0018 sin reescribirlo; deuda 25 cerrada); ADR-0021 **Propuesta** (sandbox); ADR-0022 (regla R7 en el validador, `schema.md` 0.3.0, 2 entradas migradas con Write + hook, fixtures `r7-*` válido e inválido, tests por tipo de credencial y de coherencia, prueba de mutación detectada; deuda 12 cerrada para el catálogo). gitleaks sigue sin hallazgos. Siguiente: aprobación de ADR-0021.
+- **2026-12-07, PR #7 + primer trial reproducible.** Clasificador de permisos operativo. PR #7 (rechazo de `npm-shrinkwrap.json`) mergeado (`311fda9`). Primera ejecución de `trial.yml` en `main` fallida en la etapa 1 antes de ejecutar nada (`double-loading config "/dev/null"`, regresión del PR #7). Corregida en el PR #8 (D-052), probada antes en la rama (run 47846748760) y mergeada (`af0a9aa`). `mcp-inspector` 2 veces en `main` ([47847406167](https://github.com/IanBertoni/TrustFold/actions/runs/47847406167), [47847648467](https://github.com/IanBertoni/TrustFold/actions/runs/47847648467)): misma `definition_sha256` y mismo harness, `cli-tools-list` y `cli-tools-call` con `exit_code` 0 y `sha256` idénticos (`build-cli` difiere, como se espera con `compare: false`). 10/10 canarios en ambas, `network: none`. Registros en `trials/mcp-inspector/` (`validate-trials`: 0 errores). Lección sobre `$TMP` registrada; deuda 26 abierta. Siguiente: primer veredicto humano del director.
