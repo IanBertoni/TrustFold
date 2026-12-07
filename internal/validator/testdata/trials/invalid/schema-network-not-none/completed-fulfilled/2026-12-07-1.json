@@ -1,0 +1,46 @@
+{
+  "trial_version": "1",
+  "tool_id": "completed-fulfilled",
+  "repo_url": "https://github.com/IanBertoni/TrustFold",
+  "commit_sha": "d9ace59d9ace59d9ace59d9ace59d9ace59d9ace",
+  "definition_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "sandbox": {
+    "harness_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "image": "node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f",
+    "network": "bridge",
+    "runner_os": "ubuntu24",
+    "runner_image_version": "20261201.1.0",
+    "docker_version": "28.0.4"
+  },
+  "run": {
+    "id": "1",
+    "attempt": "1",
+    "url": "https://github.com/IanBertoni/TrustFold/actions/runs/1",
+    "workflow_sha": "d9ace59d9ace59d9ace59d9ace59d9ace59d9ace",
+    "started_at": "2026-12-07T10:00:00Z"
+  },
+  "isolation_checks": [
+    {
+      "name": "network-tcp",
+      "passed": true,
+      "detail": "blocked"
+    }
+  ],
+  "steps": [
+    {
+      "name": "help",
+      "argv": [
+        "node",
+        "cli.js",
+        "--help"
+      ],
+      "compare": true,
+      "exit_code": 0,
+      "duration_ms": 12,
+      "stdout_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "stderr_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "stdout_excerpt": "usage: cli",
+      "stderr_excerpt": ""
+    }
+  ]
+}
