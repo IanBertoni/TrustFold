@@ -507,3 +507,9 @@ El director decide el alcance de la Fase 3 (9 decisiones) y delega la ejecución
 - La condición se comprobó en local con tres casos: solo macOS sin runner → reintenta; macOS sin runner y otro job fallido → no; macOS con pasos fallidos → no.
 - **Límite:** `workflow_run` solo se ejecuta con la versión del workflow que está en `main`, así que el reintento empieza a funcionar después de este merge. En este PR, macOS se gestiona a mano.
 - **Seguridad:** el workflow no ejecuta código del repositorio ni de un PR. Solo lee la lista de jobs de la ejecución y llama a la API de reintento con el token del workflow.
+
+### D-063: Documentación al día (punto 8)
+- 2026-12-07 · **Nivel B** (la documentación pasa a reflejar decisiones ya tomadas)
+- `progress.md` § "Hecho": el hook se describe como lo que es, determinista sobre Write/Edit/MultiEdit y sin `deny` (ADR-0012). Antes decía "provisional, basado en prompt" y "Edit denegado". También se actualizan los comandos, `schema.md` 0.3.0 y los ADRs 0001–0024. La deuda 24 queda fuera del alcance de la Fase 3 (ADR-0024).
+- `docs/verification.md`: canalización implementada (ya no "se implementa en Fase 1"), con el sandbox, `/verdict` y el modo actualización de `/add-tool`. El especialista MCP aparece sin candidato y fuera del alcance de la Fase 3.
+- `CONTRIBUTING.md`: subsección "Running a tool: sandbox trials" dentro de §3 (proponer, lanzar, registrar y reproducir), `/verdict` en §4, modo actualización de `/add-tool`, `TRUSTFOLD_CATALOG`, y fuera el "in Phase 1". Las secciones **no se renumeran**, porque `derivations.md` y el spike de `mcp-trust` citan §5 y §7.
