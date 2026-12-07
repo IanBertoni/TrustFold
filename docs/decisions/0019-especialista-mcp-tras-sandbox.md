@@ -1,6 +1,6 @@
 # ADR-0019 — `mcp-trust` rechazado; el especialista MCP pasa detrás del sandbox
 
-- **Estado:** Aceptada, 2026-12-07. Aprobado por: agente, por **delegación explícita del director** limitada a esta sesión (ADR-0009).
+- **Estado:** Aceptada, 2026-12-07. Aprobado por: agente, por **delegación explícita del director** limitada a esta sesión (ADR-0009). **Superada en parte** por [ADR-0023](0023-cierre-fase-2.md) (2026-12-07): el especialista MCP sale de la Fase 2 y pasa a la Fase 3, condicionado a un candidato viable.
 - **Fecha:** 2026-12-07
 - **Supera parcialmente:** [ADR-0017](0017-alcance-fase-2.md), solo en el **orden** de las piezas 2 y 3 y en el candidato de la pieza 2. Los criterios de éxito, el fuera de alcance y el resto de ADR-0017 siguen vigentes. Aplica su condición de supersesión: "si el spike del especialista MCP falla y no hay alternativa, la pieza 2 se sustituye o se aplaza con un ADR que cite este".
 - **Afecta a:** [ADR-0008](0008-motores-de-evidencia.md) (`mcp-trust` como candidato principal).

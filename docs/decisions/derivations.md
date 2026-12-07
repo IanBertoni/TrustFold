@@ -446,3 +446,12 @@ El director delega explícitamente en el agente, **solo para esta sesión**: el 
 ### D-054: `CLAUDE.md` sincronizado con ADR-0021
 - 2026-12-07 · **Nivel B**, edición de `CLAUDE.md` delegada explícitamente por el director
 - La fila de ADR-0021 pasa de "Propuesta" a "Aceptada con correcciones (por delegación del director)", que es lo que dice el propio ADR. No cambia ninguna otra línea.
+
+---
+
+## Cierre de Fase 2 por delegación (2026-12-07)
+
+### D-055: Cierre de Fase 2 → ADR-0023
+- 2026-12-07 · **Nivel A, aprobado por delegación explícita del director (solo esta sesión)** → [ADR-0023](0023-cierre-fase-2.md)
+- El criterio de salida de ADR-0014 se cumple con `mcp-inspector` = `partial` (PR #11). El especialista MCP pasa a la Fase 3, condicionado a un candidato viable (deuda 24). La Fase 3 empieza con un análisis de brecha y un ADR de alcance del director; este ADR no fija ese alcance.
+- ADR-0017 y ADR-0019: solo cambia su línea de estado. `CLAUDE.md`: fila nueva en la tabla de ADRs (lo exige la propia tabla) y nota en la fila de 0019. `docs/architecture.md` sincronizado.

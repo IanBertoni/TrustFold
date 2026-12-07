@@ -77,10 +77,11 @@
 | [0016](docs/decisions/0016-comando-de-build.md) | Un solo comando de build: `go build -trimpath -ldflags="-s -w"` (margen de rendimiento ≈ 26 ms) | Aceptada (por delegación del director) |
 | [0017](docs/decisions/0017-alcance-fase-2.md) | Alcance de Fase 2: CI → especialista MCP → sandbox, con criterios medibles por pieza | Aceptada con correcciones (por delegación del director); orden superado en parte por 0019 |
 | [0018](docs/decisions/0018-repositorio-publico.md) | Repositorio público (historial escaneado antes); `main` protegida: PR + 3 checks de la CI, `enforce_admins`, sin force push | Aceptada (por delegación del director) |
-| [0019](docs/decisions/0019-especialista-mcp-tras-sandbox.md) | `mcp-trust` rechazado por mantenimiento; Fase 2 = CI → sandbox → especialista MCP (spike de alternativas) | Aceptada (por delegación del director) |
+| [0019](docs/decisions/0019-especialista-mcp-tras-sandbox.md) | `mcp-trust` rechazado por mantenimiento; Fase 2 = CI → sandbox → especialista MCP (spike de alternativas) | Aceptada (por delegación del director); especialista movido a Fase 3 por 0023 |
 | [0020](docs/decisions/0020-trazas-locales-aceptadas.md) | Trazas locales menores aceptadas sin reescribir historial; corrige un hecho de 0018 | Aceptada (por delegación del director) |
 | [0021](docs/decisions/0021-diseno-del-sandbox.md) | Sandbox: VM desechable de GitHub Actions + contenedor endurecido sin red; canarios; registro en `trials/` | Aceptada con correcciones (por delegación del director) |
 | [0022](docs/decisions/0022-r7-credenciales-en-texto-libre.md) | Regla R7 (sin credenciales reconocibles en la entrada); `schema.md` 0.3.0 | Aceptada (por delegación del director) |
+| [0023](docs/decisions/0023-cierre-fase-2.md) | Fase 2 cerrada (criterio de ADR-0014 cumplido: `mcp-inspector` `partial`); especialista MCP a Fase 3 condicionado a candidato; criterio de entrada de Fase 3 | Aceptada (por delegación del director) |
 
 Un ADR en estado "Propuesta" no es vinculante hasta que el director lo apruebe y pase a "Aceptada". Los ADRs nuevos se añaden a esta tabla.
 
