@@ -68,6 +68,11 @@ jobs:
           for d in $(jq -r '.fetch.npm_ci_dirs[]' "$DEF"); do
             lock="$SRC/$d/package-lock.json"
             [ -f "$lock" ] && [ ! -L "$lock" ] || { echo "::error::$d has no regular package-lock.json"; exit 1; }
+            # npm ci reads npm-shrinkwrap.json instead of package-lock.json when both exist: the
+            # file checked below must be the file npm installs from, so any shrinkwrap is refused.
+            if [ -e "$SRC/$d/npm-shrinkwrap.json" ] || [ -L "$SRC/$d/npm-shrinkwrap.json" ]; then
+              echo "::error::$d has npm-shrinkwrap.json; only package-lock.json is supported"; exit 1
+            fi
             bad=$(jq -r -f scripts/sandbox/lockfile-rule.jq "$lock")
             [ -z "$bad" ] || { echo "::error::$d/package-lock.json is not registry-only:"; echo "$bad"; exit 1; }
           done
