@@ -216,3 +216,6 @@ Repositorio: https://github.com/IanBertoni/TrustFold
   - Resumen en inglés: D-066.
 
   Siguiente: proponer al director la segunda mitad (plugin + más entradas).
+- **2026-12-07, sesión cerrada con la espera de la CI interrumpida.** El director interrumpió lo que parecía un proceso de Python colgado. En realidad era la espera de la CI del PR #16 (el script de Python había terminado: commit `6305d58`). Estado al cerrar:
+  - `phase3-batch-1` completa y pusheada en el PR #16 (abierto, `6305d58`): puntos 2–9, `decided_by` verificable (ADR-0025, con las correcciones de las dos revisiones de seguridad, D-067) y el resumen en inglés.
+  - **Pendiente:** esperar la CI del PR #16 (un rerun manual de macOS si se cancela), mergear y añadir `verdict-author` a los checks obligatorios de `main`.
