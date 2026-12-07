@@ -90,6 +90,16 @@ jobs:
           done
           [ "$(printf '%s\n' "$out" | wc -l)" -eq 3 ] || { echo "::error::registry package flagged"; exit 1; }
 
+      - name: "Stage 1 runs npm ci in the container (.npmrc removed, shrinkwrap refused)"
+        run: |
+          p="$RUNNER_TEMP/npm-project"; cp -r scripts/sandbox/testdata/npm-project "$p"
+          printf 'registry=https://example.invalid/\n' > "$p/.npmrc"
+          image=$(sed -n 's/^IMAGE="\(.*\)"$/\1/p' scripts/sandbox/run.sh)
+          sh scripts/sandbox/stage1-npm.sh "$p" "$image" .
+          [ ! -e "$p/.npmrc" ] || { echo "::error::.npmrc not removed"; exit 1; }
+          echo '{}' > "$p/npm-shrinkwrap.json"
+          if sh scripts/sandbox/stage1-npm.sh "$p" "$image" . ; then echo "::error::shrinkwrap accepted"; exit 1; fi
+
       - name: Canaries pass with the hardened configuration
         run: sh scripts/sandbox/run.sh canary
 

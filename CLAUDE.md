@@ -79,7 +79,7 @@
 | [0018](docs/decisions/0018-repositorio-publico.md) | Repositorio público (historial escaneado antes); `main` protegida: PR + 3 checks de la CI, `enforce_admins`, sin force push | Aceptada (por delegación del director) |
 | [0019](docs/decisions/0019-especialista-mcp-tras-sandbox.md) | `mcp-trust` rechazado por mantenimiento; Fase 2 = CI → sandbox → especialista MCP (spike de alternativas) | Aceptada (por delegación del director) |
 | [0020](docs/decisions/0020-trazas-locales-aceptadas.md) | Trazas locales menores aceptadas sin reescribir historial; corrige un hecho de 0018 | Aceptada (por delegación del director) |
-| [0021](docs/decisions/0021-diseno-del-sandbox.md) | Sandbox: VM desechable de GitHub Actions + contenedor endurecido sin red; canarios; registro en `trials/` | **Propuesta** (pendiente del director) |
+| [0021](docs/decisions/0021-diseno-del-sandbox.md) | Sandbox: VM desechable de GitHub Actions + contenedor endurecido sin red; canarios; registro en `trials/` | Aceptada con correcciones (por delegación del director) |
 | [0022](docs/decisions/0022-r7-credenciales-en-texto-libre.md) | Regla R7 (sin credenciales reconocibles en la entrada); `schema.md` 0.3.0 | Aceptada (por delegación del director) |
 
 Un ADR en estado "Propuesta" no es vinculante hasta que el director lo apruebe y pase a "Aceptada". Los ADRs nuevos se añaden a esta tabla.
