@@ -113,7 +113,7 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 | 8 | Docs desfasadas (`progress.md` "Hecho", `verification.md`, `CONTRIBUTING.md`) | **hecho** (`phase3-batch-1`, D-063) |
 | 9 | Prueba real del trial tras el PR #10 | **hecho** (`phase3-batch-1`, D-064: run 47895530253 reproduce las dos anteriores) |
 | — | `decided_by` verificable (ADR propio) | **hecho** (`phase3-batch-1`, ADR-0025, D-065) |
-| — | Resumen en inglés (`docs/decisions/summary-en.md`) | pendiente |
+| — | Resumen en inglés (`docs/decisions/summary-en.md`) | **hecho** (`phase3-batch-1`, D-066) |
 
 **Después:** proponer al director la segunda mitad (puntos 13 y 15). No se empieza sin su aprobación.
 
@@ -203,3 +203,16 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 - **2026-12-07, cierre de Fase 2.** CI de `main` en 0dc1b1a: ubuntu, windows y canarios en verde; macOS en cola sin runner (deuda 27). Excepción de `TestShow` revisada y registrada: el cambio es correcto y mínimo. Por delegación: ADR-0023 (Fase 2 cerrada con el criterio de ADR-0014 cumplido; especialista MCP a Fase 3, condicionado a un candidato; criterio de entrada de Fase 3 definido; ADR-0017 y ADR-0019 solo cambian su línea de estado; `architecture.md` sincronizado). Siguiente: análisis de brecha para el director.
 - **2026-12-07, pendientes del cierre de Fase 2.** El director aprueba la excepción de `TestShow` (`1ec65ca`). Por delegación: `CLAUDE.md` § Workflow, punto 5 → "Fase actual: 3 (pendiente de análisis de brecha y aprobación de alcance)". CI de `main` en def7d65: macOS en cola sin runner (deuda 27). Siguiente: análisis de brecha para el director.
 - **2026-12-07, alcance de Fase 3.** El director decide el alcance tras el análisis de brecha (9 decisiones). ADR-0024 redactado; `CLAUDE.md` actualizado con la tabla de ADRs y la fase actual. Tabla de la primera mitad en "Próximo paso". Siguiente: punto 1 (README).
+- **2026-12-07, Fase 3, primera mitad (pulido), en una rama.** ADR-0024 (alcance, PR #14) y punto 1 (README, PR #15) mergeados. Por orden del director, el resto va en `phase3-batch-1`, un commit por punto:
+  - 2: escritura protegida, D-057 (`Edit` ya cubre Write según la documentación).
+  - 3: veredicto en `list` y `search`, D-058.
+  - 4: `TRUSTFOLD_CATALOG`, D-059.
+  - 5: `/verdict`, D-060.
+  - 6: modo actualización de `/add-tool`, D-061.
+  - 7: `rerun-macos.yml` y timeouts, D-062.
+  - 8: documentación, D-063.
+  - 9: tercera ejecución reproducible, run 47895530253, D-064.
+  - `decided_by` verificable: ADR-0025, D-065.
+  - Resumen en inglés: D-066.
+
+  Siguiente: proponer al director la segunda mitad (plugin + más entradas).

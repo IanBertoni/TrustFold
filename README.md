@@ -100,6 +100,8 @@ A trial checks part of a tool's promise by running the tool. Someone with write 
 
 Internal documentation is written in Spanish: [architecture](docs/architecture.md) · [schema](docs/schema.md) · [verification](docs/verification.md) · [trials](docs/trials.md) · [glossary](docs/glossary.md) · [decisions](docs/decisions/).
 
+**In English:** [key decisions in one page](docs/decisions/summary-en.md).
+
 ## License
 
 - **Code, configuration and documentation:** [Apache-2.0](LICENSE).

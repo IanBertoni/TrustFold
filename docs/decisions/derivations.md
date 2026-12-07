@@ -524,3 +524,7 @@ El director decide el alcance de la Fase 3 (9 decisiones) y delega la ejecución
 - Opción A: la CI exige que `decided_by` sea el autor del PR en todo veredicto añadido, cambiado o retirado. `trustfold check-verdicts` + job `verdict-author`. No se exige commit firmado, por coste y porque no añade nada mientras `main` solo acepte PRs. `schema.md` no cambia.
 - Tests de cada caso. Reproducción del PR #11: pasa con `IanBertoni` y falla con otro autor.
 - Al mergear, `verdict-author` se añade a los checks obligatorios de `main` (endurecer, Nivel B).
+
+### D-066: Resumen en inglés de las decisiones clave
+- 2026-12-07 · **Nivel B** (decisión 9 de ADR-0024)
+- `docs/decisions/summary-en.md`: una página con 12 decisiones (misión, evidencia ≠ veredicto, licencias, Go + JSON Schema, puerta de escritura, motores, R7, `main` protegida, sandbox, primer veredicto, `decided_by` verificable, alcance de la Fase 3), cada una enlazada a su ADR, que sigue siendo la fuente de verdad. Enlazada desde el README. No se traduce ningún ADR.
