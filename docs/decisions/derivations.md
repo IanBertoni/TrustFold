@@ -356,3 +356,11 @@ El director delega explícitamente en el agente, **solo para esta sesión**: apr
 - Hallazgo: repositorio **privado en plan gratuito** → la protección de rama y los rulesets devuelven 403. La deuda 13 solo se cierra en su parte técnica; imponer la CI antes del merge es deuda nueva (repo público o GitHub Pro: fuera de esta delegación).
 - `docs/architecture.md` sincronizado: estado, `verify`, CLI en `main`, fases y plugin/MCP aplazados.
 
+### D-044: CI de Fase 2 (pieza 1 de ADR-0017)
+- 2026-12-07 · **Nivel B** (implementa un alcance ya aceptado; sus dependencias se registraron antes, principio 7)
+- `.github/workflows/ci.yml`: matriz ubuntu/macos/windows, `fail-fast: false`; `permissions: contents: read`; disparadores `push` a `main` y `pull_request`; `actions/checkout` v7.0.1 y `actions/setup-go` v7.1.0 fijadas por SHA y registradas en `dependencies.md` en un commit anterior (`55891ea`); un paso comprueba con grep que todo `uses:` lleva un SHA de 40 caracteres.
+- Pasos: build de ADR-0016 (`bin/trustfold$(go env GOEXE)`: en Windows, `CreateProcess` añade `.exe` a una ruta sin extensión); `go test`; `validate catalog/tools`; test negativo (cada uno de los 19 fixtures de `testdata/invalid/` se añade a una copia del catálogo real y `validate` debe salir con 1); `TestPerf`.
+- `TestPerf` (`cmd/trustfold/perf_test.go`): solo corre con `TRUSTFOLD_PERF_BIN`; calentamiento + mediana de 10 de 7 comandos con cwd en la raíz; falla a ≥ 100 ms. En local se omite.
+- Evidencia: PR #1, run 47762499107, verde en los 3 SO. Medianas: ubuntu 12,7–13,6 ms, windows 12,2–13,4, macOS 17,7–26,3. Probado en local: el paso de SHA detecta un `@v4`; el bucle negativo rechaza 19/19, y un fixture válido de control pasa.
+- `CONTRIBUTING.md` §7: la CI en la tabla de etapas y la regla "PR + CI verde" para `main`, con la advertencia de que GitHub no la impone (deuda 23).
+

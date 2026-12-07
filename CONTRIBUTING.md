@@ -125,6 +125,7 @@ By contributing you agree that your contribution is licensed under the license o
 | Claude Code hook (`bin/trustfold hook claude`) | Every Write to `catalog/`: schema, U1, cross rules R1–R6, unique `id`, exact `catalog/tools/<id>.yaml` path; blocks partial edits | Yes |
 | git pre-commit (`scripts/git-hooks/pre-commit`) | The **staged** catalog, with the same validator; stray files under `catalog/`; warns if `progress.md` is untouched | Yes |
 | `go test ./...` | Validator fixtures, schema ↔ contract coherence (ADR-0011/0015), evidence mapping on recorded Scorecard outputs | Yes |
+| CI (`.github/workflows/ci.yml`, on Linux, macOS and Windows) | Builds from source (ADR-0016), `go test`, `validate`, that every invalid fixture is rejected, and that `list`/`show`/`search`/`validate` stay under 100 ms; actions pinned by SHA | Yes |
 | `verifier` subagent | That the evidence block is coherent and was produced by `verify`, not edited | No (review) |
 | `curator` subagent | Principles and no-goals in `CLAUDE.md`, a faithful promise, no invented data, no duplicates | No (review) |
 | A person | The verdict, and approving the merge | — |
@@ -135,4 +136,4 @@ Before opening a PR:
 - `bin/trustfold validate` passes;
 - architecture changes come with an ADR in `docs/decisions/` (see [`docs/governance.md`](docs/governance.md) for which decisions need one).
 
-There is no CI yet; it is planned for Phase 2. Until then, the hooks and the tests above are the gate.
+**`main` takes changes through a pull request with the CI green.** The CI runs on every pull request and on every push to `main`, and it never runs code from tools in the catalog ([ADR-0017](docs/decisions/0017-alcance-fase-2.md)). GitHub does not enforce this rule yet: branch protection is unavailable while the repository is private on the free plan. Until it is enforced, follow it yourself; a red CI on `main` is fixed before anything else.
