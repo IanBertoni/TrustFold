@@ -343,3 +343,16 @@ El director delega explícitamente en el agente, **solo para esta sesión**: el 
 ### D-042: Alcance de Fase 2 → ADR-0017 (propuesta)
 - 2026-12-07 · **Nivel A, redactado por delegación; queda en estado Propuesta hasta que el director lo apruebe**
 - Orden CI → especialista MCP → sandbox (se invierten las dos últimas respecto a la propuesta de la sesión anterior): `mcp-trust` no ejecuta código (ADR-0008), así que no depende del sandbox, y sus hallazgos conviene verlos antes de ejecutar un servidor MCP aislado. Plugin y servidor MCP quedan fuera porque no cierran deudas.
+
+---
+
+## Aprobación de Fase 2 y arranque de la CI por delegación (2026-12-07)
+
+El director delega explícitamente en el agente, **solo para esta sesión**: aprobar o corregir ADR-0017, sincronizar `docs/architecture.md` y arrancar la CI.
+
+### D-043: ADR-0017 aceptado con correcciones
+- 2026-12-07 · **Nivel A, aprobado por delegación explícita del director (solo esta sesión)** → [ADR-0017](0017-alcance-fase-2.md)
+- Se mantiene el orden. Se corrigen 4 criterios ambiguos o imposibles: el PR con una entrada inválida (lo bloquea el hook) pasa a ser un paso negativo dentro del workflow; "Scorecard no empeora" no tenía línea base; la medida de rendimiento no fijaba método; el sandbox no definía "mismo resultado".
+- Hallazgo: repositorio **privado en plan gratuito** → la protección de rama y los rulesets devuelven 403. La deuda 13 solo se cierra en su parte técnica; imponer la CI antes del merge es deuda nueva (repo público o GitHub Pro: fuera de esta delegación).
+- `docs/architecture.md` sincronizado: estado, `verify`, CLI en `main`, fases y plugin/MCP aplazados.
+

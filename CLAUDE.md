@@ -75,7 +75,7 @@
 | [0014](docs/decisions/0014-cierre-fase-1-sin-veredicto.md) | Fase 1 se cierra con entradas con evidencia; el primer veredicto humano es criterio diferido (Fase 2), con canal por uso real del director; `CLAUDE.md` intacto | Aceptada (por delegación del director) |
 | [0015](docs/decisions/0015-evidencia-subcampos-opcionales.md) | Evidencia con tablas y obligatoriedad explícita ("omitido = no evaluado"); versionado SemVer del contrato por conjunto de entradas válidas | Aceptada (por delegación del director) |
 | [0016](docs/decisions/0016-comando-de-build.md) | Un solo comando de build: `go build -trimpath -ldflags="-s -w"` (margen de rendimiento ≈ 26 ms) | Aceptada (por delegación del director) |
-| [0017](docs/decisions/0017-alcance-fase-2.md) | Alcance de Fase 2: CI → especialista MCP → sandbox, con criterios medibles por pieza | **Propuesta** (pendiente del director) |
+| [0017](docs/decisions/0017-alcance-fase-2.md) | Alcance de Fase 2: CI → especialista MCP → sandbox, con criterios medibles por pieza; protección de rama bloqueada por el plan (repo privado) | Aceptada con correcciones (por delegación del director) |
 
 Un ADR en estado "Propuesta" no es vinculante hasta que el director lo apruebe y pase a "Aceptada". Los ADRs nuevos se añaden a esta tabla.
 

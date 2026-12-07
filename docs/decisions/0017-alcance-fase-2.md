@@ -1,6 +1,6 @@
 # ADR-0017 — Alcance de Fase 2: CI, especialista MCP y sandbox para veredictos reproducibles
 
-- **Estado:** **Propuesta**, 2026-12-07. Redactada por el agente por delegación del director (solo esta sesión, ADR-0009); **no es vinculante hasta que el director la apruebe** y pase a "Aceptada".
+- **Estado:** **Aceptada con correcciones**, 2026-12-07. Aprobado por: director (delegado en el agente, solo esta sesión, ADR-0009). Redactada como Propuesta en la sesión anterior; las correcciones están en "Correcciones al aprobar", al final.
 - **Fecha:** 2026-12-07
 - **Depende de:** [ADR-0014](0014-cierre-fase-1-sin-veredicto.md) (criterio de salida: ≥ 1 veredicto humano), [ADR-0008](0008-motores-de-evidencia.md) (especialista MCP en Fase 2 tras un spike), [ADR-0016](0016-comando-de-build.md) (comando de build), [ADR-0004](0004-mvp-capa-de-exposicion.md) (MCP después).
 
@@ -31,11 +31,12 @@ Cerrar las deudas que impiden que un tercero use y contribuya a TrustFold sin de
 | Criterio | Medida |
 |---|---|
 | Compila desde el código fuente con el comando de ADR-0016 | Job en verde en `ubuntu-latest`, `macos-latest` y `windows-latest` |
-| Ejecuta `go test ./...` y `bin/trustfold validate` | Un PR con una entrada inválida (fixture) **falla** la CI; uno válido pasa. Ambos casos demostrados en PRs de prueba |
-| Cierra la deuda 3 | La CI valida el catálogo del PR, con o sin `core.hooksPath` en el clon del autor |
-| Cierra la deuda 6 | Mediana de 10 de `validate`, `list`, `show`, `search` registrada por SO en el log del job; **< 100 ms en los tres SO** sobre el catálogo real. Si un SO no cumple, se registra y no se relaja el umbral (decisión aparte) |
-| Cierra la deuda 13 | La CI nunca usa un `bin/` del repositorio: compila en el job. `main` protegida para exigir la CI en verde antes del merge |
-| Cadena de suministro de la propia CI | Acciones de terceros fijadas por SHA completo y registradas en `docs/dependencies.md` (principio 7); `permissions: contents: read` por defecto; ningún secreto en jobs de PRs de forks. Scorecard sobre este repo no empeora en `Pinned-Dependencies` ni en `Token-Permissions` |
+| Ejecuta `go test ./...` y `bin/trustfold validate` | `validate` sobre `catalog/tools` sale con 0 en los 3 SO |
+| Test negativo | Un paso copia el catálogo real a un directorio temporal, le añade un fixture inválido de `internal/validator/testdata/` y exige que `validate` salga con **1**; si sale con 0, el job falla |
+| Cierra la deuda 3 | La CI valida el catálogo de cada push y PR, con o sin `core.hooksPath` en el clon del autor |
+| Cierra la deuda 6 | Binario de ADR-0016, cwd en la raíz del repo, catálogo real, 1 calentamiento excluido y **mediana de 10** de `validate`, `list`, `show`, `search`, impresa por SO en el log del job; **< 100 ms en los tres SO**, y el job falla si no. Si un SO no cumple, se registra y no se relaja el umbral (decisión aparte) |
+| Deuda 13 | La CI nunca usa un `bin/` del repositorio: compila en el job. Exigir la CI en verde antes del merge requiere protección de rama (ver "Correcciones al aprobar") |
+| Cadena de suministro de la propia CI | Cada `uses:` fijado por SHA de 40 caracteres (comprobable con grep) y registrado en `docs/dependencies.md` antes de añadirlo (principio 7); `permissions: contents: read` a nivel de workflow; solo los disparadores `push` y `pull_request` (nunca `pull_request_target`); ningún secreto usado |
 
 ### 2. Especialista MCP
 
@@ -52,13 +53,13 @@ Cerrar las deudas que impiden que un tercero use y contribuya a TrustFold sin de
 |---|---|
 | Aislamiento de red | Salida denegada salvo una lista explícita; un test intenta conectar a un host fuera de la lista y **falla** |
 | Aislamiento de disco | Sin montajes del host salvo un directorio de trabajo; el entorno se destruye al terminar, comprobado |
-| Reproducibilidad | Cada prueba registra commit SHA de la herramienta, digest de la imagen o VM, comandos y salida; repetirla con el mismo registro da el mismo resultado observable |
+| Reproducibilidad | Cada prueba registra commit SHA de la herramienta, digest de la imagen o VM, comandos y salida; repetirla con el mismo registro da los mismos códigos de salida y la misma salida registrada, salvo marcas de tiempo |
 | Criterio de salida (ADR-0014) | **≥ 1 entrada con veredicto humano** distinto de `untested`, escrito por una persona (`decided_by` real), con `notes` que remiten a una prueba registrada en el sandbox **o** al canal por uso real. El agente no decide ni redacta el veredicto |
 | Diseño | Tecnología (contenedor o VM) y formato del registro se deciden en su propio ADR antes de implementar; si el registro toca `schema.md`, ADR + fixtures |
 
 ## Fuera de alcance de Fase 2
 
-- Servidor MCP propio (ADR-0004 sigue vigente) y empaquetado del plugin de Claude Code: no cierran ninguna deuda abierta. **Si esta propuesta se acepta, se actualiza la línea de Fase 2 de `docs/architecture.md`**, que hoy los menciona.
+- Servidor MCP propio (ADR-0004 sigue vigente) y empaquetado del plugin de Claude Code: no cierran ninguna deuda abierta. La línea de Fase 2 de `docs/architecture.md` se actualiza en consecuencia.
 - Publicación en npm/PyPI o en gestores de paquetes.
 - Hosts distintos de `github.com` en `verify` (GitLab, etc.).
 - Caché o lotes para `verify` (deuda 14) y escaneo de secretos en campos libres (deuda 12): son deudas reales, pero no bloquean el uso por terceros ni el veredicto; se reevalúan al cerrar la Fase 2.
@@ -67,8 +68,21 @@ Cerrar las deudas que impiden que un tercero use y contribuya a TrustFold sin de
 
 ## Deudas
 
-- **Se cierran:** 3, 6, 13 (CI); 20 (criterio de salida); "sin análisis específico de MCP" (especialista).
+- **Se cierran:** 3, 6 (CI); 13 en su parte técnica (imponer la CI antes del merge requiere protección de rama, ver "Correcciones al aprobar"); 20 (criterio de salida); "sin análisis específico de MCP" (especialista).
 - **Se abren (previstas):** mantenimiento de las acciones de CI fijadas por SHA (actualizaciones manuales); dependencia de un especialista v0.x con un solo mantenedor (riesgo ya señalado en ADR-0008), con condición de salida si se abandona; coste de mantener la imagen o VM del sandbox; tiempo de CI en macOS y Windows.
+
+## Correcciones al aprobar (2026-12-07)
+
+Evaluación previa a la aprobación, punto por punto:
+
+1. **Orden CI → especialista MCP → sandbox: se mantiene.** Coherente con ADR-0008 (`mcp-trust` clona sin ejecutar) y con ADR-0014 (el sandbox habilita el criterio de salida y es la pieza que ejecuta código de terceros). **Matiz añadido:** "no ejecuta" es lo que *declara* `mcp-trust`; si el spike demuestra que ejecuta código del repositorio analizado, la pieza 2 pasa **detrás** del sandbox, sin necesidad de otro ADR.
+2. **Criterios ambiguos, corregidos en la tabla de la CI:**
+   - "Un PR con una entrada inválida falla la CI, demostrado en PRs de prueba" exigía escribir una entrada inválida en `catalog/`, que el hook bloquea y que `CLAUDE.md` prohíbe sortear. Se sustituye por un **paso negativo dentro del workflow** (catálogo copiado + fixture inválido → `validate` debe salir con 1).
+   - "Scorecard sobre este repo no empeora" no tenía línea base. Se sustituye por comprobaciones directas (SHA de 40 caracteres, `permissions`, disparadores, sin secretos).
+   - La medida de rendimiento no fijaba el método. Ahora: build de ADR-0016, calentamiento excluido, mediana de 10, y el job falla por encima de 100 ms.
+   - Sandbox: "mismo resultado observable" se concreta como mismos códigos de salida y salida registrada, salvo marcas de tiempo.
+3. **Deudas 3, 6, 13 y 20:** coinciden con las abiertas en `progress.md`. **Discrepancia en la 13:** su cierre completo exige exigir la CI antes del merge en `main`, y el repositorio es **privado en el plan gratuito**: la API devuelve 403 ("Upgrade to GitHub Pro or make this repository public") tanto para la protección de rama como para los rulesets. La CI cierra la parte técnica (compila desde el código fuente y detecta un validador debilitado en cada push y PR); la parte de *imponerlo* queda como **deuda nueva**, que se resuelve haciendo público el repositorio o con GitHub Pro. Ninguna de las dos está en esta delegación.
+4. **Fuera de alcance:** nada de lo excluido hace falta para cerrar 3, 6 o 20. Sobre el plugin: [ADR-0004](0004-mvp-capa-de-exposicion.md) lo incluye en el MVP sin fijar una fase; esta exclusión lo **aplaza**, no lo descarta, y ADR-0004 sigue vigente.
 
 ## Condición de supersesión
 
