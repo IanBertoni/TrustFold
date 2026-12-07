@@ -26,7 +26,7 @@ for d in "$@"; do
   echo "npm ci --ignore-scripts in $d"
   # Distinct missing files in the empty tmpfs: no user/global config (npm refuses to load one path twice).
   docker run --rm --network=bridge --user "$(id -u):$(id -g)" --cap-drop=ALL --security-opt=no-new-privileges \
-    --env HOME=/tmp --env NPM_CONFIG_USERCONFIG=/dev/null --env NPM_CONFIG_GLOBALCONFIG=/dev/null \
+    --env HOME=/tmp --env NPM_CONFIG_USERCONFIG=/tmp/no-user-npmrc --env NPM_CONFIG_GLOBALCONFIG=/tmp/no-global-npmrc \
     --tmpfs /tmp:rw,exec,size=2g --volume "$src:/src:rw" --workdir "/src/$d" \
     "$image" npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/
 done
