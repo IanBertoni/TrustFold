@@ -1,6 +1,6 @@
 # ADR-0008 — Motores de evidencia: OpenSSF Scorecard + API de GitHub en Fase 1; especialista MCP en Fase 2
 
-- **Estado:** Aceptada, 2026-12-06. Aprobado por: director (con condiciones; ver "Condiciones de aprobación").
+- **Estado:** Aceptada, 2026-12-06. Aprobado por: director (con condiciones; ver "Condiciones de aprobación"). **Superada en parte** por [ADR-0019](0019-especialista-mcp-tras-sandbox.md): `mcp-trust` deja de ser el candidato principal del especialista MCP (rechazado por mantenimiento).
 - **Fecha:** 2026-12-06
 - **Concreta:** ADR-0003 (los motores son intercambiables; TrustFold no escanea por sí mismo).
 - **Relacionados:** ADR-0006 (Go), `docs/schema.md` (bloque `verification`).

@@ -45,3 +45,9 @@ Registradas **antes** de añadir el workflow. Fijadas por SHA de commit completo
 | Go preinstalado en la imagen del runner + descarga automática del toolchain (`GOTOOLCHAIN=auto`) | Evitaría `setup-go`, pero depende de que la imagen traiga un Go ≥ 1.21 y no fije `GOTOOLCHAIN=local`, cosa que GitHub puede cambiar sin aviso. `setup-go` fija la versión de forma explícita. |
 | `actions/cache` | Innecesaria: dos módulos directos. Menos acciones, menos superficie. |
 | Tags flotantes (`@v7`) | Prohibidos (ADR-0017): un tag se puede mover; un SHA no. |
+
+## Candidatos rechazados
+
+| Candidato | Evaluado en | Licencia | Evidencia (2026-12-07) | Motivo | Reapertura |
+|---|---|---|---|---|---|
+| `SteveMonsway/mcp-trust` @ `fa090d567e57dc0da9d8ffce984e6618f0d61632` (especialista MCP, ADR-0017) | [Spike](../spikes/mcp-trust/RESULTS.md), solo lectura por API: no se clonó, instaló ni ejecutó | Apache-2.0 (texto completo; GitHub muestra `NOASSERTION`) | 18 commits, todos el 2026-07-08; 1 contribuidor; 5 meses sin push; 1 ★; paquete `private` sin publicar; releases sin binarios | **Sin mantenimiento** (la política no acepta dependencias abandonadas); habría que instalar su árbol de npm fuera de un sandbox | Actividad sostenida y una distribución publicada ([ADR-0019](decisions/0019-especialista-mcp-tras-sandbox.md)) |

@@ -66,7 +66,7 @@
 | [0005](docs/decisions/0005-renombre-trustfold.md) | Nombre TrustFold; About y topics | Aceptada |
 | [0006](docs/decisions/0006-lenguaje-de-implementacion.md) | Validador y CLI en Go; JSON Schema como artefacto canónico; spike bloqueante | Aceptada |
 | [0007](docs/decisions/0007-licencia-de-datos.md) | `catalog/` bajo CC-BY-4.0 (`LICENSE-DATA`) | Aceptada |
-| [0008](docs/decisions/0008-motores-de-evidencia.md) | Scorecard (CLI) + API de GitHub en Fase 1; especialista MCP en Fase 2; motores fuera del pre-commit; API solo vía `api.scorecard.dev` | Aceptada |
+| [0008](docs/decisions/0008-motores-de-evidencia.md) | Scorecard (CLI) + API de GitHub en Fase 1; especialista MCP en Fase 2; motores fuera del pre-commit; API solo vía `api.scorecard.dev` | Aceptada (candidato MCP superado por 0019) |
 | [0009](docs/decisions/0009-niveles-de-decision.md) | Niveles de decisión A/B/C, delegación y protocolo de gobernanza | Aceptada (por delegación del director) |
 | [0010](docs/decisions/0010-urls-verificables.md) | Tipo U1 "URL verificable" en `schema.md` 0.2.0; el hook la cita sin "etc." | Aceptada (por delegación del director) |
 | [0011](docs/decisions/0011-coherencia-schema-validador.md) | JSON Schema a mano + tests de coherencia anclados en `schema.md` (supera parcialmente a 0006) | Aceptada (por delegación del director) |
@@ -75,7 +75,9 @@
 | [0014](docs/decisions/0014-cierre-fase-1-sin-veredicto.md) | Fase 1 se cierra con entradas con evidencia; el primer veredicto humano es criterio diferido (Fase 2), con canal por uso real del director; `CLAUDE.md` intacto | Aceptada (por delegación del director) |
 | [0015](docs/decisions/0015-evidencia-subcampos-opcionales.md) | Evidencia con tablas y obligatoriedad explícita ("omitido = no evaluado"); versionado SemVer del contrato por conjunto de entradas válidas | Aceptada (por delegación del director) |
 | [0016](docs/decisions/0016-comando-de-build.md) | Un solo comando de build: `go build -trimpath -ldflags="-s -w"` (margen de rendimiento ≈ 26 ms) | Aceptada (por delegación del director) |
-| [0017](docs/decisions/0017-alcance-fase-2.md) | Alcance de Fase 2: CI → especialista MCP → sandbox, con criterios medibles por pieza; protección de rama bloqueada por el plan (repo privado) | Aceptada con correcciones (por delegación del director) |
+| [0017](docs/decisions/0017-alcance-fase-2.md) | Alcance de Fase 2: CI → especialista MCP → sandbox, con criterios medibles por pieza | Aceptada con correcciones (por delegación del director); orden superado en parte por 0019 |
+| [0018](docs/decisions/0018-repositorio-publico.md) | Repositorio público (historial escaneado antes); `main` protegida: PR + 3 checks de la CI, `enforce_admins`, sin force push | Aceptada (por delegación del director) |
+| [0019](docs/decisions/0019-especialista-mcp-tras-sandbox.md) | `mcp-trust` rechazado por mantenimiento; Fase 2 = CI → sandbox → especialista MCP (spike de alternativas) | Aceptada (por delegación del director) |
 
 Un ADR en estado "Propuesta" no es vinculante hasta que el director lo apruebe y pase a "Aceptada". Los ADRs nuevos se añaden a esta tabla.
 

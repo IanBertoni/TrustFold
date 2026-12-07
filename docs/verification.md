@@ -51,7 +51,7 @@ Si Scorecard cambia de formato o de API: la versión fijada aísla al catálogo 
 Elección, investigación, mapeo al schema y estrategia de degradación: **[ADR-0008](decisions/0008-motores-de-evidencia.md)**.
 
 - Fase 1: OpenSSF Scorecard (versión fijada) + API de GitHub para hechos.
-- Fase 2: especialista MCP (`mcp-trust` como candidato principal, tras un spike).
+- Fase 2: especialista MCP **después del sandbox**, tras un spike de alternativas. `mcp-trust` se descartó por falta de mantenimiento ([ADR-0019](decisions/0019-especialista-mcp-tras-sandbox.md)).
 - Los motores **no** corren en el hook pre-commit; solo bajo demanda (`/verify`).
 
 Criterios para cualquier motor nuevo: licencia compatible con Apache-2.0; ejecutable sin enviar código a terceros; salida estructurada (JSON); versión identificable para `engines[].version`; que no ejecute el código analizado.

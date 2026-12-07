@@ -1,6 +1,6 @@
 # ADR-0017 — Alcance de Fase 2: CI, especialista MCP y sandbox para veredictos reproducibles
 
-- **Estado:** **Aceptada con correcciones**, 2026-12-07. Aprobado por: director (delegado en el agente, solo esta sesión, ADR-0009). Redactada como Propuesta en la sesión anterior; las correcciones están en "Correcciones al aprobar", al final.
+- **Estado:** **Aceptada con correcciones**, 2026-12-07. Aprobado por: director (delegado en el agente, solo esta sesión, ADR-0009). Redactada como Propuesta en la sesión anterior; las correcciones están en "Correcciones al aprobar", al final. **Superada en parte** por [ADR-0019](0019-especialista-mcp-tras-sandbox.md) (2026-12-07): el orden pasa a ser CI → sandbox → especialista MCP, y `mcp-trust` queda rechazado.
 - **Fecha:** 2026-12-07
 - **Depende de:** [ADR-0014](0014-cierre-fase-1-sin-veredicto.md) (criterio de salida: ≥ 1 veredicto humano), [ADR-0008](0008-motores-de-evidencia.md) (especialista MCP en Fase 2 tras un spike), [ADR-0016](0016-comando-de-build.md) (comando de build), [ADR-0004](0004-mvp-capa-de-exposicion.md) (MCP después).
 
