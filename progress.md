@@ -103,7 +103,7 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 
 | # | Punto | Estado |
 |---|---|---|
-| 1 | README alineado con el estado real | pendiente |
+| 1 | README alineado con el estado real | **hecho** (PR del punto 1) |
 | 2 | Escritura protegida (Edit y Write) en `cmd/trustfold/`, `internal/validator/`, `internal/evidence/`, `scripts/` | pendiente |
 | 3 | Veredicto visible en `list` y `search` | pendiente |
 | 4 | Consulta desde cualquier directorio | pendiente |
