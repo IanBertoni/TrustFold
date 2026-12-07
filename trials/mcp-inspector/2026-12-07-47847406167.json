@@ -1,0 +1,131 @@
+{
+  "trial_version": "1",
+  "tool_id": "mcp-inspector",
+  "repo_url": "https://github.com/modelcontextprotocol/inspector",
+  "commit_sha": "20660ba5501e9a2637f46301782fdb4c595cad7e",
+  "definition_sha256": "937b8158383c61a2362b0b8735c64b7fa166715b76e63b692d942d8dfb72bf46",
+  "sandbox": {
+    "harness_sha256": "50f9890d8e9bf227fe21c6fe314b3ee766270ae8094aa0ae7a9ce849561865a4",
+    "image": "node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f",
+    "network": "none",
+    "runner_os": "ubuntu24",
+    "runner_image_version": "20261129.29.1",
+    "docker_version": "28.0.4"
+  },
+  "run": {
+    "id": "47847406167",
+    "attempt": "1",
+    "url": "https://github.com/IanBertoni/TrustFold/actions/runs/47847406167",
+    "workflow_sha": "af0a9aa9d16ac6ea6c231146f87646d0095c682c",
+    "started_at": "2026-12-07T14:54:24Z"
+  },
+  "isolation_checks": [
+    {
+      "name": "network-tcp",
+      "passed": true,
+      "detail": "1.1.1.1:443 blocked=true, 169.254.169.254:80 blocked=true"
+    },
+    {
+      "name": "network-dns",
+      "passed": true,
+      "detail": "lookup failed (EAI_AGAIN)"
+    },
+    {
+      "name": "network-interfaces",
+      "passed": true,
+      "detail": "interfaces: lo"
+    },
+    {
+      "name": "disk-root-readonly",
+      "passed": true,
+      "detail": "/ mounted ro"
+    },
+    {
+      "name": "disk-mounts-readonly",
+      "passed": true,
+      "detail": "/trial/harness writable=false, /trial/def writable=false, /src writable=false"
+    },
+    {
+      "name": "disk-scratch-writable",
+      "passed": true,
+      "detail": "/work and /tmp must be writable"
+    },
+    {
+      "name": "disk-host-hidden",
+      "passed": true,
+      "detail": "no host paths or docker socket"
+    },
+    {
+      "name": "privileges",
+      "passed": true,
+      "detail": "uid=1001 CapEff=0000000000000000 NoNewPrivs=1"
+    },
+    {
+      "name": "secrets",
+      "passed": true,
+      "detail": "no CI or secret-like variables"
+    },
+    {
+      "name": "resources-pids",
+      "passed": true,
+      "detail": "pids.max=512"
+    }
+  ],
+  "steps": [
+    {
+      "name": "build-cli",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "compare": false,
+      "exit_code": 0,
+      "duration_ms": 2199,
+      "stdout_sha256": "bfc13dda754907a34081c5f49598451d8716d7d9b4862cc0d14e1facd9c931eb",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_excerpt": "\n> build\n> tsdown\n\nℹ tsdown v0.23.5 powered by rolldown v1.2.16\nℹ config file: /work/src/clients/cli/tsdown.config.ts \nℹ entry: src/index.ts\nℹ target: node22\nℹ tsconfig: tsconfig.json\nℹ Build start\nℹ Granting execute permission to build/index.js\nℹ build/index.js  948.22 kB │ gzip: 229.99 kB\nℹ 1 files, total: 948.22 kB\n✔ Build complete in 87ms\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "name": "cli-tools-list",
+      "argv": [
+        "node",
+        "clients/cli/build/index.js",
+        "node",
+        "/trial/def/echo-mcp-server.mjs",
+        "--method",
+        "tools/list"
+      ],
+      "compare": true,
+      "exit_code": 0,
+      "duration_ms": 319,
+      "stdout_sha256": "88c374494d2e7f09f79829ae6aec5c45960db498a87f3f2fe79bcd35da8d7d3e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_excerpt": "{\n  \"tools\": [\n    {\n      \"name\": \"echo\",\n      \"description\": \"Returns the given text unchanged.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"text\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"text\"\n        ]\n      }\n    }\n  ]\n}\n",
+      "stderr_excerpt": ""
+    },
+    {
+      "name": "cli-tools-call",
+      "argv": [
+        "node",
+        "clients/cli/build/index.js",
+        "node",
+        "/trial/def/echo-mcp-server.mjs",
+        "--method",
+        "tools/call",
+        "--tool-name",
+        "echo",
+        "--tool-arg",
+        "text=hola sandbox"
+      ],
+      "compare": true,
+      "exit_code": 0,
+      "duration_ms": 305,
+      "stdout_sha256": "a7e2d58eaf9b6e571256f900d334c78fa2dca9510bc6b83274c8f97d648315db",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_excerpt": "{\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"hola sandbox\"\n    }\n  ]\n}\n",
+      "stderr_excerpt": ""
+    }
+  ]
+}
