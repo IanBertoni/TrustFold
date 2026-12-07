@@ -1,0 +1,1 @@
+{"lockfileVersion":3,"packages":{"":{},"node_modules/a":{"version":"1.0.0","resolved":"git+ssh://git@github.com/x/a.git"},"node_modules/b":{"version":"1.0.0"},"node_modules/c":{"link":true,"resolved":"../../outside"},"node_modules/d":{"resolved":"https://registry.npmjs.org/d/-/d-1.0.0.tgz"}}}

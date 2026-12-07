@@ -79,6 +79,17 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Lockfile rule (stage 1) accepts registry-only and rejects the rest
+        run: |
+          r=scripts/sandbox/lockfile-rule.jq; t=scripts/sandbox/testdata
+          [ -z "$(jq -r -f $r $t/lock-good.json)" ] || { jq -r -f $r $t/lock-good.json; echo "::error::good lockfile rejected"; exit 1; }
+          jq -r -f $r $t/lock-v1.json | grep -q 'lockfileVersion < 2' || { echo "::error::v1 lockfile accepted"; exit 1; }
+          out=$(jq -r -f $r $t/lock-bad.json); echo "$out"
+          for k in 'node_modules/a: resolved=git+ssh' 'node_modules/b: resolved=null' 'node_modules/c: link outside'; do
+            printf '%s\n' "$out" | grep -qF "$k" || { echo "::error::not caught: $k"; exit 1; }
+          done
+          [ "$(printf '%s\n' "$out" | wc -l)" -eq 3 ] || { echo "::error::registry package flagged"; exit 1; }
+
       - name: Canaries pass with the hardened configuration
         run: sh scripts/sandbox/run.sh canary
 
