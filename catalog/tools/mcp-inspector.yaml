@@ -48,7 +48,7 @@ verification:
             has_readme: true
             latest_release: 2.18.0
 verdict:
-    status: untested
-    decided_by: null
-    decided_at: null
-    notes: null
+    status: partial
+    decided_by: IanBertoni
+    decided_at: 2026-12-07
+    notes: "Probado el cliente CLI scriptable: cli-tools-list y cli-tools-call producen sha256 idénticos en dos ejecuciones (runs 47847406167 y 47847648467), 10/10 comprobaciones de aislamiento en ambas, red apagada. La interfaz web y la interfaz de terminal interactiva no se probaron, así que no hay evidencia sobre ellas. Veredicto partial: la parte probada funciona y es reproducible; la no probada queda sin evaluar."
