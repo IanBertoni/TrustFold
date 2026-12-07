@@ -66,3 +66,22 @@ Registradas **antes** de añadir el workflow. Fijadas por SHA de commit completo
 | Candidato | Evaluado en | Licencia | Evidencia (2026-12-07) | Motivo | Reapertura |
 |---|---|---|---|---|---|
 | `SteveMonsway/mcp-trust` @ `fa090d567e57dc0da9d8ffce984e6618f0d61632` (especialista MCP, ADR-0017) | [Spike](../spikes/mcp-trust/RESULTS.md), solo lectura por API: no se clonó, instaló ni ejecutó | Apache-2.0 (texto completo; GitHub muestra `NOASSERTION`) | 18 commits, todos el 2026-07-08; 1 contribuidor; 5 meses sin push; 1 ★; paquete `private` sin publicar; releases sin binarios | **Sin mantenimiento** (la política no acepta dependencias abandonadas); habría que instalar su árbol de npm fuera de un sandbox | Actividad sostenida y una distribución publicada ([ADR-0019](decisions/0019-especialista-mcp-tras-sandbox.md)) |
+
+## Sandbox de pruebas (ADR-0021)
+
+Registradas **antes** de escribir `trial.yml`. Evidencia: Docker Hub y API de GitHub, **2026-12-07**.
+
+| Dependencia | Versión fijada | Propósito | Licencia | Evidencia (2026-12-07) | Decisión |
+|---|---|---|---|---|---|
+| Imagen `node` oficial (Docker Official Images, `nodejs/docker-node`) | `node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f` (índice multiplataforma; amd64 `sha256:8e12e31d…`) | Contenedor de las dos etapas: `npm ci --ignore-scripts` y ejecución sin red; también ejecuta el harness propio (`scripts/sandbox/`) | MIT (Node.js y `docker-node`); base Debian bookworm | `docker-node` no archivado, último push 2026-12-06; tag actualizado 2026-12-01 | **En `trial.yml` y en el autotest de canarios de la CI**. Node 24.23.0 cumple `engines` de `mcp-inspector` (`^24.22.1`) |
+| `actions/upload-artifact` | v7.0.2 (2026-10-07) → `cf430e030ddbb5b0abf93d22962f4752f3646cd9` | Subir el registro de cada prueba como artefacto | MIT | Mantenida por GitHub; no archivada; último push 2026-10-07; 4 281 ★ | **En `trial.yml`** |
+| Docker Engine, `git`, `jq` | Los de la imagen `ubuntu-24.04` del runner (no se instalan) | Contenedores; obtención del código; generación del registro JSON | Apache-2.0 / GPL-2.0 (herramienta, no se enlaza) / MIT | Provistos por GitHub en la imagen del runner | **Provistos por el runner**; cada registro guarda las versiones de Docker y de la imagen del runner (`ImageOS`, `ImageVersion`) |
+
+### Alternativas descartadas (sandbox)
+
+| Alternativa | Motivo |
+|---|---|
+| gVisor (`runsc`) | Sin instalación con checksum trivial en el runner; las dos capas (VM desechable + contenedor sin red ni privilegios) cumplen los criterios de ADR-0017 (ADR-0021, corrección 5) |
+| `node:24-bookworm-slim` (tag móvil) | Un tag se mueve; se fija la versión exacta y el digest |
+| `node:24-bookworm` (completa) | ≈ 1 GB y trae `git` y compiladores que la etapa de ejecución no necesita; más superficie |
+| `yq` para leer YAML en el workflow | Dependencia nueva; los archivos de `trials/` son JSON y `jq` ya viene en el runner |
