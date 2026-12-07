@@ -141,7 +141,7 @@ By contributing you agree that your contribution is licensed under the license o
 | git pre-commit (`scripts/git-hooks/pre-commit`) | The **staged** catalog, with the same validator; stray files under `catalog/`; warns if `progress.md` is untouched | Yes |
 | `go test ./...` | Validator fixtures, schema ↔ contract coherence (ADR-0011/0015), evidence mapping on recorded Scorecard outputs | Yes |
 | CI (`.github/workflows/ci.yml`, on Linux, macOS and Windows) | Builds from source (ADR-0016), `go test`, `validate`, that every invalid fixture is rejected, and that `list`/`show`/`search`/`validate` stay under 100 ms; actions pinned by SHA | Yes |
-| CI `verdict-author` (pull requests) | Every verdict the PR adds, changes or removes belongs to the PR author (`decided_by`, ADR-0025) | Yes |
+| `verdict-author` (`pull_request_target`: checker and workflow from the base branch, PR catalog read as data) | Every verdict the PR adds or changes names the PR author in `decided_by`, and only a verdict's decider may change or remove it (ADR-0025) | Yes |
 | `verifier` subagent | That the evidence block is coherent and was produced by `verify`, not edited | No (review) |
 | `curator` subagent | Principles and no-goals in `CLAUDE.md`, a faithful promise, no invented data, no duplicates | No (review) |
 | A person | The verdict, and approving the merge | — |

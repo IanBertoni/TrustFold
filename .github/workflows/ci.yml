@@ -72,36 +72,6 @@ jobs:
 
   # ADR-0021: the sandbox canaries pass with the hardened configuration, and each weakened
   # vector makes them fail with exit 42 (they detect what they claim to detect). Linux only.
-  # ADR-0025: a pull request that adds, changes or removes a verdict must be opened by the
-  # person named in decided_by. The author comes from the event, never from the PR's files.
-  verdict-author:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache: false
-
-      - name: decided_by matches the PR author
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
-        run: |
-          go build -trimpath -ldflags="-s -w" -o bin/trustfold ./cmd/trustfold
-          base="$RUNNER_TEMP/base"; mkdir -p "$base"
-          git archive "$BASE_SHA" catalog/tools | tar -x -C "$base"
-          bin/trustfold check-verdicts "$base/catalog/tools" catalog/tools "$PR_AUTHOR"
-
   sandbox-canaries:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

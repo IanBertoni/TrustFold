@@ -528,3 +528,12 @@ El director decide el alcance de la Fase 3 (9 decisiones) y delega la ejecución
 ### D-066: Resumen en inglés de las decisiones clave
 - 2026-12-07 · **Nivel B** (decisión 9 de ADR-0024)
 - `docs/decisions/summary-en.md`: una página con 12 decisiones (misión, evidencia ≠ veredicto, licencias, Go + JSON Schema, puerta de escritura, motores, R7, `main` protegida, sandbox, primer veredicto, `decided_by` verificable, alcance de la Fase 3), cada una enlazada a su ADR, que sigue siendo la fuente de verdad. Enlazada desde el README. No se traduce ningún ADR.
+
+### D-067: Revisión de seguridad de ADR-0025 antes del merge
+- 2026-12-07 · **Nivel B** (endurece; corrige el diseño antes de que llegue a `main`)
+- La revisión automática de seguridad del push de `phase3-batch-1` encontró dos problemas:
+  1. **El check se validaba a sí mismo.** El job `verdict-author` de `ci.yml` (`pull_request`) compilaba el comprobador y ejecutaba el workflow desde el propio PR, así que un PR podía cambiarlos y pasar. **Corrección:** workflow propio `verdict-author.yml` con `pull_request_target`. El checkout y la compilación salen de `base.sha`; el catálogo del PR se lee solo como datos (`git archive` de `head.sha`); sin secretos y con `contents: read`.
+  2. **Se podía sobrescribir un veredicto ajeno** sustituyéndolo por uno propio. **Corrección:** solo quien decidió un veredicto puede cambiarlo o retirarlo.
+- Además, el comprobador rechaza entradas que no sean archivos regulares (enlaces simbólicos), porque el catálogo del PR es dato no confiable.
+- Tests nuevos: sustitución por un veredicto propio (rechazada), cambio por su autor (aceptado), enlace simbólico (rechazado; se salta en Windows sin privilegios).
+- **No aplicado:** un CODEOWNERS para `.github/workflows/` y `cmd/trustfold/`, como sugería la revisión, porque solo hay un mantenedor. Se reevalúa cuando haya más personas con permiso de merge.

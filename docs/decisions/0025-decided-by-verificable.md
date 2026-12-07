@@ -25,11 +25,15 @@ Todo cambio a `main` pasa por un PR con la CI en verde, también para administra
 **Opción A.**
 
 1. **Regla.** En un PR, comparando el catálogo de la base con el del PR:
+   - **Solo quien decidió un veredicto puede cambiarlo o retirarlo:** volverlo a `untested`, borrar la entrada o **sustituirlo por uno propio**. Esto último lo detectó la revisión de seguridad antes del merge.
    - Todo veredicto **añadido o cambiado** (estado distinto de `untested`) debe tener `decided_by` igual al autor del PR.
-   - Todo veredicto **retirado** (vuelve a `untested` o se borra la entrada) debe ser del propio autor del PR.
    - Los veredictos que no cambian no se comprueban, así que re-verificar una entrada con veredicto (`/add-tool` en modo actualización) no exige a quien lo decidió.
    - La comparación de logins no distingue mayúsculas, igual que GitHub.
-2. **Implementación.** `trustfold check-verdicts <base> <head> <autor>` (`cmd/trustfold/verdicts.go`) y el job `verdict-author` de `ci.yml`. Ese job saca el catálogo de la base con `git archive` del `base.sha` del evento y toma el autor de `pull_request.user.login`, que da GitHub y no los archivos del PR. Se pasa por variables de entorno, sin interpolarlo en el script.
+2. **Implementación.** `trustfold check-verdicts <base> <head> <autor>` (`cmd/trustfold/verdicts.go`), ejecutado por el workflow `verdict-author.yml` con `pull_request_target`, para que **el PR no pueda falsificar su propio check**. Con `pull_request` (como el resto de la CI), un PR podría modificar el comprobador o el job y pasar. Por eso:
+   - El workflow y el comprobador salen del commit **base**: el checkout es `base.sha` y el binario se compila ahí.
+   - El catálogo del PR se lee **solo como datos**: `git archive` de `head.sha`, y solo archivos regulares, sin seguir enlaces simbólicos. No se compila ni se ejecuta nada del PR.
+   - No hay secretos, `permissions: contents: read`, y el token no se guarda.
+   - El autor sale de `pull_request.user.login`, que da GitHub y no los archivos del PR, y se pasa por variables de entorno, sin interpolarlo en el script.
 3. **Obligatorio.** `verdict-author` se añade a los checks requeridos de la protección de `main` (endurecer, Nivel B; ADR-0018).
 4. **Commit firmado (B):** no se exige ahora. Se puede añadir más adelante como segunda condición si `main` deja de aceptar solo PRs o si hay contribuciones con cuentas compartidas.
 
@@ -39,6 +43,7 @@ Todo cambio a `main` pasa por un PR con la CI en verde, también para administra
 - **Límite declarado:** la regla prueba qué cuenta de GitHub propuso el veredicto, no que una persona lo tecleara. Que el veredicto es humano lo sostiene el proceso: el agente nunca decide (ADR-0003, `CLAUDE.md`), y la cuenta responde de lo que se publica con ella.
 - `checkVerdicts` tiene tests para cada caso: alta, cambio, retirada, borrado, sin cambios, mayúsculas y autor vacío. También se reprodujo el PR #11: pasa con `IanBertoni` y falla con otro autor.
 - Los veredictos ya en `main` (`mcp-inspector`, PR #11, autor `IanBertoni` = `decided_by`) cumplen la regla.
+- `pull_request_target` solo usa la versión del workflow que está en `main`: el check empieza a correr en los PRs posteriores al que lo introduce. En ese PR no cambia ningún veredicto.
 
 ## Condición de supersesión
 

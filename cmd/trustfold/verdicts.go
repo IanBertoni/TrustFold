@@ -18,6 +18,10 @@ func verdictsIn(dir string) (map[string]map[string]any, error) {
 	}
 	out := map[string]map[string]any{}
 	for _, f := range files {
+		// The PR's catalog is untrusted data: a symlink could make the check read runner files.
+		if fi, err := os.Lstat(f); err != nil || !fi.Mode().IsRegular() {
+			return nil, fmt.Errorf("%s: not a regular file", filepath.Base(f))
+		}
 		raw, err := os.ReadFile(f)
 		if err != nil {
 			return nil, err
@@ -34,9 +38,9 @@ func verdictsIn(dir string) (map[string]map[string]any, error) {
 }
 
 // checkVerdicts enforces ADR-0025 on a pull request: comparing the catalog before (base) and
-// after (head), every verdict the PR adds or changes must name its author in decided_by, and
-// a verdict the PR removes (back to untested, or the entry deleted) must be the author's own.
-// GitHub logins are case-insensitive. Unchanged verdicts are not checked.
+// after (head), only the person who decided a verdict may change or remove it (replacing it
+// with one's own included), and every verdict the PR adds or changes must name the PR author
+// in decided_by. GitHub logins are case-insensitive. Unchanged verdicts are not checked.
 func checkVerdicts(baseDir, headDir, author string) []error {
 	if author == "" {
 		return []error{fmt.Errorf("no PR author given")}
@@ -57,11 +61,10 @@ func checkVerdicts(baseDir, headDir, author string) []error {
 		if existed && reflect.DeepEqual(before, after) {
 			continue
 		}
-		if isVerdict(after) && !strings.EqualFold(decidedBy(after), author) {
+		if isVerdict(before) && !strings.EqualFold(decidedBy(before), author) {
+			errs = append(errs, fmt.Errorf("%s: changes or removes the verdict of %q, but the PR author is %q: only its decider may (ADR-0025)", name, decidedBy(before), author))
+		} else if isVerdict(after) && !strings.EqualFold(decidedBy(after), author) {
 			errs = append(errs, fmt.Errorf("%s: the verdict names decided_by %q, but the PR author is %q: the person who decides opens the PR (ADR-0025)", name, decidedBy(after), author))
-		}
-		if !isVerdict(after) && isVerdict(before) && !strings.EqualFold(decidedBy(before), author) {
-			errs = append(errs, fmt.Errorf("%s: removes the verdict of %q, but the PR author is %q (ADR-0025)", name, decidedBy(before), author))
 		}
 	}
 	for name, before := range base {
