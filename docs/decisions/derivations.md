@@ -513,3 +513,8 @@ El director decide el alcance de la Fase 3 (9 decisiones) y delega la ejecución
 - `progress.md` § "Hecho": el hook se describe como lo que es, determinista sobre Write/Edit/MultiEdit y sin `deny` (ADR-0012). Antes decía "provisional, basado en prompt" y "Edit denegado". También se actualizan los comandos, `schema.md` 0.3.0 y los ADRs 0001–0024. La deuda 24 queda fuera del alcance de la Fase 3 (ADR-0024).
 - `docs/verification.md`: canalización implementada (ya no "se implementa en Fase 1"), con el sandbox, `/verdict` y el modo actualización de `/add-tool`. El especialista MCP aparece sin candidato y fuera del alcance de la Fase 3.
 - `CONTRIBUTING.md`: subsección "Running a tool: sandbox trials" dentro de §3 (proponer, lanzar, registrar y reproducir), `/verdict` en §4, modo actualización de `/add-tool`, `TRUSTFOLD_CATALOG`, y fuera el "in Phase 1". Las secciones **no se renumeran**, porque `derivations.md` y el spike de `mcp-trust` citan §5 y §7.
+
+### D-064: Prueba real de `trial.yml` tras el PR #10 (punto 9)
+- 2026-12-07 · **Nivel C** (ejecución de una prueba ya definida, pedida por el director en ADR-0024)
+- Run [47895530253](https://github.com/IanBertoni/TrustFold/actions/runs/47895530253) sobre `b030a78`, con la etapa 1 ya en `scripts/sandbox/stage1-npm.sh`. Misma `definition_sha256` (`937b8158…`) y mismo `harness_sha256` (`50f9890d…`) que las ejecuciones 47847406167 y 47847648467. `cli-tools-list` y `cli-tools-call` salen con código 0 y `sha256` idénticos a ambas. 10/10 comprobaciones de aislamiento, `network: none`. `build-cli` (`compare: false`) difiere, como se espera.
+- Tercer registro en `trials/mcp-inspector/`; `validate-trials`: 4 archivos, 0 errores.

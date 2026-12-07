@@ -111,7 +111,7 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 | 6 | `/add-tool` actualiza entradas existentes | **hecho** (`phase3-batch-1`, D-061; modo actualización sin probar de extremo a extremo) |
 | 7 | macOS en la CI: reintento automático y timeout | **hecho** (`phase3-batch-1`, D-062; se activa al llegar a `main`) |
 | 8 | Docs desfasadas (`progress.md` "Hecho", `verification.md`, `CONTRIBUTING.md`) | **hecho** (`phase3-batch-1`, D-063) |
-| 9 | Prueba real del trial tras el PR #10 | pendiente |
+| 9 | Prueba real del trial tras el PR #10 | **hecho** (`phase3-batch-1`, D-064: run 47895530253 reproduce las dos anteriores) |
 | — | `decided_by` verificable (ADR propio) | pendiente |
 | — | Resumen en inglés (`docs/decisions/summary-en.md`) | pendiente |
 
