@@ -431,3 +431,18 @@ El director delega explícitamente en el agente, **solo para esta sesión**: el 
 - 2026-12-07 · **Nivel B** (corrige un fallo sin relajar el endurecimiento)
 - La primera ejecución de `trial.yml` en `main` (run 47846076360, `311fda9`) falló en la etapa 1 antes de ejecutar nada de la herramienta: npm sale con `double-loading config "/dev/null" as "global", previously loaded as "user"`, porque el PR #7 apuntó `NPM_CONFIG_USERCONFIG` y `NPM_CONFIG_GLOBALCONFIG` al mismo `/dev/null`.
 - Corrección: dos rutas distintas e inexistentes dentro del `/tmp` en memoria del contenedor, que está vacío. npm no carga ninguna configuración de usuario ni global, igual que antes. La CI no lo detectó porque no ejecuta `npm ci` (deuda).
+
+---
+
+## `CLAUDE.md` y deuda 26 por delegación (2026-12-07)
+
+### D-053: Etapa 1 compartida y probada en la CI (deuda 26)
+- 2026-12-07 · **Nivel B** (endurece: añade un test; no cambia los flags), por delegación explícita del director
+- Criterio del director: hacerlo ahora si cabe en una sesión corta. Cabe, así que se hace.
+- El bloque de la etapa 1 de `trial.yml` pasa sin cambios a `scripts/sandbox/stage1-npm.sh`, que llaman `trial.yml` y la CI, de modo que los flags no pueden divergir. Se descarta duplicar el `docker run` en `ci.yml`, porque así es como se pierde la sincronía.
+- `sandbox-canaries` ejecuta el script sobre `scripts/sandbox/testdata/npm-project` (lockfile v3 sin dependencias: `npm ci` arranca, carga la configuración y termina sin descargar nada) con un `.npmrc` creado en el momento, y comprueba que el `.npmrc` desaparece y que se rechaza un `npm-shrinkwrap.json`. Sin dependencias nuevas: la imagen es la fijada en `run.sh`.
+- Límite: el fixture no descarga ningún paquete, así que la descarga real desde el registro solo la ejercita `trial.yml`.
+
+### D-054: `CLAUDE.md` sincronizado con ADR-0021
+- 2026-12-07 · **Nivel B**, edición de `CLAUDE.md` delegada explícitamente por el director
+- La fila de ADR-0021 pasa de "Propuesta" a "Aceptada con correcciones (por delegación del director)", que es lo que dice el propio ADR. No cambia ninguna otra línea.

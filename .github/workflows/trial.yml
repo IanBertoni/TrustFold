@@ -61,30 +61,7 @@ jobs:
 
       - name: "Stage 1: download dependencies (npm ci --ignore-scripts: nothing from the tool runs)"
         run: |
-          # A project .npmrc could set node-options (code run by npm itself) or another registry:
-          # drop them all, and accept only lockfiles whose packages come from the npm registry.
-          # Any kind of entry named .npmrc (file, symlink, directory) goes.
-          find "$SRC" -name .npmrc -print -exec rm -rf {} +
-          for d in $(jq -r '.fetch.npm_ci_dirs[]' "$DEF"); do
-            lock="$SRC/$d/package-lock.json"
-            [ -f "$lock" ] && [ ! -L "$lock" ] || { echo "::error::$d has no regular package-lock.json"; exit 1; }
-            # npm ci reads npm-shrinkwrap.json instead of package-lock.json when both exist: the
-            # file checked below must be the file npm installs from, so any shrinkwrap is refused.
-            if [ -e "$SRC/$d/npm-shrinkwrap.json" ] || [ -L "$SRC/$d/npm-shrinkwrap.json" ]; then
-              echo "::error::$d has npm-shrinkwrap.json; only package-lock.json is supported"; exit 1
-            fi
-            bad=$(jq -r -f scripts/sandbox/lockfile-rule.jq "$lock")
-            [ -z "$bad" ] || { echo "::error::$d/package-lock.json is not registry-only:"; echo "$bad"; exit 1; }
-          done
-          docker pull -q "$IMAGE"
-          for d in $(jq -r '.fetch.npm_ci_dirs[]' "$DEF"); do
-            echo "npm ci --ignore-scripts in $d"
-            # Distinct missing files in the empty tmpfs: no user/global config (npm refuses to load one path twice).
-            docker run --rm --network=bridge --user "$(id -u):$(id -g)" --cap-drop=ALL --security-opt=no-new-privileges \
-              --env HOME=/tmp --env NPM_CONFIG_USERCONFIG=/tmp/no-user-npmrc --env NPM_CONFIG_GLOBALCONFIG=/tmp/no-global-npmrc \
-              --tmpfs /tmp:rw,exec,size=2g --volume "$SRC:/src:rw" --workdir "/src/$d" \
-              "$IMAGE" npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/
-          done
+          sh scripts/sandbox/stage1-npm.sh "$SRC" "$IMAGE" $(jq -r '.fetch.npm_ci_dirs[]' "$DEF")
 
       - name: "Stage 2: isolation checks, then the steps (no network)"
         run: |
