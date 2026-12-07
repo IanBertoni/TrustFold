@@ -492,3 +492,10 @@ El director decide el alcance de la Fase 3 (9 decisiones) y delega la ejecución
 - Convierte en procedimiento lo que se hizo a mano en el PR #11: leer la entrada, pedir a la persona estado, `notes`, `decided_by` y `decided_at`, comprobar R1, R2, R6 y R7 y la cita del registro del sandbox, confirmar el bloque, reescribir la entrada completa con Write + hook y comprobar que el diff solo toca `verdict`.
 - El agente no sugiere el estado ni redacta las `notes`. Avisa de que `decided_by` debe coincidir con el autor del PR (ADR-0025).
 - **No probado de extremo a extremo:** probarlo exige un veredicto real, que solo puede dictar una persona. Los pasos son los mismos que funcionaron en el PR #11.
+
+### D-061: `/add-tool` también re-verifica entradas existentes (punto 6)
+- 2026-12-07 · **Nivel B**
+- Si la entrada ya existe, `/add-tool` pasa a **modo actualización** en lugar de detenerse: vuelve a ejecutar `verify` + `verifier`, sustituye solo el bloque `verification`, muestra las diferencias, pasa por `curator` y reescribe la entrada completa con Write + hook.
+- El veredicto **no se toca** en este modo. Si cambia el `commit_sha` y hay un veredicto, se avisa de que se decidió sobre la evidencia anterior, y la persona decide si lo revisa con `/verdict`. Si hay una definición del sandbox, se avisa de que T2 exige actualizar su `commit_sha` en el mismo PR.
+- Si `verify` no devuelve bloque (código 2), se conserva la evidencia anterior en lugar de degradarla a `pending`.
+- **No probado de extremo a extremo** en esta sesión: re-verificar exige Scorecard v5.7.0 y un token, y cambiaría la evidencia de una entrada con veredicto.

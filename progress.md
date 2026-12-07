@@ -108,7 +108,7 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 | 3 | Veredicto visible en `list` y `search` | **hecho** (`phase3-batch-1`, D-058) |
 | 4 | Consulta desde cualquier directorio | **hecho** (`phase3-batch-1`, D-059: `TRUSTFOLD_CATALOG`) |
 | 5 | Comando `/verdict` | **hecho** (`phase3-batch-1`, D-060; sin probar de extremo a extremo: necesita un veredicto real) |
-| 6 | `/add-tool` actualiza entradas existentes | pendiente |
+| 6 | `/add-tool` actualiza entradas existentes | **hecho** (`phase3-batch-1`, D-061; modo actualización sin probar de extremo a extremo) |
 | 7 | macOS en la CI: reintento automático y timeout | pendiente |
 | 8 | Docs desfasadas (`progress.md` "Hecho", `verification.md`, `CONTRIBUTING.md`) | pendiente |
 | 9 | Prueba real del trial tras el PR #10 | pendiente |
