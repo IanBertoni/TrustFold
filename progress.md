@@ -4,7 +4,7 @@
 
 ## Milestone actual
 
-**Fase 1: Validador, CLI y primeras entradas. ALCANCE CERRADO (2026-12-06; [D-008](docs/decisions/derivations.md), reinterpretado por [ADR-0014](docs/decisions/0014-cierre-fase-1-sin-veredicto.md)).** Queda la CLI de solo lectura como entregable en curso.
+**Fase 1: Validador, CLI y primeras entradas. ALCANCE CERRADO (2026-12-06; [D-008](docs/decisions/derivations.md), reinterpretado por [ADR-0014](docs/decisions/0014-cierre-fase-1-sin-veredicto.md)).** **CLI de solo lectura en `main`** (`list`, `show`, `search`, `--json`; D-039): era el último entregable.
 **Trial de Go + JSON Schema: aprobado y mergeado a `main`** (D-018, por delegación; [RESULTS.md](spikes/go-jsonschema/RESULTS.md)). **Validador de producción: en `main`** (`internal/validator`, `cmd/trustfold`; ADR-0011, D-020–D-023). **D-022 resuelto** con ADR-0012: `/add-tool` puede escribir; el hook determinista valida. **Trial de Scorecard: mergeado** (D-030). **`trustfold verify` en `main`** (ADR-0013, D-031, D-032): Scorecard v5.7.0 comprobado por hash + API de GitHub; probado en vivo sobre `yaml/go-yaml`. **Catálogo: 2 entradas reales** (`mcp-inspector`, `github-mcp-server`, D-035), con evidencia `completed` y veredicto `untested`. **Primer veredicto humano: criterio de salida de Fase 2** (ADR-0014), con canal por uso real disponible para el director.
 Contrato: `schema.md` **0.2.0** con el tipo U1 "URL verificable" (ADR-0010) y tablas de evidencia con "omitido = no evaluado" (ADR-0015, sin cambio de versión).
 Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-038).
@@ -55,7 +55,8 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 18. ~~`/add-tool` sin probar de extremo a extremo~~ **Cerrada** (D-035): dos entradas reales por el flujo completo (`verify` → `verifier` → `curator` → Write + hook → `validate` → `pre-commit`).
 19. ~~`schema.md` no dice si `osi_approved`/`has_tests` son opcionales~~ **Cerrada** (ADR-0015, D-037): tablas con obligatoriedad explícita y tests de coherencia que las cubren.
 20. **Veredicto humano pendiente → Fase 2** (reclasificada por ADR-0014): ya no bloquea la Fase 1. Es criterio de salida de Fase 2 (con harness de sandbox), o antes si el director usa el canal por uso real (`CONTRIBUTING.md` §4). Ninguna entrada puede ser `fulfilled` hasta entonces.
-21. **Revisión automática de seguridad de `f3ad4e6` sin veredicto** (plugin `security-guidance`, HTTP 429 persistente el 2026-12-06). No se puede relanzar a mano: el hook revisa al commitear y retoma los commits sin revisar. Revisión manual del diff el 2026-12-07 (solo docs y `coherence_test.go`): sin hallazgos. **Acción:** comprobar en el log del plugin (`~/.claude/security/log.txt`) que el siguiente commit la recoge; si sigue con 429, reintentar en la siguiente sesión.
+21. **Revisión automática de seguridad de `f3ad4e6` sin veredicto** (plugin `security-guidance`, HTTP 429 persistente el 2026-12-06). No se puede relanzar a mano, y el log del 2026-12-07 muestra que el hook solo revisa los commits *nuevos* (revisó `0309422`, no `f3ad4e6`). Revisión manual del diff el 2026-12-07 (solo docs y `coherence_test.go`; ningún código de producción): sin hallazgos. **Acción:** lanzar una revisión explícita (`/security-review` sobre el rango `aa81b5a..f3ad4e6`) cuando la API esté disponible.
+22. **Rendimiento de la CLI sin margen con el build documentado** (D-039): `go build` sin flags → 95–99 ms de mediana (máx. hasta 114 ms) frente a < 100 ms; con `-trimpath -ldflags="-s -w"` (como el trial) → 77–79 ms. El trabajo propio es ≈ 9 ms; el resto es el arranque del proceso. **Propuesta:** cambiar el comando de build en `CLAUDE.md` y `CONTRIBUTING.md` (requiere confirmación).
 
 ## Alcance de Fase 1: CERRADO (D-008, ADR-0014, ADR-0015)
 
@@ -75,14 +76,14 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 1. ~~Validador de producción~~ **Hecho** (ADR-0011, D-020–D-023), salvo la prueba en vivo del hook (deuda 9).
    - D-022 resuelto (ADR-0012).
 2. ~~Integración `verify`~~ **Hecho** (ADR-0013, D-030–D-032): `bin/trustfold verify <id|url>` imprime el bloque, no escribe; degradación a `failed` o sin bloque; consulta previa del rate limit.
-3. **CLI de solo lectura:** `validate` hecho; `list`, `show`, `search` en curso (ver "Próximo paso").
+3. ~~CLI de solo lectura~~ **Hecho** (D-039): `validate`, `list`, `show`, `search`, con `--json`.
 4. ~~Tres entradas reales con veredicto humano en una~~ **Cerrado, reinterpretado por ADR-0014:** 2 entradas con evidencia `completed` (D-035) + canal de veredicto documentado. "≥ 1 veredicto humano" pasa a criterio de salida de Fase 2.
 5. ~~`CONTRIBUTING.md`~~ **Hecho** (D-038).
 6. **Fuera de alcance:** servidor MCP, especialista MCP (`mcp-trust`, Fase 2), publicación en npm/PyPI, CI (Fase 2).
 
 ## Próximo paso
 
-**CLI de solo lectura:** `trustfold list`, `show <id>`, `search <query>`, con `--json`. Solo lectura sobre `catalog/`; < 100 ms; tests con las 2 entradas reales. Fuera: `add-tool`/`verify` como subcomandos e integración MCP.
+**Propuesta: abrir la Fase 2 con un ADR de alcance (Nivel A)**, en este orden: (1) CI que compila desde el código fuente y ejecuta `go test` + `validate` (cierra las deudas 3, 6 y 13 y mide en Linux/macOS); (2) harness de sandbox para veredictos reproducibles (ADR-0014); (3) especialista MCP como motor de evidencia (ADR-0008). Antes, decidir el build con flags (deuda 22) y la revisión explícita de `f3ad4e6` (deuda 21).
 **Canal de veredicto humano** (ADR-0014): documentado en `CONTRIBUTING.md` §4 y disponible si el director quiere usarlo; no bloquea nada.
 
 ## Decisiones tomadas
@@ -146,3 +147,4 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 - **2026-12-06, entradas reales.** `/add-tool` de extremo a extremo con evidencia real: `mcp-inspector` (7,8) y `github-mcp-server` (8,6), revisadas por `verifier` y `curator`, validadas por el hook en vivo y por el `pre-commit`. La entrada 3 (veredicto humano) queda para el director: `CLAUDE.md` prohíbe a un agente poner veredictos. README ajustado (el catálogo ya no está vacío).
 - **2026-12-06, cierre de Fase 1 (tras la pausa).** Por delegación: ADR-0014 (Fase 1 se cierra con 2 entradas con evidencia; el primer veredicto humano pasa a criterio de salida de Fase 2, con un canal por uso real del director; `CLAUDE.md` intacto) y ADR-0015 (tablas de evidencia con "omitido = no evaluado", tests de coherencia extendidos y verificados por mutación, sin subir versión). `CONTRIBUTING.md` creado. Deudas 11, 15 (instalación documentada) y 19 cerradas; 20 reclasificada por ADR-0014. **Pendiente:** completar la tabla de deuda y el alcance en este archivo (quedó solo esta entrada por el límite de uso). Siguiente: CLI de solo lectura (`list`, `show`, `search`).
 - **2026-12-07, tablero completado.** Revisión automática de seguridad de `f3ad4e6`: no relanzable a mano (hook del plugin; HTTP 429 en la sesión anterior); revisión manual del diff sin hallazgos y deuda 21 abierta para confirmarla. Tabla de deuda (11, 15, 19 cerradas; 20 reclasificada), alcance de Fase 1 cerrado y filas de ADR-0014/0015 completadas. Siguiente: CLI de solo lectura.
+- **2026-12-07, CLI de solo lectura.** `trustfold list`, `show <id>`, `search <query>` con `--json` (D-039): solo biblioteca estándar, validan el catálogo antes de mostrar, `show` imprime el YAML tal cual y busca el `id` entre las entradas cargadas. 6 tests con las 2 entradas reales, incluido uno de solo lectura (bytes y mtimes). Rendimiento: 95–99 ms con `go build` sin flags, 77–79 ms con el build del trial (deuda 22). README: Fase 1 completa. Siguiente: ADR de alcance de Fase 2.

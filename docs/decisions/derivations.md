@@ -311,3 +311,16 @@ El director delega explícitamente en el agente, **solo para esta sesión**: có
 ### D-038: `CONTRIBUTING.md`
 - 2026-12-06 · **Nivel B** (documentación de decisiones ya aceptadas; no cambia la promesa pública)
 - Setup (Go, hooks, Scorecard v5.7.0 con checksum, token), `/add-tool`, `verify` y rate limit, veredictos humanos (incluido el canal de ADR-0014), política de dependencias, licencias y qué comprueba cada etapa de un PR. Cada afirmación se revisó contra un ADR o contra `main`. No se enlazó desde el README (sería tocar la promesa pública, que esta delegación no cubre); GitHub lo muestra por su cuenta.
+
+---
+
+## CLI de solo lectura (2026-12-07)
+
+### D-039: `list`, `show`, `search` y su salida `--json`
+- 2026-12-07 · **Nivel B** (interfaz pública de la CLI ya decidida en ADR-0004; sin dependencias nuevas, solo la biblioteca estándar)
+- **Solo lectura:** los tres subcomandos no abren nada en escritura; un test compara bytes y mtimes de `catalog/` antes y después.
+- **Validan antes de mostrar:** cargan el catálogo con el mismo validador que el hook y el `pre-commit`; si una entrada no valida, salen con 1 y no imprimen nada. Un catálogo de confianza no muestra datos que no pasan el contrato.
+- **`show <id>`** imprime el archivo YAML tal cual (sin reformatear: lo que está en el catálogo es la fuente). El `id` se busca entre las entradas cargadas, nunca se construye una ruta con él.
+- **`--json` estable:** `list`/`search` → array de `{id, name, source_platform, verification_status}`, ordenado por nombre de archivo (= `id`, R5); `show` → la entrada completa como objeto JSON (claves ordenadas). Sin coincidencias → `[]`.
+- **`search`:** subcadena sin distinguir mayúsculas sobre `id`, `name`, `promise` y `tags`.
+- **Rendimiento** (reloj de pared, proceso incluido, calentamiento + mediana de 10, cronometrado desde un programa Go): build documentado (`go build`, 12,6 MB) **95–99 ms**; build del trial (`-trimpath -ldflags="-s -w"`, 8,7 MB) **77–79 ms**. El trabajo propio es ≈ 9 ms (compilar el schema 4,5 ms + cargar 4,5 ms); el resto es el arranque del proceso, que crece con el tamaño del binario. Pasa el criterio (< 100 ms) en ambos, **sin margen con el build documentado**. Cambiar el comando de build de `CLAUDE.md`/`CONTRIBUTING.md` requiere confirmación: queda como propuesta.
