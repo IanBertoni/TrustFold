@@ -105,7 +105,7 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 |---|---|---|
 | 1 | README alineado con el estado real | **hecho** (PR del punto 1) |
 | 2 | Escritura protegida (Edit y Write) en `cmd/trustfold/`, `internal/validator/`, `internal/evidence/`, `scripts/` | **hecho** (`phase3-batch-1`, D-057: `Edit` ya cubre Write; `scripts/**` completo) |
-| 3 | Veredicto visible en `list` y `search` | pendiente |
+| 3 | Veredicto visible en `list` y `search` | **hecho** (`phase3-batch-1`, D-058) |
 | 4 | Consulta desde cualquier directorio | pendiente |
 | 5 | Comando `/verdict` | pendiente |
 | 6 | `/add-tool` actualiza entradas existentes | pendiente |

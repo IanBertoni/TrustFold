@@ -76,7 +76,7 @@ git config core.hooksPath scripts/git-hooks
 To read the catalog:
 
 ```
-bin/trustfold list                # id, name, source, verification status
+bin/trustfold list                # id, name, source, verification and verdict status
 bin/trustfold search inspector    # by id, name, promise or tags
 bin/trustfold show mcp-inspector  # the full entry, evidence and verdict included
 ```

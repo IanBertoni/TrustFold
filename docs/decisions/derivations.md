@@ -474,3 +474,8 @@ El director decide el alcance de la Fase 3 (9 decisiones) y delega la ejecución
   - `Edit(/scripts/hooks/**)` y `Edit(/scripts/git-hooks/**)` pasan a `Edit(/scripts/**)`, que cubre también `scripts/sandbox/`, antes sin protección.
   - La fila de `scripts/` en el mapa de `CLAUDE.md` se ajusta.
 - **No comprobado en vivo:** que la edición de `cmd/trustfold/read_test.go` del PR #11 mostrara o no el aviso de `ask`. En modo automático, el aviso puede resolverse sin intervención de la persona.
+
+### D-058: El veredicto, visible en `list` y `search` (punto 3)
+- 2026-12-07 · **Nivel B** (amplía la salida de la CLI de D-039 sin quitar nada)
+- La fila de `list` y `search` añade `verdict_status` en `--json` y una columna `VERDICT` en texto. Es aditivo: quien lea `--json` y no conozca el campo nuevo no se rompe.
+- Test: el veredicto se compara con la propia entrada, no con un literal, para que un veredicto nuevo en el catálogo real no rompa la CI (lección de `TestShow`, PR #11).
