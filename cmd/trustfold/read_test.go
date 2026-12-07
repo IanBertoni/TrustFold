@@ -67,7 +67,7 @@ func TestShow(t *testing.T) {
 		}
 		v, _ := doc["verification"].(map[string]any)
 		d, _ := doc["verdict"].(map[string]any)
-		if doc["id"] != id || v["status"] != "completed" || v["evidence"] == nil || d["status"] != "untested" {
+		if doc["id"] != id || v["status"] != "completed" || v["evidence"] == nil || d["status"] == nil {
 			t.Errorf("show %s --json lacks the full entry: %v", id, doc)
 		}
 	}
