@@ -3,6 +3,7 @@
 - **Estado:** Aceptada, 2026-12-07. Decidido por: **director** (decisión 4 de [ADR-0024](0024-alcance-fase-3.md)); diseño redactado por el agente por delegación explícita limitada a esta sesión (ADR-0009).
 - **Fecha:** 2026-12-07
 - **Desarrolla:** [ADR-0003](0003-modelo-de-verificacion.md) (evidencia ≠ veredicto) y [ADR-0014](0014-cierre-fase-1-sin-veredicto.md) (veredicto humano con `decided_by` real).
+- **Supera parcialmente:** [ADR-0017](0017-alcance-fase-2.md), solo en el criterio de la CI "solo los disparadores `push` y `pull_request` (nunca `pull_request_target`)" y **solo para `verdict-author.yml`**. El riesgo que ese criterio evita es ejecutar código de un PR con los privilegios del repositorio base. Este workflow no lo hace: compila y ejecuta solo código del commit base, lee el PR como datos, no usa secretos y tiene `contents: read`. Con `pull_request`, en cambio, el PR podría falsificar el check (D-067). El resto de la CI sigue con `push` y `pull_request`.
 - **No cambia el contrato:** `schema.md` sigue en 0.3.0. El conjunto de entradas válidas no cambia, porque la regla compara dos versiones del catálogo con el autor de un PR, y eso no es una propiedad de una entrada.
 
 ## Contexto
