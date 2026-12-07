@@ -1,6 +1,6 @@
 # ADR-0021 — Diseño del sandbox para veredictos reproducibles
 
-- **Estado:** **Propuesta**, 2026-12-07. Redactada por el agente por delegación del director (solo esta sesión, ADR-0009); **no es vinculante hasta que el director la apruebe**. No se ha implementado ni instalado nada.
+- **Estado:** **Aceptada con correcciones**, 2026-12-07. Aprobado por: director (delegado en el agente, solo esta sesión, ADR-0009). Redactada como Propuesta en la sesión anterior; las correcciones están en "Correcciones al aprobar", al final, y **prevalecen** sobre el texto de arriba donde difieran.
 - **Fecha:** 2026-12-07
 - **Desarrolla:** la pieza 2 de Fase 2 ([ADR-0017](0017-alcance-fase-2.md), orden de [ADR-0019](0019-especialista-mcp-tras-sandbox.md)) y el criterio de salida de [ADR-0014](0014-cierre-fase-1-sin-veredicto.md) (≥ 1 veredicto humano apoyado en una prueba reproducible).
 
@@ -91,6 +91,24 @@ Los de ADR-0017 (red, disco, reproducibilidad, criterio de salida), concretados 
 - El director no necesita instalar nada para emitir un veredicto apoyado en una prueba.
 - Aparecen un contrato nuevo (`trials/`) y un workflow con más superficie de riesgo, mitigada con `permissions: {}`, ejecución manual, sin red y con canarios.
 - Una herramienta que necesite red o un SO que no sea Linux queda fuera de v1.
+
+## Correcciones al aprobar (2026-12-07)
+
+Evaluación punto por punto antes de aceptar:
+
+1. **Coherencia de las 7 decisiones** con ADR-0014 y ADR-0017: se sostiene. Una corrección de formato: los archivos de `trials/` son **JSON** (`definition.json` y `<YYYY-MM-DD>-<n>.json`), no YAML. El registro lo genera una máquina con `jq` (incluido en la imagen del runner), y así no hace falta un emisor YAML ni una dependencia nueva. JSON sigue siendo legible y lo valida un JSON Schema.
+2. **Criterios ambiguos, corregidos:**
+   - "La misma prueba 2 veces con los mismos `sha256`" se concreta: cada paso de la definición declara `compare: true|false`. Se exige igualdad de `exit_code` y de los `sha256` de `stdout` y `stderr` **solo en los pasos `compare: true`**. Un paso de compilación (con tiempos en su salida) se declara `compare: false`.
+   - "Versión de la imagen del runner": la VM de GitHub **no se puede fijar por digest**. Se fija la etiqueta `ubuntu-24.04` (no `ubuntu-latest`) y se registran `ImageOS` e `ImageVersion` en cada ejecución. Lo que sí se fija por digest es la imagen del contenedor.
+   - "Ninguna herramienta se ejecuta fuera de la etapa 2" se concreta: la etapa 1 solo ejecuta `git` (en el host, sin hooks del repositorio clonado) y `npm ci --ignore-scripts`, que no ejecuta scripts de los paquetes.
+3. **Limitaciones** (solo Linux, sin red en ejecución): explícitas. **No bloquean el criterio de salida**: la CLI de `mcp-inspector` se puede probar sin red contra un servidor MCP mínimo propio (`tools/list` y `tools/call` por stdio). **Consecuencia explícita:** `github-mcp-server` necesita la API de GitHub, así que **no** se puede probar en v1.
+4. **Vectores de aislamiento:** se añaden 3 canarios a los 5 de la sección 6:
+   - **interfaces:** dentro del contenedor solo existe `lo` (no se comparte la red del host);
+   - **montajes:** `/trial` (el harness) y `/src` (el código) son de solo lectura;
+   - **recursos:** el límite de procesos (`pids.max`) está activo.
+   La red cubre también el endpoint de metadatos `169.254.169.254`. Los canarios se ejecutan **dentro del mismo contenedor** que los pasos, como primer acto, y si fallan el contenedor sale con un código propio antes de ejecutar nada de la herramienta.
+5. **Dependencias:** se registran antes de usarlas. **gVisor no se usa en v1**: no tiene una instalación con checksum trivial en el runner, y las dos capas (VM desechable + contenedor sin red ni privilegios) cumplen los criterios. Docker, `git` y `jq` vienen con la imagen del runner: se registran como "provistos por el runner", con su versión en cada registro.
+6. **Recogida de evidencia (tras la revisión de seguridad del PR #6):** en el primer borrador, los pasos de la herramienta corrían en el mismo contenedor y con el mismo usuario que el harness, y con escritura en `/out`. Así la herramienta podía falsificar `isolation.json` o dejar un *symlink* para que el host leyera y publicara un archivo suyo. Se corrige así: **la evidencia la recoge solo el host.** Los canarios corren en un contenedor propio, **con los mismos flags** que cada paso (una única función, `sandbox_run`), y su resultado sale por stdout. Cada paso corre en su propio contenedor, y el host captura stdout, stderr y el código de salida con redirecciones a archivos que crea él mismo. La herramienta solo escribe en `/work`, un directorio temporal del host que nunca se lee como evidencia (sustituye al `tmpfs` de la sección 3, porque la compilación debe persistir entre pasos). En la etapa 1 se borran los `.npmrc` del proyecto (podrían fijar `node-options` y ejecutar código en `npm`), se fija `--registry` y se rechazan los lockfiles con dependencias que no vengan del registro de npm.
 
 ## Condición de supersesión
 

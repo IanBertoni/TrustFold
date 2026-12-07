@@ -1,0 +1,108 @@
+# Sandbox trial (ADR-0021). Started by hand (workflow_dispatch) by someone with write access.
+# Stage 1 fetches the tool at the catalog commit and downloads its dependencies WITHOUT running
+# any of its code; stage 2 runs it in a container with no network, after isolation canaries
+# that must all pass (fail closed). The record is an artifact, proposed to the repo by PR.
+name: trial
+
+on:
+  workflow_dispatch:
+    inputs:
+      tool_id:
+        description: Catalog id with trials/<id>/definition.json
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  trial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Check the definition
+        env:
+          TOOL_ID: ${{ inputs.tool_id }}
+        run: |
+          case "$TOOL_ID" in ""|*[!a-z0-9-]*) echo "::error::tool_id must match [a-z0-9-]+"; exit 1 ;; esac
+          go build -trimpath -ldflags="-s -w" -o bin/trustfold ./cmd/trustfold
+          bin/trustfold validate-trials
+          def="trials/$TOOL_ID/definition.json"
+          [ -f "$def" ] || { echo "::error::no $def"; exit 1; }
+          pinned=$(sed -n 's/^IMAGE="\(.*\)"$/\1/p' scripts/sandbox/run.sh)
+          [ "$(jq -r .image "$def")" = "$pinned" ] || { echo "::error::definition image must be the sandbox image $pinned"; exit 1; }
+          { echo "DEF=$PWD/$def"; echo "DEF_DIR=$PWD/trials/$TOOL_ID"; echo "IMAGE=$pinned";
+            echo "STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)"; } >> "$GITHUB_ENV"
+
+      - name: "Stage 1: fetch the tool at the catalog commit (git only, no hooks, no LFS)"
+        run: |
+          repo=$(jq -r .repo_url "$DEF"); sha=$(jq -r .commit_sha "$DEF")
+          src="$RUNNER_TEMP/src"; mkdir -p "$src" "$RUNNER_TEMP/githome"
+          gitc() { env -i PATH="$PATH" HOME="$RUNNER_TEMP/githome" GIT_TERMINAL_PROMPT=0 GIT_LFS_SKIP_SMUDGE=1 GIT_CONFIG_NOSYSTEM=1 \
+            git -C "$src" -c core.hooksPath=/dev/null -c filter.lfs.smudge=cat -c filter.lfs.process= -c filter.lfs.required=false "$@"; }
+          gitc init -q
+          gitc fetch -q --depth 1 --no-tags "$repo" "$sha"
+          gitc checkout -q FETCH_HEAD
+          [ "$(gitc rev-parse HEAD)" = "$sha" ] || { echo "::error::fetched commit differs"; exit 1; }
+          rm -rf "$src/.git"
+          echo "SRC=$src" >> "$GITHUB_ENV"
+
+      - name: "Stage 1: download dependencies (npm ci --ignore-scripts: nothing from the tool runs)"
+        run: |
+          # A project .npmrc could set node-options (code run by npm itself) or another registry:
+          # drop them all, and accept only lockfiles whose packages come from the npm registry.
+          find "$SRC" -name .npmrc -type f -print -delete
+          for d in $(jq -r '.fetch.npm_ci_dirs[]' "$DEF"); do
+            lock="$SRC/$d/package-lock.json"
+            [ -f "$lock" ] || { echo "::error::$d has no package-lock.json"; exit 1; }
+            bad=$(jq -r '.packages // {} | to_entries[] | select(.value.resolved != null and .value.link != true)
+                         | select(.value.resolved | startswith("https://registry.npmjs.org/") | not)
+                         | "\(.key) -> \(.value.resolved)"' "$lock")
+            [ -z "$bad" ] || { echo "::error::$d/package-lock.json has non-registry dependencies:"; echo "$bad"; exit 1; }
+          done
+          docker pull -q "$IMAGE"
+          for d in $(jq -r '.fetch.npm_ci_dirs[]' "$DEF"); do
+            echo "npm ci --ignore-scripts in $d"
+            docker run --rm --network=bridge --user "$(id -u):$(id -g)" --cap-drop=ALL --security-opt=no-new-privileges \
+              --env HOME=/tmp --env NPM_CONFIG_USERCONFIG=/dev/null --env NPM_CONFIG_GLOBALCONFIG=/dev/null \
+              --tmpfs /tmp:rw,exec,size=2g --volume "$SRC:/src:rw" --workdir "/src/$d" \
+              "$IMAGE" npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/
+          done
+
+      - name: "Stage 2: isolation checks, then the steps (no network)"
+        run: |
+          # Evidence dir: written only by the host (redirects of docker's own streams), never mounted.
+          out="$RUNNER_TEMP/evidence"; mkdir -p "$out"
+          rc=0; sh scripts/sandbox/run.sh trial "$DEF_DIR" "$SRC" "$out" || rc=$?
+          if [ "$rc" -eq 42 ]; then echo "::error::Isolation check failed: the trial did NOT run (see the FAIL lines above)"; exit 1; fi
+          [ "$rc" -eq 0 ] || { echo "::error::harness exited $rc"; exit 1; }
+          echo "OUT=$out" >> "$GITHUB_ENV"
+
+      - name: Record
+        env:
+          TOOL_ID: ${{ inputs.tool_id }}
+        run: |
+          dir="$RUNNER_TEMP/record/$TOOL_ID"; mkdir -p "$dir"
+          rec="$dir/$(date -u +%Y-%m-%d)-$GITHUB_RUN_ID.json"
+          bash scripts/sandbox/record.sh "$DEF" "$OUT" "$rec"
+          # The record must satisfy the trial contract before it is published as an artifact.
+          check="$RUNNER_TEMP/check"; cp -r trials "$check"; cp "$rec" "$check/$TOOL_ID/"
+          bin/trustfold validate-trials "$check"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trial-${{ inputs.tool_id }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/record
+          if-no-files-found: error

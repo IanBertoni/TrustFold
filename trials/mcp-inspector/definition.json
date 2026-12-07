@@ -1,0 +1,14 @@
+{
+  "trial_version": "1",
+  "tool_id": "mcp-inspector",
+  "repo_url": "https://github.com/modelcontextprotocol/inspector",
+  "commit_sha": "20660ba5501e9a2637f46301782fdb4c595cad7e",
+  "promise_part": "Only the 'scriptable command-line client' part of the promise: the CLI, built from source, connects over stdio to an MCP server and lists and calls its tools. The web UI and the terminal UI are not tested.",
+  "image": "node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f",
+  "fetch": { "npm_ci_dirs": [".", "clients/cli"] },
+  "steps": [
+    { "name": "build-cli", "argv": ["npm", "run", "build"], "cwd": "clients/cli", "compare": false, "timeout_s": 900 },
+    { "name": "cli-tools-list", "argv": ["node", "clients/cli/build/index.js", "node", "/trial/def/echo-mcp-server.mjs", "--method", "tools/list"], "compare": true, "timeout_s": 60 },
+    { "name": "cli-tools-call", "argv": ["node", "clients/cli/build/index.js", "node", "/trial/def/echo-mcp-server.mjs", "--method", "tools/call", "--tool-name", "echo", "--tool-arg", "text=hola sandbox"], "compare": true, "timeout_s": 60 }
+  ]
+}

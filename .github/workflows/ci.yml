@@ -46,8 +46,10 @@ jobs:
       - name: Unit tests
         run: go test -count=1 ./...
 
-      - name: Validate the catalog
-        run: '"$TRUSTFOLD_BIN" validate catalog/tools'
+      - name: Validate the catalog and the sandbox trials
+        run: |
+          "$TRUSTFOLD_BIN" validate catalog/tools
+          "$TRUSTFOLD_BIN" validate-trials trials
 
       - name: Negative test (each invalid fixture added to the real catalog must fail)
         run: |
@@ -64,3 +66,29 @@ jobs:
 
       - name: Performance (median of 10, < 100 ms)
         run: TRUSTFOLD_PERF_BIN="$TRUSTFOLD_BIN" go test -count=1 -run '^TestPerf$' -v ./cmd/trustfold
+
+  # ADR-0021: the sandbox canaries pass with the hardened configuration, and each weakened
+  # vector makes them fail with exit 42 (they detect what they claim to detect). Linux only.
+  sandbox-canaries:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Canaries pass with the hardened configuration
+        run: sh scripts/sandbox/run.sh canary
+
+      - name: Each weakened vector is caught (exit 42, trial not run)
+        run: |
+          for w in network root writable secret; do
+            rc=0; TRUSTFOLD_WEAKEN=$w sh scripts/sandbox/run.sh canary > log.txt 2>&1 || rc=$?
+            grep -E '^(FAIL|ISOLATION)' log.txt || true
+            if [ "$rc" -ne 42 ] || ! grep -q 'ISOLATION CHECK FAILED' log.txt; then
+              cat log.txt; echo "::error::weakened '$w' was not caught (exit $rc)"; exit 1
+            fi
+            echo "weakened '$w': caught"
+          done

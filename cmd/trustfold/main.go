@@ -16,6 +16,7 @@ import (
 
 const usage = `usage:
   trustfold validate [dir]           validate catalog entries (default: catalog/tools)
+  trustfold validate-trials [dir]    validate sandbox trial files (default: trials) against the catalog
   trustfold list [--json]            list catalog entries
   trustfold show <id> [--json]       print one entry in full
   trustfold search <query> [--json]  find entries by id, name, promise or tags (case-insensitive)
@@ -31,6 +32,19 @@ func main() {
 			dir = args[1]
 		}
 		os.Exit(runValidate(dir))
+	case len(args) >= 1 && args[0] == "validate-trials":
+		dir := "trials"
+		if len(args) > 1 {
+			dir = args[1]
+		}
+		n, errs := validator.ValidateTrialsDir(dir, filepath.Join("catalog", "tools"))
+		for _, e := range errs {
+			fmt.Fprintln(os.Stderr, e)
+		}
+		fmt.Printf("%d trial files, %d errors\n", n, len(errs))
+		if len(errs) > 0 {
+			os.Exit(1)
+		}
 	case len(args) >= 1 && (args[0] == "list" || args[0] == "show" || args[0] == "search"):
 		os.Exit(runRead(args[0], args[1:], filepath.Join("catalog", "tools"), os.Stdout))
 	case len(args) >= 1 && args[0] == "verify":

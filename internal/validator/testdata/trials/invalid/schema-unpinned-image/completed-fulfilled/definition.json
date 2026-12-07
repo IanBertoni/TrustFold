@@ -1,0 +1,35 @@
+{
+  "trial_version": "1",
+  "tool_id": "completed-fulfilled",
+  "repo_url": "https://github.com/IanBertoni/TrustFold",
+  "commit_sha": "d9ace59d9ace59d9ace59d9ace59d9ace59d9ace",
+  "promise_part": "Fixture: the CLI answers --help without network.",
+  "image": "node:24-bookworm-slim",
+  "fetch": {
+    "npm_ci_dirs": [
+      "."
+    ]
+  },
+  "steps": [
+    {
+      "name": "build",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "cwd": ".",
+      "compare": false,
+      "timeout_s": 600
+    },
+    {
+      "name": "help",
+      "argv": [
+        "node",
+        "cli.js",
+        "--help"
+      ],
+      "compare": true
+    }
+  ]
+}
