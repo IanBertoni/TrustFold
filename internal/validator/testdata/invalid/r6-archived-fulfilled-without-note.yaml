@@ -1,5 +1,5 @@
 # expect: /verdict/notes
-schema_version: "0.2.0"
+schema_version: "0.3.0"
 id: r6-archived-fulfilled-without-note
 name: Fixture
 repo_url: "https://github.com/IanBertoni/TrustFold"

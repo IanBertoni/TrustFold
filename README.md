@@ -26,7 +26,7 @@ The two never mix. A high security score is not a recommendation ([ADR-0003](doc
 |---|---|
 | Code license | Apache-2.0, in [`LICENSE`](LICENSE) ([ADR-0002](docs/decisions/0002-licencia.md)) |
 | Catalog data license | CC-BY-4.0, in [`LICENSE-DATA`](LICENSE-DATA): reuse freely, credit TrustFold and say if you changed an entry ([ADR-0007](docs/decisions/0007-licencia-de-datos.md)) |
-| Catalog format | One YAML file per tool, contract in [`docs/schema.md`](docs/schema.md) (v0.2.0); URLs must be real, never placeholders ([ADR-0010](docs/decisions/0010-urls-verificables.md)) |
+| Catalog format | One YAML file per tool, contract in [`docs/schema.md`](docs/schema.md) (v0.3.0); entries holding a recognizable credential are rejected; URLs must be real, never placeholders ([ADR-0010](docs/decisions/0010-urls-verificables.md)) |
 | Implementation language | Go, for the schema validator and the read-only CLI; chosen after a trial that passed its performance and conformance criteria ([ADR-0006](docs/decisions/0006-lenguaje-de-implementacion.md)) |
 | Validator ↔ contract | The JSON Schema is maintained by hand and kept in sync with `docs/schema.md` by tests that fail on any divergence ([ADR-0011](docs/decisions/0011-coherencia-schema-validador.md)) |
 | Catalog writes | Only whole-entry writes that pass the validator; partial edits are blocked; the git pre-commit hook re-validates what is committed ([ADR-0012](docs/decisions/0012-escritura-en-catalogo.md)) |

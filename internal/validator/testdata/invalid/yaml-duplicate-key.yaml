@@ -1,5 +1,5 @@
 # expect: duplicate key
-schema_version: "0.2.0"
+schema_version: "0.3.0"
 id: yaml-duplicate-key
 name: Fixture
 name: Again

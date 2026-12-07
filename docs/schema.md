@@ -1,7 +1,7 @@
 # Schema del catálogo — fuente de verdad
 
-- **Versión del schema:** `0.2.0` (Fase 1). Historial: 0.1.0 (Fase 0) → 0.2.0 regla U1 de URL verificable ([ADR-0010](decisions/0010-urls-verificables.md)).
-- **Estado:** este documento **es** el contrato. El validador (`internal/validator/catalog.schema.json` + reglas R4/R5 en Go) se mantiene en coherencia con este documento mediante los tests anclados de [ADR-0011](decisions/0011-coherencia-schema-validador.md). Si el validador y este documento discrepan, manda este documento y el validador es un bug.
+- **Versión del schema:** `0.3.0` (Fase 2). Historial: 0.1.0 (Fase 0) → 0.2.0 regla U1 de URL verificable ([ADR-0010](decisions/0010-urls-verificables.md)) → 0.3.0 regla R7, sin credenciales en la entrada ([ADR-0022](decisions/0022-r7-credenciales-en-texto-libre.md)).
+- **Estado:** este documento **es** el contrato. El validador (`internal/validator/catalog.schema.json` + reglas R4, R5 y R7 en Go) se mantiene en coherencia con este documento mediante los tests anclados de [ADR-0011](decisions/0011-coherencia-schema-validador.md). Si el validador y este documento discrepan, manda este documento y el validador es un bug.
 - **Formato con anclas (ADR-0011):** reglas como `N. **Rk:**`, tipos como `### Uk:`, campos en backticks en la primera celda, `sí`/`no` en la tercera, valores de enum en backticks. Si cambia el formato, los tests de coherencia fallan a propósito.
 - Cualquier cambio a este archivo requiere un ADR. **Versionado SemVer sobre el conjunto de entradas válidas** ([ADR-0015](decisions/0015-evidencia-subcampos-opcionales.md)): si cambia qué entradas son válidas, se sube `schema_version` y se añaden fixtures (principio 8). Las aclaraciones y los cambios de formato que no cambian el resultado del validador no suben versión, pero deben probarlo (fixtures + catálogo).
 
@@ -31,7 +31,7 @@ U1 garantiza que la URL **no es un marcador**. Que **existe** lo garantiza la ve
 
 | Campo | Tipo | Oblig. | Reglas |
 |---|---|---|---|
-| `schema_version` | string | sí | SemVer. Debe ser `0.2.0` mientras rija esta versión. |
+| `schema_version` | string | sí | SemVer. Debe ser `0.3.0` mientras rija esta versión. |
 | `id` | string | sí | kebab-case `^[a-z0-9]+(-[a-z0-9]+)*$`, único en el catálogo, ≤ 64 caracteres. |
 | `name` | string | sí | Nombre legible, 1–80 caracteres. |
 | `repo_url` | string (URL) | sí | URL canónica del repositorio. Debe cumplir **U1** (ver "Tipos"). Proceso: debe haberse comprobado que existe (paso 2 de la verificación); jamás inventada ni deducida. |
@@ -140,13 +140,14 @@ El validador debe rechazar la entrada si se incumple cualquiera:
 4. **R4:** `verification.evidence.security.engine`, si existe, aparece en `verification.engines[].name`.
 5. **R5:** `id` coincide con el nombre del archivo y es único.
 6. **R6:** `verification.evidence.activity.archived = true` ⇒ `verdict.status ∉ {fulfilled}` salvo que `notes` mencione explícitamente el archivado (cumple, pero hay que saber que no habrá mantenimiento).
+7. **R7:** ningún valor de texto de la entrada, en cualquier campo y a cualquier profundidad, contiene una credencial con formato reconocible. Tipos: `github-token` (`ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_`), `github-pat` (`github_pat_`), `aws-access-key` (`AKIA`/`ASIA` + 16), `anthropic-key` (`sk-ant-`), `openai-key` (`sk-`), `slack-token` (`xoxb-` y similares), `google-api-key` (`AIza` + 35), `gitlab-pat` (`glpat-`), `npm-token` (`npm_` + 36), `private-key` (cabecera PEM `BEGIN … PRIVATE KEY`), `jwt` (`eyJ….eyJ….…`) y `url-credentials` (`esquema://usuario:contraseña@`). El error indica el campo y el tipo, **nunca el valor**. Un secreto sin formato reconocible no lo detecta esta regla: nunca pegues credenciales en una entrada.
 
 ## Ejemplo (datos reales: TrustFold describiéndose a sí mismo, sin evidencia todavía)
 
 El ejemplo debe validar siempre con las mismas reglas que el catálogo (principio 8), así que no usa marcadores.
 
 ```yaml
-schema_version: "0.2.0"
+schema_version: "0.3.0"
 id: trustfold
 name: TrustFold
 repo_url: "https://github.com/IanBertoni/TrustFold"

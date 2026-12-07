@@ -1,5 +1,5 @@
 # expect: /verification/checked_at
-schema_version: "0.2.0"
+schema_version: "0.3.0"
 id: format-datetime-invalid
 name: Fixture
 repo_url: "https://github.com/IanBertoni/TrustFold"

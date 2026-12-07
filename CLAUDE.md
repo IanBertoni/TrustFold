@@ -49,7 +49,7 @@
 
 ## Contratos de datos
 
-- Catálogo: [`docs/schema.md`](docs/schema.md) v0.2.0. Tipo U1 (URL verificable) y reglas cruzadas R1–R6 obligatorias. Validador: `internal/validator`, en coherencia con el documento mediante los tests de ADR-0011.
+- Catálogo: [`docs/schema.md`](docs/schema.md) v0.3.0. Tipo U1 (URL verificable) y reglas cruzadas R1–R7 obligatorias (R7: ninguna credencial reconocible en la entrada, ADR-0022). Validador: `internal/validator`, en coherencia con el documento mediante los tests de ADR-0011.
 - **Setup por clon:** `go build -trimpath -ldflags="-s -w" -o bin/trustfold ./cmd/trustfold` y `git config core.hooksPath scripts/git-hooks`. Para `verify`: Scorecard v5.7.0 (en el PATH o con `TRUSTFOLD_SCORECARD`) y `GITHUB_AUTH_TOKEN="$(gh auth token)"`.
 - Modelo de verificación: [`docs/verification.md`](docs/verification.md) y ADR-0003.
 
@@ -78,6 +78,9 @@
 | [0017](docs/decisions/0017-alcance-fase-2.md) | Alcance de Fase 2: CI → especialista MCP → sandbox, con criterios medibles por pieza | Aceptada con correcciones (por delegación del director); orden superado en parte por 0019 |
 | [0018](docs/decisions/0018-repositorio-publico.md) | Repositorio público (historial escaneado antes); `main` protegida: PR + 3 checks de la CI, `enforce_admins`, sin force push | Aceptada (por delegación del director) |
 | [0019](docs/decisions/0019-especialista-mcp-tras-sandbox.md) | `mcp-trust` rechazado por mantenimiento; Fase 2 = CI → sandbox → especialista MCP (spike de alternativas) | Aceptada (por delegación del director) |
+| [0020](docs/decisions/0020-trazas-locales-aceptadas.md) | Trazas locales menores aceptadas sin reescribir historial; corrige un hecho de 0018 | Aceptada (por delegación del director) |
+| [0021](docs/decisions/0021-diseno-del-sandbox.md) | Sandbox: VM desechable de GitHub Actions + contenedor endurecido sin red; canarios; registro en `trials/` | **Propuesta** (pendiente del director) |
+| [0022](docs/decisions/0022-r7-credenciales-en-texto-libre.md) | Regla R7 (sin credenciales reconocibles en la entrada); `schema.md` 0.3.0 | Aceptada (por delegación del director) |
 
 Un ADR en estado "Propuesta" no es vinculante hasta que el director lo apruebe y pase a "Aceptada". Los ADRs nuevos se añaden a esta tabla.
 
