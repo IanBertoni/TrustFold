@@ -108,6 +108,7 @@ The verdict answers one question: **does the tool keep the promise recorded in t
 | `rejected` | Discarded without a full trial (license, security finding, abandoned); `notes` says why. |
 
 - `decided_by` (your GitHub handle), `decided_at` and `notes` are mandatory for any status other than `untested`.
+- **You open the pull request for your own verdict.** CI (`verdict-author`) fails a PR that adds or changes a verdict whose `decided_by` is not the PR author, or that removes someone else's verdict ([ADR-0025](docs/decisions/0025-decided-by-verificable.md)).
 - Write `notes` as what you did and what happened: the version, the use case, the result.
 - Test third-party code only in an isolated environment (throwaway project, container or VM). A verdict can also come from **real, ongoing use** of a tool you already rely on. In that case `notes` records how you use it and since when ([ADR-0014](docs/decisions/0014-cierre-fase-1-sin-veredicto.md)).
 - An agent may transcribe your words into `notes`, but it never decides the verdict or writes one on your behalf. With Claude Code, dictate it with **`/verdict <id>`**: it asks for the status, the exact notes, your GitHub handle and the date, checks rules R1, R2, R6 and R7, and rewrites the whole entry through the hook. Only the `verdict` lines change.
@@ -140,6 +141,7 @@ By contributing you agree that your contribution is licensed under the license o
 | git pre-commit (`scripts/git-hooks/pre-commit`) | The **staged** catalog, with the same validator; stray files under `catalog/`; warns if `progress.md` is untouched | Yes |
 | `go test ./...` | Validator fixtures, schema ↔ contract coherence (ADR-0011/0015), evidence mapping on recorded Scorecard outputs | Yes |
 | CI (`.github/workflows/ci.yml`, on Linux, macOS and Windows) | Builds from source (ADR-0016), `go test`, `validate`, that every invalid fixture is rejected, and that `list`/`show`/`search`/`validate` stay under 100 ms; actions pinned by SHA | Yes |
+| CI `verdict-author` (pull requests) | Every verdict the PR adds, changes or removes belongs to the PR author (`decided_by`, ADR-0025) | Yes |
 | `verifier` subagent | That the evidence block is coherent and was produced by `verify`, not edited | No (review) |
 | `curator` subagent | Principles and no-goals in `CLAUDE.md`, a faithful promise, no invented data, no duplicates | No (review) |
 | A person | The verdict, and approving the merge | — |

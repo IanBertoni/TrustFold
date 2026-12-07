@@ -518,3 +518,9 @@ El director decide el alcance de la Fase 3 (9 decisiones) y delega la ejecución
 - 2026-12-07 · **Nivel C** (ejecución de una prueba ya definida, pedida por el director en ADR-0024)
 - Run [47895530253](https://github.com/IanBertoni/TrustFold/actions/runs/47895530253) sobre `b030a78`, con la etapa 1 ya en `scripts/sandbox/stage1-npm.sh`. Misma `definition_sha256` (`937b8158…`) y mismo `harness_sha256` (`50f9890d…`) que las ejecuciones 47847406167 y 47847648467. `cli-tools-list` y `cli-tools-call` salen con código 0 y `sha256` idénticos a ambas. 10/10 comprobaciones de aislamiento, `network: none`. `build-cli` (`compare: false`) difiere, como se espera.
 - Tercer registro en `trials/mcp-inspector/`; `validate-trials`: 4 archivos, 0 errores.
+
+### D-065: `decided_by` verificable → ADR-0025
+- 2026-12-07 · **Nivel A, decidido por el director** (decisión 4 de ADR-0024); diseño por delegación → [ADR-0025](0025-decided-by-verificable.md)
+- Opción A: la CI exige que `decided_by` sea el autor del PR en todo veredicto añadido, cambiado o retirado. `trustfold check-verdicts` + job `verdict-author`. No se exige commit firmado, por coste y porque no añade nada mientras `main` solo acepte PRs. `schema.md` no cambia.
+- Tests de cada caso. Reproducción del PR #11: pasa con `IanBertoni` y falla con otro autor.
+- Al mergear, `verdict-author` se añade a los checks obligatorios de `main` (endurecer, Nivel B).

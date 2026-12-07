@@ -9,7 +9,7 @@
 **Fase 3: ALCANCE APROBADO ([ADR-0024](docs/decisions/0024-alcance-fase-3.md)); primera mitad (pulido) en curso.** La segunda mitad (plugin de Claude Code + más entradas) no empieza sin aprobación expresa del director. Fase 4: servidor MCP, overlay personal, captura desde vídeo, sandbox con red (`github-mcp-server`).
 **Trial de Go + JSON Schema: aprobado y mergeado a `main`** (D-018, por delegación; [RESULTS.md](spikes/go-jsonschema/RESULTS.md)). **Validador de producción: en `main`** (`internal/validator`, `cmd/trustfold`; ADR-0011, D-020–D-023). **D-022 resuelto** con ADR-0012: `/add-tool` puede escribir; el hook determinista valida. **Trial de Scorecard: mergeado** (D-030). **`trustfold verify` en `main`** (ADR-0013, D-031, D-032): Scorecard v5.7.0 comprobado por hash + API de GitHub; probado en vivo sobre `yaml/go-yaml`. **Catálogo: 2 entradas reales** (`mcp-inspector`, `github-mcp-server`, D-035), con evidencia `completed` y veredicto `untested`. **Primer veredicto humano: criterio de salida de Fase 2** (ADR-0014), con canal por uso real disponible para el director.
 Contrato: `schema.md` **0.3.0**: tipo U1 "URL verificable" (ADR-0010), tablas de evidencia con "omitido = no evaluado" (ADR-0015) y regla **R7**, sin credenciales reconocibles en la entrada (ADR-0022).
-Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-056).
+Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-066).
 Repositorio: https://github.com/IanBertoni/TrustFold
 
 ## Hecho
@@ -112,7 +112,7 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 | 7 | macOS en la CI: reintento automático y timeout | **hecho** (`phase3-batch-1`, D-062; se activa al llegar a `main`) |
 | 8 | Docs desfasadas (`progress.md` "Hecho", `verification.md`, `CONTRIBUTING.md`) | **hecho** (`phase3-batch-1`, D-063) |
 | 9 | Prueba real del trial tras el PR #10 | **hecho** (`phase3-batch-1`, D-064: run 47895530253 reproduce las dos anteriores) |
-| — | `decided_by` verificable (ADR propio) | pendiente |
+| — | `decided_by` verificable (ADR propio) | **hecho** (`phase3-batch-1`, ADR-0025, D-065) |
 | — | Resumen en inglés (`docs/decisions/summary-en.md`) | pendiente |
 
 **Después:** proponer al director la segunda mitad (puntos 13 y 15). No se empieza sin su aprobación.
@@ -164,6 +164,7 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 | Etapa 1 compartida y probada en la CI; `CLAUDE.md` sincronizado con ADR-0021 (por delegación) | [D-053, D-054](docs/decisions/derivations.md) |
 | Fase 2 cerrada; especialista MCP a Fase 3, condicionado (por delegación) | [0023](docs/decisions/0023-cierre-fase-2.md), [D-055](docs/decisions/derivations.md) |
 | Alcance de Fase 3 (decisiones del director) | [0024](docs/decisions/0024-alcance-fase-3.md), [D-056](docs/decisions/derivations.md) |
+| `decided_by` verificable: la CI exige que sea el autor del PR | [0025](docs/decisions/0025-decided-by-verificable.md), [D-065](docs/decisions/derivations.md) |
 | Regla R7 y `schema.md` 0.3.0 (por delegación) | [0022](docs/decisions/0022-r7-credenciales-en-texto-libre.md), [D-051](docs/decisions/derivations.md) |
 
 ## Preguntas abiertas

@@ -83,6 +83,7 @@
 | [0022](docs/decisions/0022-r7-credenciales-en-texto-libre.md) | Regla R7 (sin credenciales reconocibles en la entrada); `schema.md` 0.3.0 | Aceptada (por delegación del director) |
 | [0023](docs/decisions/0023-cierre-fase-2.md) | Fase 2 cerrada (criterio de ADR-0014 cumplido: `mcp-inspector` `partial`); especialista MCP a Fase 3 condicionado a candidato; criterio de entrada de Fase 3 | Aceptada (por delegación del director) |
 | [0024](docs/decisions/0024-alcance-fase-3.md) | Alcance de Fase 3: pulido (puntos 1–9, `decided_by` verificable, resumen en inglés) y después hackathon (plugin + más entradas, con aprobación expresa); MCP server, overlay y sandbox con red en Fase 4 | Aceptada (decisiones del director) |
+| [0025](docs/decisions/0025-decided-by-verificable.md) | `decided_by` verificable: el job `verdict-author` de la CI exige que todo veredicto añadido, cambiado o retirado sea del autor del PR | Aceptada (decisión del director; diseño por delegación) |
 
 Un ADR en estado "Propuesta" no es vinculante hasta que el director lo apruebe y pase a "Aceptada". Los ADRs nuevos se añaden a esta tabla.
 
