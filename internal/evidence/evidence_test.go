@@ -157,7 +157,7 @@ func returns(b []byte, err error) ScorecardRunner {
 func mustValidate(t *testing.T, ver *Verification) {
 	t.Helper()
 	entry := map[string]any{
-		"schema_version": "0.2.0", "id": "go-yaml", "name": "go-yaml",
+		"schema_version": "0.3.0", "id": "go-yaml", "name": "go-yaml",
 		"repo_url": "https://github.com/yaml/go-yaml", "kind": "library", "added_at": "2026-12-06",
 		"source":       map[string]any{"platform": "direct", "url": nil, "author": nil, "seen_at": "2026-12-06"},
 		"promise":      "YAML support for Go.",

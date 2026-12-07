@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// Types mirror the `verification` block of docs/schema.md 0.2.0. Field order is the
+// Types mirror the `verification` block of docs/schema.md 0.3.0. Field order is the
 // output order. Nil pointers are printed as null ("not evaluated").
 type Engine struct {
 	Name    string `yaml:"name" json:"name"`

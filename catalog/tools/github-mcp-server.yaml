@@ -1,4 +1,4 @@
-schema_version: "0.2.0"
+schema_version: "0.3.0"
 id: github-mcp-server
 name: GitHub MCP Server
 repo_url: "https://github.com/github/github-mcp-server"

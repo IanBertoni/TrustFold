@@ -399,3 +399,26 @@ El director delega explícitamente en el agente, **solo para esta sesión**: la 
 - **Saneado:** `derivations.md` (`MARKIN~1` → `<NOMBRE~1>`); `progress.md` ("por el límite de uso" → "porque la sesión se interrumpió"; quitado el detalle de cómo se instaló `gh` y el scope del token).
 - **No saneado:** ADR-0018 línea 36 (los ADR aceptados no se reescriben; `CLAUDE.md`) y las trazas del historial (`59ded89`, `fcfe968`, `f3ad4e6`, `c78f96e`). Corrección de un hecho: ADR-0018 dice que `MARKIN~1` "no revela nada más allá del usuario de GitHub", pero no coincide con ese usuario. Deuda 25, para que decida el director.
 
+---
+
+## Deuda 25, diseño del sandbox y deuda 12 por delegación (2026-12-07)
+
+El director delega explícitamente en el agente, **solo para esta sesión**: el tratamiento de las trazas (deuda 25), el ADR de diseño del sandbox (como propuesta) y la deuda 12.
+
+- **CI previa:** run 47765803176 (merge del PR #4, `13af612`): verde en los 3 SO.
+- **No comprobado:** si la máquina del director tiene Docker, WSL2 o Hyper-V (la comprobación fue bloqueada por permisos). El diseño del sandbox no depende de ello.
+
+### D-049: Trazas locales → ADR-0020
+- 2026-12-07 · **Nivel A, aprobado por delegación explícita del director (solo esta sesión)** → [ADR-0020](0020-trazas-locales-aceptadas.md)
+- Se aceptan las trazas, sin reescribir historial. La afirmación falsa de ADR-0018 se corrige en un ADR nuevo; de ADR-0018 solo cambia la línea de estado. Se descarta un "addendum" dentro de ADR-0018, porque también sería reescribirlo.
+
+### D-050: Diseño del sandbox → ADR-0021 (Propuesta)
+- 2026-12-07 · **Nivel A, redactado por delegación; Propuesta hasta que el director lo apruebe**
+- VM desechable de GitHub Actions (`ubuntu-latest`) + contenedor endurecido; dos etapas (obtención sin ejecutar nada / ejecución con `--network none`); canarios con fallo cerrado y un test de configuración debilitada; registro en `trials/` con su propio contrato; veredicto siempre de una persona. Nada implementado ni instalado.
+
+### D-051: Deuda 12 → ADR-0022 (R7, `schema.md` 0.3.0)
+- 2026-12-07 · **Nivel A, aprobado por delegación explícita del director (solo esta sesión)** → [ADR-0022](0022-r7-credenciales-en-texto-libre.md)
+- R7 en Go (`internal/validator`, 12 tipos con prefijo o estructura inequívocos; el error nombra el campo y el tipo, nunca el valor). Coherencia: `TestR7KindsMatchSchemaMd` compara los tipos de `schema.md` con los del código. Fixtures: `invalid/r7-token-in-promise.yaml` (token falso con `gitleaks:allow`) y `valid/r7-prose-mentions-formats.yaml`. Tests unitarios con tokens generados en tiempo de ejecución y falsos positivos en prosa (`task-…`, `git@github.com:…`, `desk-…`).
+- Mutación: quitar un tipo de `schema.md` → falla el test de coherencia; desactivar R7 → falla el fixture inválido. Restaurados.
+- Migración: `schema_version` 0.3.0 en el JSON Schema, en `schema.md` (y su ejemplo), en los 24 fixtures y en las 2 entradas (Write + hook con el binario recompilado; el diff solo cambia la línea de versión). `bin/trustfold validate`: 2 archivos, 0 errores. `gitleaks dir .`: sin hallazgos.
+- Incidencia propia corregida: al editar con un heredoc de Python, `\b` se convirtió en el carácter de retroceso (0x08) en 11 sitios de `validate.go`; se detectó porque los límites de palabra faltaban y se reparó byte a byte. Se comprobó que ningún otro archivo tiene caracteres de control.

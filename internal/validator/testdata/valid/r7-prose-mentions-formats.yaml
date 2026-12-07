@@ -1,0 +1,19 @@
+schema_version: "0.3.0"
+id: r7-prose-mentions-formats
+name: Fixture
+repo_url: "https://github.com/IanBertoni/TrustFold"
+kind: cli
+added_at: 2026-12-06
+source:
+  platform: direct
+  url: null
+  author: null
+  seen_at: 2026-12-01
+promise: "Explains that GitHub tokens start with ghp_ or github_pat_, that a task-runner-configuration-value is not a key, and clones git@github.com:owner/repo over https://github.com/owner/repo."
+verification:
+  status: pending
+  checked_at: null
+  commit_sha: null
+  engines: []
+  evidence: {activity: null, license: null, security: null, quality: null}
+verdict: {status: untested, decided_by: null, decided_at: null, notes: null}

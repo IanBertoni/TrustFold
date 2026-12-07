@@ -48,7 +48,7 @@ export GITHUB_AUTH_TOKEN="$(gh auth token)"
 
 ## 2. Adding a catalog entry
 
-Entries live in `catalog/tools/<id>.yaml`, one file per tool. The contract is [`docs/schema.md`](docs/schema.md) (v0.2.0).
+Entries live in `catalog/tools/<id>.yaml`, one file per tool. The contract is [`docs/schema.md`](docs/schema.md) (v0.3.0).
 
 With Claude Code, run **`/add-tool <repo_url>`**. It walks through:
 
@@ -63,6 +63,7 @@ Without Claude Code, write the file yourself, run `bin/trustfold validate`, and 
 
 Rules that apply either way:
 
+- **Never paste credentials into an entry.** Rule R7 rejects recognizable formats (GitHub, AWS, Anthropic, OpenAI, Slack, Google, GitLab and npm tokens, private keys, JWTs, URLs with a password) without echoing them, but a secret with no known format would pass ([ADR-0022](docs/decisions/0022-r7-credenciales-en-texto-libre.md)).
 - **Never invent URLs, authors, dates, scores or SHAs.** Unknown values are `null` or omitted ("omitted = not evaluated", [ADR-0015](docs/decisions/0015-evidencia-subcampos-opcionales.md)).
 - URLs must be real, never placeholders like `<owner>` or `example.com` (rule U1, [ADR-0010](docs/decisions/0010-urls-verificables.md)).
 - The `promise` paraphrases the source and never copies it: the source belongs to its author.
@@ -122,7 +123,7 @@ By contributing you agree that your contribution is licensed under the license o
 
 | Stage | What it checks | Deterministic? |
 |---|---|---|
-| Claude Code hook (`bin/trustfold hook claude`) | Every Write to `catalog/`: schema, U1, cross rules R1–R6, unique `id`, exact `catalog/tools/<id>.yaml` path; blocks partial edits | Yes |
+| Claude Code hook (`bin/trustfold hook claude`) | Every Write to `catalog/`: schema, U1, cross rules R1–R7, unique `id`, exact `catalog/tools/<id>.yaml` path; blocks partial edits | Yes |
 | git pre-commit (`scripts/git-hooks/pre-commit`) | The **staged** catalog, with the same validator; stray files under `catalog/`; warns if `progress.md` is untouched | Yes |
 | `go test ./...` | Validator fixtures, schema ↔ contract coherence (ADR-0011/0015), evidence mapping on recorded Scorecard outputs | Yes |
 | CI (`.github/workflows/ci.yml`, on Linux, macOS and Windows) | Builds from source (ADR-0016), `go test`, `validate`, that every invalid fixture is rejected, and that `list`/`show`/`search`/`validate` stay under 100 ms; actions pinned by SHA | Yes |

@@ -1,6 +1,6 @@
 # ADR-0018 — Repositorio público y `main` protegida por la CI
 
-- **Estado:** Aceptada, 2026-12-07. Aprobado por: agente, por **delegación explícita del director** limitada a esta sesión (ADR-0009).
+- **Estado:** Aceptada, 2026-12-07. Aprobado por: agente, por **delegación explícita del director** limitada a esta sesión (ADR-0009). **Superada en parte** por [ADR-0020](0020-trazas-locales-aceptadas.md): corrige la afirmación sobre `MARKIN~1` del paso 1.
 - **Fecha:** 2026-12-07
 - **Origen:** deuda 23 (`progress.md`) y la corrección 3 de [ADR-0017](0017-alcance-fase-2.md). Desarrolla [ADR-0005](0005-renombre-trustfold.md) (About y topics para el descubrimiento) y el principio 6 de `CLAUDE.md`, que daban por hecho un repositorio público.
 

@@ -137,15 +137,6 @@ func docFields(t *testing.T, sec, heading string) map[string]docField {
 	return out
 }
 
-func sortedKeys[V any](m map[string]V) []string {
-	ks := make([]string, 0, len(m))
-	for k := range m {
-		ks = append(ks, k)
-	}
-	sort.Strings(ks)
-	return ks
-}
-
 // objectAlt returns the object alternative of a {"oneOf": [null, object]} schema.
 func objectAlt(t *testing.T, m map[string]any) map[string]any {
 	t.Helper()

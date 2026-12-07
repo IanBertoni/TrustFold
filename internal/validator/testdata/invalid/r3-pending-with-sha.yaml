@@ -1,5 +1,5 @@
 # expect: /verification/commit_sha
-schema_version: "0.2.0"
+schema_version: "0.3.0"
 id: r3-pending-with-sha
 name: Fixture
 repo_url: "https://github.com/IanBertoni/TrustFold"

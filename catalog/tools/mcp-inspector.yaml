@@ -1,4 +1,4 @@
-schema_version: "0.2.0"
+schema_version: "0.3.0"
 id: mcp-inspector
 name: MCP Inspector
 repo_url: "https://github.com/modelcontextprotocol/inspector"
