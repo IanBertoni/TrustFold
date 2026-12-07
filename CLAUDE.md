@@ -39,7 +39,7 @@
 | `catalog/tools/<id>.yaml` | Entradas (desde Fase 1) | Solo con **Write** de la entrada completa vía `/add-tool`; el hook valida con el binario y bloquea Edit/MultiEdit (ADR-0012) |
 | `cmd/trustfold/`, `internal/validator/` | Validador de producción (`trustfold validate`, `trustfold hook claude`) y su JSON Schema | Requiere aprobación (`ask`); tests en verde; cambios de reglas solo junto con `schema.md` (ADR-0011) |
 | `internal/evidence/` | `trustfold verify`: Scorecard (binario comprobado por hash) + API de GitHub → bloque `verification` (ADR-0013). **No escribe el catálogo** | Requiere aprobación (`ask`); tests en verde; cambiar la regla o la tabla de riesgos sube `MappingVersion` (D-015) |
-| `scripts/hooks/`, `scripts/git-hooks/` | Hook de Claude Code y `pre-commit` de git, ambos versionados | Requiere aprobación (`ask`); endurecer es Nivel B y relajar es Nivel A |
+| `scripts/` (`hooks/`, `git-hooks/`, `sandbox/`) | Hook de Claude Code, `pre-commit` de git y harness del sandbox, todos versionados | Requiere aprobación (`ask`); endurecer es Nivel B y relajar es Nivel A |
 | `spikes/` | Trials desechables (referencia, no producción) | No usar como dependencia |
 | `bin/` | Binario compilado (ignorado por git) | `go build -trimpath -ldflags="-s -w" -o bin/trustfold ./cmd/trustfold` |
 | `.claude/settings.json` | Permisos y hooks | Editar solo con confirmación |

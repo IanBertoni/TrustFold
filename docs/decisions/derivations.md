@@ -465,3 +465,12 @@ El director decide el alcance de la Fase 3 (9 decisiones) y delega la ejecución
 ### D-056: Alcance de Fase 3 → ADR-0024
 - 2026-12-07 · **Nivel A, decidido por el director**; redactado por delegación → [ADR-0024](0024-alcance-fase-3.md)
 - Pulido (puntos 1–9 del análisis de brecha, `decided_by` verificable, resumen en inglés) y después, con aprobación expresa, el hackathon (plugin + más entradas). Fuera de alcance: servidor MCP, overlay, captura desde vídeo, sandbox con red, especialista MCP, traducción de ADRs y publicación en npm o PyPI.
+
+### D-057: Escritura protegida en las zonas sensibles (punto 2)
+- 2026-12-07 · **Nivel B** (endurece), punto 2 de ADR-0024
+- **Hallazgo:** según la documentación de permisos de Claude Code (code.claude.com/docs/en/permissions, "Read and Edit"), "`Edit` rules apply to all built-in tools that edit files", y una regla `Write(ruta)` "se acepta pero no coincide": se debe usar `Edit(ruta)`. Por tanto, las reglas `ask` `Edit(/cmd/trustfold/**)`, `Edit(/internal/validator/**)` y `Edit(/internal/evidence/**)` ya cubrían Write, y añadir `Write(...)` no habría protegido nada. Una regla `/ruta` en `.claude/settings.json` se ancla en el directorio de trabajo de la sesión, que es la raíz del repositorio.
+- **Cambios:**
+  - Se quitan las cuatro reglas `Write(...)`, que nunca coincidían; sus equivalentes `Edit(...)` siguen.
+  - `Edit(/scripts/hooks/**)` y `Edit(/scripts/git-hooks/**)` pasan a `Edit(/scripts/**)`, que cubre también `scripts/sandbox/`, antes sin protección.
+  - La fila de `scripts/` en el mapa de `CLAUDE.md` se ajusta.
+- **No comprobado en vivo:** que la edición de `cmd/trustfold/read_test.go` del PR #11 mostrara o no el aviso de `ask`. En modo automático, el aviso puede resolverse sin intervención de la persona.

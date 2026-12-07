@@ -17,10 +17,6 @@
       "Bash(git commit*)",
       "Bash(git push*)",
       "Bash(git tag*)",
-      "Write(docs/schema.md)",
-      "Write(docs/decisions/**)",
-      "Write(CLAUDE.md)",
-      "Write(.claude/**)",
       "Edit(docs/schema.md)",
       "Edit(docs/decisions/**)",
       "Edit(CLAUDE.md)",
@@ -28,8 +24,7 @@
       "Edit(/bin/**)",
       "Edit(/cmd/trustfold/**)",
       "Edit(/internal/validator/**)",
-      "Edit(/scripts/hooks/**)",
-      "Edit(/scripts/git-hooks/**)",
+      "Edit(/scripts/**)",
       "Edit(/internal/evidence/**)"
     ],
     "deny": [
