@@ -422,3 +422,12 @@ El director delega explícitamente en el agente, **solo para esta sesión**: el 
 - Mutación: quitar un tipo de `schema.md` → falla el test de coherencia; desactivar R7 → falla el fixture inválido. Restaurados.
 - Migración: `schema_version` 0.3.0 en el JSON Schema, en `schema.md` (y su ejemplo), en los 24 fixtures y en las 2 entradas (Write + hook con el binario recompilado; el diff solo cambia la línea de versión). `bin/trustfold validate`: 2 archivos, 0 errores. `gitleaks dir .`: sin hallazgos.
 - Incidencia propia corregida: al editar con un heredoc de Python, `\b` se convirtió en el carácter de retroceso (0x08) en 11 sitios de `validate.go`; se detectó porque los límites de palabra faltaban y se reparó byte a byte. Se comprobó que ningún otro archivo tiene caracteres de control.
+
+---
+
+## Trial de `mcp-inspector`: corrección de la etapa 1 (2026-12-07)
+
+### D-052: `npm ci` de la etapa 1 sin cargar dos veces `/dev/null`
+- 2026-12-07 · **Nivel B** (corrige un fallo sin relajar el endurecimiento)
+- La primera ejecución de `trial.yml` en `main` (run 47846076360, `311fda9`) falló en la etapa 1 antes de ejecutar nada de la herramienta: npm sale con `double-loading config "/dev/null" as "global", previously loaded as "user"`, porque el PR #7 apuntó `NPM_CONFIG_USERCONFIG` y `NPM_CONFIG_GLOBALCONFIG` al mismo `/dev/null`.
+- Corrección: dos rutas distintas e inexistentes dentro del `/tmp` en memoria del contenedor, que está vacío. npm no carga ninguna configuración de usuario ni global, igual que antes. La CI no lo detectó porque no ejecuta `npm ci` (deuda).
