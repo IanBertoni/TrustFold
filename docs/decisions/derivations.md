@@ -479,3 +479,10 @@ El director decide el alcance de la Fase 3 (9 decisiones) y delega la ejecución
 - 2026-12-07 · **Nivel B** (amplía la salida de la CLI de D-039 sin quitar nada)
 - La fila de `list` y `search` añade `verdict_status` en `--json` y una columna `VERDICT` en texto. Es aditivo: quien lea `--json` y no conozca el campo nuevo no se rompe.
 - Test: el veredicto se compara con la propia entrada, no con un literal, para que un veredicto nuevo en el catálogo real no rompa la CI (lección de `TestShow`, PR #11).
+
+### D-059: El catálogo, consultable desde cualquier directorio (punto 4)
+- 2026-12-07 · **Nivel B**
+- `TRUSTFOLD_CATALOG` fija el catálogo que usan `validate`, `list`, `show`, `search` y `verify` (este último, como valor por defecto de su `--catalog`, que ya existía). Sin la variable, todo sigue igual: `catalog/tools` en el directorio actual.
+- Se elige una variable de entorno y no un flag por subcomando porque es una sola función, la puede fijar el plugin de Claude Code (segunda mitad de la Fase 3) y no cambia la sintaxis de los comandos.
+- **El hook no usa la variable:** protege el `catalog/` de este proyecto, sea cual sea el entorno.
+- Test: con la variable apuntando al catálogo real, `list` funciona desde un directorio temporal. Comprobado también en vivo desde la raíz de la unidad.

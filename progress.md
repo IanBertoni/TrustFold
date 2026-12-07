@@ -106,7 +106,7 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 | 1 | README alineado con el estado real | **hecho** (PR del punto 1) |
 | 2 | Escritura protegida (Edit y Write) en `cmd/trustfold/`, `internal/validator/`, `internal/evidence/`, `scripts/` | **hecho** (`phase3-batch-1`, D-057: `Edit` ya cubre Write; `scripts/**` completo) |
 | 3 | Veredicto visible en `list` y `search` | **hecho** (`phase3-batch-1`, D-058) |
-| 4 | Consulta desde cualquier directorio | pendiente |
+| 4 | Consulta desde cualquier directorio | **hecho** (`phase3-batch-1`, D-059: `TRUSTFOLD_CATALOG`) |
 | 5 | Comando `/verdict` | pendiente |
 | 6 | `/add-tool` actualiza entradas existentes | pendiente |
 | 7 | macOS en la CI: reintento automático y timeout | pendiente |

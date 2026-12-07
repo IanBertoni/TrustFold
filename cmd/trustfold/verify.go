@@ -23,7 +23,7 @@ func runVerify(args []string) int {
 	fs := flag.NewFlagSet("verify", flag.ContinueOnError)
 	timeout := fs.Duration("timeout", 5*time.Minute, "Scorecard time limit")
 	scorecard := fs.String("scorecard", os.Getenv("TRUSTFOLD_SCORECARD"), "path to the Scorecard "+evidence.ScorecardVersion+" executable (default: scorecard on PATH)")
-	catalog := fs.String("catalog", filepath.Join("catalog", "tools"), "catalog directory, to resolve an <id>")
+	catalog := fs.String("catalog", catalogDir(), "catalog directory, to resolve an <id>")
 	if err := fs.Parse(args); err != nil || fs.NArg() != 1 {
 		fmt.Fprintln(os.Stderr, "usage: trustfold verify [flags] <id | https://github.com/owner/repo>")
 		return 2

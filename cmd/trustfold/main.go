@@ -1,4 +1,4 @@
-// Command trustfold: catalog tooling. Phase 1 implements `validate`, `verify`, the read-only
+// Command trustfold: catalog tooling: `validate`, `validate-trials`, `verify`, the read-only
 // `list`/`show`/`search` and the Claude Code hook mode.
 package main
 
@@ -21,13 +21,25 @@ const usage = `usage:
   trustfold show <id> [--json]       print one entry in full
   trustfold search <query> [--json]  find entries by id, name, promise or tags (case-insensitive)
   trustfold verify <id|url>          print a verification block (Scorecard + GitHub API); never writes the catalog
-  trustfold hook claude              Claude Code PreToolUse(Write) hook; reads the hook JSON on stdin`
+  trustfold hook claude              Claude Code PreToolUse(Write) hook; reads the hook JSON on stdin
+
+TRUSTFOLD_CATALOG sets the catalog read by validate, list, show, search and verify
+(default: catalog/tools in the current directory), so they work from any directory.`
+
+// catalogDir is the catalog the read commands use: TRUSTFOLD_CATALOG, else catalog/tools
+// under the current directory. The hook ignores it: it guards this project's own catalog/.
+func catalogDir() string {
+	if d := os.Getenv("TRUSTFOLD_CATALOG"); d != "" {
+		return d
+	}
+	return filepath.Join("catalog", "tools")
+}
 
 func main() {
 	args := os.Args[1:]
 	switch {
 	case len(args) >= 1 && args[0] == "validate":
-		dir := filepath.Join("catalog", "tools")
+		dir := catalogDir()
 		if len(args) > 1 {
 			dir = args[1]
 		}
@@ -46,7 +58,7 @@ func main() {
 			os.Exit(1)
 		}
 	case len(args) >= 1 && (args[0] == "list" || args[0] == "show" || args[0] == "search"):
-		os.Exit(runRead(args[0], args[1:], filepath.Join("catalog", "tools"), os.Stdout))
+		os.Exit(runRead(args[0], args[1:], catalogDir(), os.Stdout))
 	case len(args) >= 1 && args[0] == "verify":
 		os.Exit(runVerify(args[1:]))
 	case len(args) == 2 && args[0] == "hook" && args[1] == "claude":

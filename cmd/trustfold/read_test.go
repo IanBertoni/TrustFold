@@ -136,3 +136,17 @@ func TestReadOnly(t *testing.T) {
 		t.Error("a read command changed catalog/")
 	}
 }
+
+// TestCatalogFromAnyDirectory: with TRUSTFOLD_CATALOG set, the read commands work outside the repo.
+func TestCatalogFromAnyDirectory(t *testing.T) {
+	abs, _ := filepath.Abs(realCatalog)
+	t.Setenv("TRUSTFOLD_CATALOG", abs)
+	t.Chdir(t.TempDir())
+	if out, code := run(t, catalogDir(), "list"); code != 0 || !strings.Contains(out, "mcp-inspector") {
+		t.Errorf("list from another directory: exit %d\n%s", code, out)
+	}
+	t.Setenv("TRUSTFOLD_CATALOG", "")
+	if d := catalogDir(); d != filepath.Join("catalog", "tools") {
+		t.Errorf("default catalog dir = %q", d)
+	}
+}

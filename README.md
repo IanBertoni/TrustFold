@@ -81,6 +81,8 @@ bin/trustfold search inspector    # by id, name, promise or tags
 bin/trustfold show mcp-inspector  # the full entry, evidence and verdict included
 ```
 
+From any other directory, point `TRUSTFOLD_CATALOG` at a checkout's catalog: `TRUSTFOLD_CATALOG=/path/to/TrustFold/catalog/tools trustfold list`.
+
 To collect evidence, install [OpenSSF Scorecard v5.7.0](https://github.com/ossf/scorecard/releases/tag/v5.7.0) (on `PATH` or via `TRUSTFOLD_SCORECARD`) and provide a GitHub token:
 
 ```
