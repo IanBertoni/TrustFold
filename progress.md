@@ -107,7 +107,7 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 | 2 | Escritura protegida (Edit y Write) en `cmd/trustfold/`, `internal/validator/`, `internal/evidence/`, `scripts/` | **hecho** (`phase3-batch-1`, D-057: `Edit` ya cubre Write; `scripts/**` completo) |
 | 3 | Veredicto visible en `list` y `search` | **hecho** (`phase3-batch-1`, D-058) |
 | 4 | Consulta desde cualquier directorio | **hecho** (`phase3-batch-1`, D-059: `TRUSTFOLD_CATALOG`) |
-| 5 | Comando `/verdict` | pendiente |
+| 5 | Comando `/verdict` | **hecho** (`phase3-batch-1`, D-060; sin probar de extremo a extremo: necesita un veredicto real) |
 | 6 | `/add-tool` actualiza entradas existentes | pendiente |
 | 7 | macOS en la CI: reintento automático y timeout | pendiente |
 | 8 | Docs desfasadas (`progress.md` "Hecho", `verification.md`, `CONTRIBUTING.md`) | pendiente |

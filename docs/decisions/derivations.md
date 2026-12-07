@@ -486,3 +486,9 @@ El director decide el alcance de la Fase 3 (9 decisiones) y delega la ejecución
 - Se elige una variable de entorno y no un flag por subcomando porque es una sola función, la puede fijar el plugin de Claude Code (segunda mitad de la Fase 3) y no cambia la sintaxis de los comandos.
 - **El hook no usa la variable:** protege el `catalog/` de este proyecto, sea cual sea el entorno.
 - Test: con la variable apuntando al catálogo real, `list` funciona desde un directorio temporal. Comprobado también en vivo desde la raíz de la unidad.
+
+### D-060: Comando `/verdict` (punto 5)
+- 2026-12-07 · **Nivel B** (comando nuevo en `.claude/commands/`, delegado por el director en ADR-0024)
+- Convierte en procedimiento lo que se hizo a mano en el PR #11: leer la entrada, pedir a la persona estado, `notes`, `decided_by` y `decided_at`, comprobar R1, R2, R6 y R7 y la cita del registro del sandbox, confirmar el bloque, reescribir la entrada completa con Write + hook y comprobar que el diff solo toca `verdict`.
+- El agente no sugiere el estado ni redacta las `notes`. Avisa de que `decided_by` debe coincidir con el autor del PR (ADR-0025).
+- **No probado de extremo a extremo:** probarlo exige un veredicto real, que solo puede dictar una persona. Los pasos son los mismos que funcionaron en el PR #11.
