@@ -46,6 +46,21 @@ Registradas **antes** de añadir el workflow. Fijadas por SHA de commit completo
 | `actions/cache` | Innecesaria: dos módulos directos. Menos acciones, menos superficie. |
 | Tags flotantes (`@v7`) | Prohibidos (ADR-0017): un tag se puede mover; un SHA no. |
 
+## Herramientas de auditoría (locales, no en tiempo de ejecución ni en la CI)
+
+| Herramienta | Versión | Propósito | Licencia | Evidencia (2026-12-07) | Verificación | Decisión |
+|---|---|---|---|---|---|---|
+| `gitleaks/gitleaks` | **v8.30.1** (2026-03-21) → commit `83d9cd684c87d95d656c1458ef04895a7f1cbd8e` | Detectar secretos en todo el historial git (auditoría de sanitización tras ADR-0018) | MIT | No archivado; último push 2026-11-25; 31 609 ★; 100+ contribuidores; 584 issues abiertas | Binario oficial `gitleaks_8.30.1_windows_x64.zip` de la release, comprobado con SHA-256 contra `gitleaks_8.30.1_checksums.txt` antes de ejecutarlo; se guarda fuera del repositorio | **Auditoría manual.** No es dependencia del código ni de la CI |
+
+### Alternativas descartadas (auditoría)
+
+| Alternativa | Motivo |
+|---|---|
+| `go install github.com/gitleaks/gitleaks/v8@v8.30.1` | Compila más código de terceros en local; el binario oficial con checksum es más directo y verificable |
+| Imagen Docker `zricethezav/gitleaks:latest` | Etiqueta flotante, y Docker no está comprobado en esta máquina |
+| `trufflehog`, `detect-secrets` | Reserva si gitleaks no se pudiera instalar. gitleaks es la referencia pedida y su modo `git` recorre todo el historial |
+| Patrones con `grep` (ADR-0018) | Ya se usaron; esta auditoría existe para sustituirlos por una herramienta mantenida con reglas probadas |
+
 ## Candidatos rechazados
 
 | Candidato | Evaluado en | Licencia | Evidencia (2026-12-07) | Motivo | Reapertura |
