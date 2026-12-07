@@ -91,7 +91,7 @@ Un ADR en estado "Propuesta" no es vinculante hasta que el director lo apruebe y
 2. **Durante:** las decisiones nuevas se clasifican con `docs/governance.md`. Nivel A → ADR. Nivel B → entrada en `derivations.md` antes de actuar. Cambios de schema: ADR + `schema_version` + fixtures.
 3. **Al terminar:** `/session-end`. Actualiza `progress.md` como tablero, con una sola entrada de bitácora.
 4. **Commits:** solo con aprobación explícita del director y con los hooks de validación pasando. Nunca `--no-verify`.
-5. **Fase actual: 1, alcance aprobado (D-008).** El trial está mergeado (D-018). El validador de producción está en marcha (`internal/validator`, D-020–D-023). El siguiente entregable lo marca "Próximo paso" en `progress.md`.
+5. **Fase actual: 3 (pendiente de análisis de brecha y aprobación de alcance).** Fases 1 y 2 cerradas (ADR-0014, ADR-0023). Nada de la Fase 3 se implementa hasta que el director apruebe su ADR de alcance. El siguiente entregable lo marca "Próximo paso" en `progress.md`.
 
 ## Prohibiciones duras
 
