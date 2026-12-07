@@ -4,9 +4,9 @@
 
 ## Milestone actual
 
-**Fase 1: Validador, CLI y primeras entradas. ALCANCE APROBADO (2026-12-06, por delegación explícita del director; [D-008](docs/decisions/derivations.md)).**
-**Trial de Go + JSON Schema: aprobado y mergeado a `main`** (D-018, por delegación; [RESULTS.md](spikes/go-jsonschema/RESULTS.md)). **Validador de producción: en `main`** (`internal/validator`, `cmd/trustfold`; ADR-0011, D-020–D-023). **D-022 resuelto** con ADR-0012: `/add-tool` puede escribir; el hook determinista valida. **Trial de Scorecard: mergeado** (D-030). **`trustfold verify` en `main`** (ADR-0013, D-031, D-032): Scorecard v5.7.0 comprobado por hash + API de GitHub; probado en vivo sobre `yaml/go-yaml`. **Catálogo: 2 entradas reales** (`mcp-inspector`, `github-mcp-server`, D-035), con evidencia `completed` y veredicto `untested`. **La entrada 3 (con veredicto humano) espera al director.**
-Contrato: `schema.md` **0.2.0** con el tipo U1 "URL verificable" (ADR-0010).
+**Fase 1: Validador, CLI y primeras entradas. ALCANCE CERRADO (2026-12-06; [D-008](docs/decisions/derivations.md), reinterpretado por [ADR-0014](docs/decisions/0014-cierre-fase-1-sin-veredicto.md)).** Queda la CLI de solo lectura como entregable en curso.
+**Trial de Go + JSON Schema: aprobado y mergeado a `main`** (D-018, por delegación; [RESULTS.md](spikes/go-jsonschema/RESULTS.md)). **Validador de producción: en `main`** (`internal/validator`, `cmd/trustfold`; ADR-0011, D-020–D-023). **D-022 resuelto** con ADR-0012: `/add-tool` puede escribir; el hook determinista valida. **Trial de Scorecard: mergeado** (D-030). **`trustfold verify` en `main`** (ADR-0013, D-031, D-032): Scorecard v5.7.0 comprobado por hash + API de GitHub; probado en vivo sobre `yaml/go-yaml`. **Catálogo: 2 entradas reales** (`mcp-inspector`, `github-mcp-server`, D-035), con evidencia `completed` y veredicto `untested`. **Primer veredicto humano: criterio de salida de Fase 2** (ADR-0014), con canal por uso real disponible para el director.
+Contrato: `schema.md` **0.2.0** con el tipo U1 "URL verificable" (ADR-0010) y tablas de evidencia con "omitido = no evaluado" (ADR-0015, sin cambio de versión).
 Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-038).
 Repositorio: https://github.com/IanBertoni/TrustFold
 
@@ -33,7 +33,7 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 - README actualizado con las decisiones aceptadas (licencia dual, Go, Scorecard).
 - Herramienta local: `gh` 2.106.1 instalado con winget y autenticado como `IanBertoni` (scope `repo`).
 
-## Deuda técnica (a resolver en Fase 1)
+## Deuda técnica
 
 1. ~~Validación de schema no determinista~~ **Cerrada** (D-023): hook de comando con el binario.
 2. ~~`progress.md` no forzable~~ **Mitigada** (D-023): el `pre-commit` avisa sin bloquear, como se decidió en el dry-run.
@@ -45,18 +45,19 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 8. ~~D-022~~ **Resuelta** (ADR-0012, D-025): sin `deny`; el hook bloquea Edit/MultiEdit y valida Write.
 9. ~~Hook sin probar en vivo~~ **Cerrada** (D-034): en vivo, `<owner>` bloqueado por el binario, Write válido aceptado y Edit bloqueado.
 10. ~~README desactualizado~~ **Resuelta** (D-026).
-11. **`setup` manual por clon** (`go build`, `core.hooksPath`), documentado en `CLAUDE.md` y en el README; debe ir también a `CONTRIBUTING.md`.
+11. ~~`setup` manual por clon sin `CONTRIBUTING.md`~~ **Cerrada** (D-038): documentado en `CONTRIBUTING.md` §1. El setup sigue siendo manual hasta la CI de Fase 2.
 12. **Secretos en campos de texto libre** (`promise`, `notes`, `name`): pasarían la validación (ADR-0012, riesgo residual). Valorar un escaneo de patrones de secretos en el validador.
 13. **Bash puede recompilar `bin/trustfold`** con un validador debilitado (D-024, residual): la defensa completa es la CI de Fase 2, que compila desde el código fuente.
 14. **Rate limit de GitHub para `verify`:** mitigado con una consulta previa de `/rate_limit` (mínimo 150; D-032). **Sin caché ni lotes** (deuda): unas 60 verificaciones por hora y token; la re-verificación del catálogo (D-015) va en ventanas de una hora.
-15. **Binario de Scorecard de 85 MB** como requisito de usuario de `verify` (no versionado; se comprueba su SHA-256 por plataforma, D-031). Falta documentar la instalación en `CONTRIBUTING.md`.
+15. ~~Instalación de Scorecard sin documentar~~ **Cerrada** (D-038): `CONTRIBUTING.md` §1 explica la descarga con checksum. El binario de 85 MB sigue siendo requisito de `verify` (comprobado por SHA-256, D-031).
 16. **`has_tests` y `osi_approved` se omiten** en la evidencia (desconocido no es `false`, D-031). Valorar una lista OSI verificada y una heurística de tests documentada.
 17. ~~README desactualizado tras `verify`~~ **Resuelta** (D-033).
 18. ~~`/add-tool` sin probar de extremo a extremo~~ **Cerrada** (D-035): dos entradas reales por el flujo completo (`verify` → `verifier` → `curator` → Write + hook → `validate` → `pre-commit`).
-19. **`schema.md` no dice si `license.osi_approved` y `quality.has_tests` son opcionales** (el JSON Schema sí los trata como opcionales). Aclararlo es Nivel A, pendiente del director (D-035).
-20. **Las entradas no tienen veredicto humano todavía:** ninguna puede ser `fulfilled` hasta que una persona la pruebe.
+19. ~~`schema.md` no dice si `osi_approved`/`has_tests` son opcionales~~ **Cerrada** (ADR-0015, D-037): tablas con obligatoriedad explícita y tests de coherencia que las cubren.
+20. **Veredicto humano pendiente → Fase 2** (reclasificada por ADR-0014): ya no bloquea la Fase 1. Es criterio de salida de Fase 2 (con harness de sandbox), o antes si el director usa el canal por uso real (`CONTRIBUTING.md` §4). Ninguna entrada puede ser `fulfilled` hasta entonces.
+21. **Revisión automática de seguridad de `f3ad4e6` sin veredicto** (plugin `security-guidance`, HTTP 429 persistente el 2026-12-06). No se puede relanzar a mano: el hook revisa al commitear y retoma los commits sin revisar. Revisión manual del diff el 2026-12-07 (solo docs y `coherence_test.go`): sin hallazgos. **Acción:** comprobar en el log del plugin (`~/.claude/security/log.txt`) que el siguiente commit la recoge; si sigue con 429, reintentar en la siguiente sesión.
 
-## Próximo paso: alcance de Fase 1 (aprobado, D-008)
+## Alcance de Fase 1: CERRADO (D-008, ADR-0014, ADR-0015)
 
 **Objetivo:** que una herramienta real entre al catálogo de punta a punta con validación determinista.
 
@@ -74,11 +75,15 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 1. ~~Validador de producción~~ **Hecho** (ADR-0011, D-020–D-023), salvo la prueba en vivo del hook (deuda 9).
    - D-022 resuelto (ADR-0012).
 2. ~~Integración `verify`~~ **Hecho** (ADR-0013, D-030–D-032): `bin/trustfold verify <id|url>` imprime el bloque, no escribe; degradación a `failed` o sin bloque; consulta previa del rate limit.
-   - Entregable 4 **en curso (2/3)**: entradas 1 y 2 hechas (D-035). **La entrada 3 necesita al director:** elegir una herramienta, probarla en un entorno aislado y dictar el veredicto; el agente lo registra atribuido (principio 1).
-3. **CLI de solo lectura:** `list`, `show`, `search`, `validate` (ADR-0004).
-4. **Tres entradas reales** vía `/add-tool`, con veredicto humano en al menos una.
-5. **`CONTRIBUTING.md`** con licencias por ámbito (ADR-0007), la forma de atribución y la política de dependencias (D-010).
+3. **CLI de solo lectura:** `validate` hecho; `list`, `show`, `search` en curso (ver "Próximo paso").
+4. ~~Tres entradas reales con veredicto humano en una~~ **Cerrado, reinterpretado por ADR-0014:** 2 entradas con evidencia `completed` (D-035) + canal de veredicto documentado. "≥ 1 veredicto humano" pasa a criterio de salida de Fase 2.
+5. ~~`CONTRIBUTING.md`~~ **Hecho** (D-038).
 6. **Fuera de alcance:** servidor MCP, especialista MCP (`mcp-trust`, Fase 2), publicación en npm/PyPI, CI (Fase 2).
+
+## Próximo paso
+
+**CLI de solo lectura:** `trustfold list`, `show <id>`, `search <query>`, con `--json`. Solo lectura sobre `catalog/`; < 100 ms; tests con las 2 entradas reales. Fuera: `add-tool`/`verify` como subcomandos e integración MCP.
+**Canal de veredicto humano** (ADR-0014): documentado en `CONTRIBUTING.md` §4 y disponible si el director quiere usarlo; no bloquea nada.
 
 ## Decisiones tomadas
 
@@ -113,6 +118,9 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 | Merge del trial de Scorecard (por delegación) | [D-030](docs/decisions/derivations.md) |
 | Umbral ponderado por riesgo y texto original de Scorecard (por delegación) | [0013](docs/decisions/0013-mapeo-scorecard.md) |
 | `verify` no escribe; binario por hash; rate limit previo (Nivel B) | [D-031, D-032](docs/decisions/derivations.md) |
+| **Aceptada** (por delegación): Fase 1 se cierra con 2 entradas con evidencia; primer veredicto humano diferido a Fase 2, con canal por uso real | [0014](docs/decisions/0014-cierre-fase-1-sin-veredicto.md), [D-036](docs/decisions/derivations.md) |
+| **Aceptada** (por delegación): tablas de evidencia con obligatoriedad explícita, "omitido = no evaluado"; SemVer por conjunto de entradas válidas | [0015](docs/decisions/0015-evidencia-subcampos-opcionales.md), [D-037](docs/decisions/derivations.md) |
+| `CONTRIBUTING.md` (Nivel B) | [D-038](docs/decisions/derivations.md) |
 
 ## Preguntas abiertas
 
@@ -137,3 +145,4 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 - **2026-12-06, README + hook en vivo.** README al estado real tras `verify` (D-033, por delegación). Hook probado en vivo: `<owner>` bloqueado, válido aceptado, Edit bloqueado (D-034; deuda 9 cerrada). Siguiente: entradas reales.
 - **2026-12-06, entradas reales.** `/add-tool` de extremo a extremo con evidencia real: `mcp-inspector` (7,8) y `github-mcp-server` (8,6), revisadas por `verifier` y `curator`, validadas por el hook en vivo y por el `pre-commit`. La entrada 3 (veredicto humano) queda para el director: `CLAUDE.md` prohíbe a un agente poner veredictos. README ajustado (el catálogo ya no está vacío).
 - **2026-12-06, cierre de Fase 1 (tras la pausa).** Por delegación: ADR-0014 (Fase 1 se cierra con 2 entradas con evidencia; el primer veredicto humano pasa a criterio de salida de Fase 2, con un canal por uso real del director; `CLAUDE.md` intacto) y ADR-0015 (tablas de evidencia con "omitido = no evaluado", tests de coherencia extendidos y verificados por mutación, sin subir versión). `CONTRIBUTING.md` creado. Deudas 11, 15 (instalación documentada) y 19 cerradas; 20 reclasificada por ADR-0014. **Pendiente:** completar la tabla de deuda y el alcance en este archivo (quedó solo esta entrada por el límite de uso). Siguiente: CLI de solo lectura (`list`, `show`, `search`).
+- **2026-12-07, tablero completado.** Revisión automática de seguridad de `f3ad4e6`: no relanzable a mano (hook del plugin; HTTP 429 en la sesión anterior); revisión manual del diff sin hallazgos y deuda 21 abierta para confirmarla. Tabla de deuda (11, 15, 19 cerradas; 20 reclasificada), alcance de Fase 1 cerrado y filas de ADR-0014/0015 completadas. Siguiente: CLI de solo lectura.
