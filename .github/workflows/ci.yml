@@ -1,0 +1,66 @@
+# CI, Phase 2 piece 1 (ADR-0017). Builds from source, tests, validates the catalog,
+# checks that invalid entries are rejected and measures the CLI on Linux, macOS and Windows.
+# It never runs code from tools in the catalog: it only builds and runs TrustFold itself.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Every action pinned by full commit SHA
+        run: |
+          if grep -nE '^\s*(-\s*)?uses:' .github/workflows/*.yml | grep -vE '@[0-9a-f]{40}(\s|$)'; then
+            echo "::error::action not pinned by a 40-character SHA"; exit 1
+          fi
+
+      - name: Build (ADR-0016)
+        run: |
+          bin="bin/trustfold$(go env GOEXE)"
+          go build -trimpath -ldflags="-s -w" -o "$bin" ./cmd/trustfold
+          echo "TRUSTFOLD_BIN=$bin" >> "$GITHUB_ENV"
+
+      - name: Unit tests
+        run: go test -count=1 ./...
+
+      - name: Validate the catalog
+        run: '"$TRUSTFOLD_BIN" validate catalog/tools'
+
+      - name: Negative test (each invalid fixture added to the real catalog must fail)
+        run: |
+          n=0
+          for f in internal/validator/testdata/invalid/*.yaml; do
+            d=$(mktemp -d)
+            cp catalog/tools/*.yaml "$f" "$d"/
+            rc=0; "$TRUSTFOLD_BIN" validate "$d" > /dev/null 2>&1 || rc=$?
+            if [ "$rc" -ne 1 ]; then echo "::error::$f was not rejected (exit $rc)"; exit 1; fi
+            n=$((n + 1))
+          done
+          [ "$n" -gt 0 ] || { echo "::error::no invalid fixtures found"; exit 1; }
+          echo "$n invalid fixtures rejected"
+
+      - name: Performance (median of 10, < 100 ms)
+        run: TRUSTFOLD_PERF_BIN="$TRUSTFOLD_BIN" go test -count=1 -run '^TestPerf$' -v ./cmd/trustfold
