@@ -27,3 +27,21 @@ Las cifras de evidencia son una **foto del 2026-12-06** (API de GitHub vía `gh`
 | API REST de GitHub | `2022-11-28` (`X-GitHub-Api-Version`) | Hechos de actividad, licencia y calidad | — | Token del usuario (`GITHUB_AUTH_TOKEN`) | En producción |
 
 `internal/evidence` no añade módulos Go: usa la stdlib y `go.yaml.in/yaml/v4` (ya registrado).
+
+## GitHub Actions: CI (ADR-0017, pieza 1)
+
+Registradas **antes** de añadir el workflow. Fijadas por SHA de commit completo (nunca por tag), resuelto con `gh api repos/<repo>/commits/<tag>`. Evidencia: API de GitHub, **2026-12-07**.
+
+| Acción | Versión → SHA | Propósito | Licencia | Evidencia (2026-12-07) | Configuración | Decisión |
+|---|---|---|---|---|---|---|
+| `actions/checkout` | v7.0.1 (2026-07-20) → `3d3c42e5aac5ba805825da76410c181273ba90b1` | Traer el código del commit o PR al runner | MIT | Mantenida por GitHub; no archivada; último push 2026-12-04; 9 065 ★; 709 issues abiertas | `persist-credentials: false` (el token no queda en `.git/config`; ningún paso posterior necesita git autenticado) | **En la CI** |
+| `actions/setup-go` | v7.1.0 (2026-11-17) → `d8cbb8045d7f43706b9177cceb36c1f91a6644d5` | Instalar exactamente la versión de Go de `go.mod` (1.27.4) | MIT | Mantenida por GitHub; no archivada; último push 2026-12-05; 1 788 ★; 47 issues abiertas | `go-version-file: go.mod`, `cache: false` (dos módulos; la caché no compensa y evita estado compartido entre ejecuciones de PRs) | **En la CI** |
+
+### Alternativas descartadas (CI)
+
+| Alternativa | Motivo |
+|---|---|
+| `git clone` a mano en un paso `run` | Más código propio para lo mismo, y habría que manejar el token a mano para repos privados. `checkout` es la referencia y la mantiene GitHub. |
+| Go preinstalado en la imagen del runner + descarga automática del toolchain (`GOTOOLCHAIN=auto`) | Evitaría `setup-go`, pero depende de que la imagen traiga un Go ≥ 1.21 y no fije `GOTOOLCHAIN=local`, cosa que GitHub puede cambiar sin aviso. `setup-go` fija la versión de forma explícita. |
+| `actions/cache` | Innecesaria: dos módulos directos. Menos acciones, menos superficie. |
+| Tags flotantes (`@v7`) | Prohibidos (ADR-0017): un tag se puede mover; un SHA no. |
