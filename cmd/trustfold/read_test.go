@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// realCatalog is the committed catalog: these tests run against the 2 real entries.
+// realCatalog is the committed catalog: these tests run against its real entries.
 const realCatalog = "../../catalog/tools"
 
 func run(t *testing.T, dir, cmd string, args ...string) (string, int) {
@@ -29,8 +29,9 @@ func TestList(t *testing.T) {
 			t.Errorf("list output lacks %q:\n%s", want, out)
 		}
 	}
-	if n := strings.Count(out, "\n"); n != 3 {
-		t.Errorf("want header + 2 lines, got %d lines:\n%s", n, out)
+	entries, _ := loadCatalog(realCatalog)
+	if n := strings.Count(out, "\n"); n != len(entries)+1 {
+		t.Errorf("want header + %d lines, got %d lines:\n%s", len(entries), n, out)
 	}
 }
 
@@ -40,17 +41,25 @@ func TestListJSON(t *testing.T) {
 	if code != 0 || json.Unmarshal([]byte(out), &rows) != nil {
 		t.Fatalf("exit %d, unparseable:\n%s", code, out)
 	}
-	want := []row{
-		{"github-mcp-server", "GitHub MCP Server", "direct", "completed", ""},
-		{"mcp-inspector", "MCP Inspector", "direct", "completed", ""},
-	}
 	entries, _ := loadCatalog(realCatalog)
-	for i := range want {
-		// The verdict is catalog data that people change: compare it with the entry, not a literal.
-		want[i].VerdictStatus = str(entries[i].doc, "verdict", "status")
+	if len(rows) != len(entries) {
+		t.Fatalf("want %d rows, got %+v", len(entries), rows)
 	}
-	if len(rows) != 2 || rows[0] != want[0] || rows[1] != want[1] || rows[0].VerdictStatus == "" {
-		t.Errorf("got %+v", rows)
+	got := map[string]row{}
+	for i, r := range rows {
+		got[r.ID] = r
+		// The verdict is catalog data that people change: compare it with the entry, not a literal.
+		if r.VerdictStatus == "" || r.VerdictStatus != str(entries[i].doc, "verdict", "status") {
+			t.Errorf("row %d verdict %q does not match its entry", i, r.VerdictStatus)
+		}
+	}
+	for _, w := range []row{
+		{"github-mcp-server", "GitHub MCP Server", "direct", "completed", got["github-mcp-server"].VerdictStatus},
+		{"mcp-inspector", "MCP Inspector", "direct", "completed", got["mcp-inspector"].VerdictStatus},
+	} {
+		if got[w.ID] != w {
+			t.Errorf("got %+v, want %+v", got[w.ID], w)
+		}
 	}
 	again, _ := run(t, realCatalog, "list", "--json")
 	if again != out {
@@ -98,7 +107,8 @@ func TestSearch(t *testing.T) {
 	if out, _ := run(t, realCatalog, "search", "no-such-thing-xyz", "--json"); strings.TrimSpace(out) != "[]" {
 		t.Errorf("no match should be [], got %s", out)
 	}
-	if out, _ := run(t, realCatalog, "search", "mcp"); !strings.Contains(out, "ID") || strings.Count(out, "\n") != 3 {
+	entries, _ := loadCatalog(realCatalog) // every entry is tagged mcp
+	if out, _ := run(t, realCatalog, "search", "mcp"); !strings.Contains(out, "ID") || strings.Count(out, "\n") != len(entries)+1 {
 		t.Errorf("tabular search for mcp:\n%s", out)
 	}
 }
