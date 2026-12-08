@@ -54,7 +54,7 @@ verification:
             has_readme: true
             latest_release: v0.0.86
 verdict:
-    status: untested
-    decided_by: null
-    decided_at: null
-    notes: null
+    status: partial
+    decided_by: IanBertoni
+    decided_at: 2026-12-08
+    notes: "La promesa de automatizar el navegador es real y la herramienta funciona. Sin embargo, tiene 9 vulnerabilidades reportadas y permisos de token elevados. No la recomiendo para producción sin revisar la cadena de suministro."
