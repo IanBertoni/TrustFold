@@ -1,6 +1,6 @@
 # ADR-0024 — Alcance de Fase 3: pulido y preparación para hackathon
 
-- **Estado:** Aceptada, 2026-12-07. Decidido por: **director** (las 9 decisiones de abajo); redactado por el agente por delegación explícita limitada a esta sesión (ADR-0009). **Superada en parte** por [ADR-0026](0026-macos-informativo.md): macOS deja de ser obligatorio (decisión 6, punto 7 y la excepción de macOS del criterio de salida).
+- **Estado:** Aceptada, 2026-12-07. Decidido por: **director** (las 9 decisiones de abajo); redactado por el agente por delegación explícita limitada a esta sesión (ADR-0009). **Superada en parte** por [ADR-0026](0026-macos-informativo.md): macOS deja de ser obligatorio (decisión 6, punto 7 y la excepción de macOS del criterio de salida). **Superada en parte** por [ADR-0028](0028-cierre-fase-3.md): criterio del punto 15 (el trial solo se exige si el sandbox puede ejecutar la herramienta). Fase 3 cerrada por ADR-0028.
 - **Fecha:** 2026-12-07
 - **Cumple:** el criterio de entrada de Fase 3 de [ADR-0023](0023-cierre-fase-2.md): Fase 2 cerrada en los documentos, análisis de brecha leído por el director (2026-12-07) y este ADR de alcance.
 - **Desarrolla:** [ADR-0004](0004-mvp-capa-de-exposicion.md) (el plugin de Claude Code forma parte del MVP).

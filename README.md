@@ -2,13 +2,13 @@
 
 **A verified toolbox and trust layer for AI agent tools: MCP servers, Claude Code plugins and skills.** Every entry pairs automated supply-chain evidence (activity, license, security, quality) with a human verdict on whether the tool keeps the promise of the video or post that made it popular.
 
-> **Status: Phase 3, second half (Claude Code plugin and more entries) in progress** ([ADR-0024](docs/decisions/0024-alcance-fase-3.md)). On `main`:
+> **Status: Phase 3 complete** ([ADR-0028](docs/decisions/0028-cierre-fase-3.md)): Claude Code plugin with release binaries, five catalog entries, three human verdicts. On `main`:
 > - **Catalog validator** (`trustfold validate`), also run as a Claude Code hook, as a git pre-commit hook and in CI.
 > - **Evidence collection** (`trustfold verify`): OpenSSF Scorecard v5.7.0 (binary checked against a pinned SHA-256) plus GitHub API facts.
 > - **Sandbox trials:** a GitHub Actions workflow runs a tool in a container with no network, after isolation canaries that must all pass. Each run leaves a reproducible record in [`trials/`](trials/).
 > - **Read-only CLI** (`list`, `show`, `search`, each with `--json`).
 >
-> The catalog has five entries with evidence. One has the first human verdict: **MCP Inspector, `partial`**. Its scriptable CLI client was tested in the sandbox twice with identical results; its web UI and terminal UI were not tested. See [`progress.md`](progress.md).
+> The catalog has five entries with evidence; three have a human verdict, all `partial`: **MCP Inspector** (backed by sandbox trials), **Playwright MCP** and **Context7** (backed by the maintainer's own use). For MCP Inspector, its scriptable CLI client was tested in the sandbox three times with identical results; its web UI and terminal UI were not tested. See [`progress.md`](progress.md).
 
 ## Why
 

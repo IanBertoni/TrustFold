@@ -83,10 +83,11 @@
 | [0021](docs/decisions/0021-diseno-del-sandbox.md) | Sandbox: VM desechable de GitHub Actions + contenedor endurecido sin red; canarios; registro en `trials/` | Aceptada con correcciones (por delegación del director) |
 | [0022](docs/decisions/0022-r7-credenciales-en-texto-libre.md) | Regla R7 (sin credenciales reconocibles en la entrada); `schema.md` 0.3.0 | Aceptada (por delegación del director) |
 | [0023](docs/decisions/0023-cierre-fase-2.md) | Fase 2 cerrada (criterio de ADR-0014 cumplido: `mcp-inspector` `partial`); especialista MCP a Fase 3 condicionado a candidato; criterio de entrada de Fase 3 | Aceptada (por delegación del director) |
-| [0024](docs/decisions/0024-alcance-fase-3.md) | Alcance de Fase 3: pulido (puntos 1–9, `decided_by` verificable, resumen en inglés) y después hackathon (plugin + más entradas, con aprobación expresa); MCP server, overlay y sandbox con red en Fase 4 | Aceptada (decisiones del director); decisión 6 superada por 0026 |
+| [0024](docs/decisions/0024-alcance-fase-3.md) | Alcance de Fase 3: pulido (puntos 1–9, `decided_by` verificable, resumen en inglés) y después hackathon (plugin + más entradas, con aprobación expresa); MCP server, overlay y sandbox con red en Fase 4 | Aceptada (decisiones del director); decisión 6 superada por 0026; criterio del punto 15 superado por 0028 |
 | [0025](docs/decisions/0025-decided-by-verificable.md) | `decided_by` verificable: el job `verdict-author` de la CI exige que todo veredicto añadido, cambiado o retirado sea del autor del PR | Aceptada (decisión del director; diseño por delegación) |
 | [0026](docs/decisions/0026-macos-informativo.md) | macOS de obligatorio a informativo en `main` (supera en parte a 0018 y 0024); `verdict-author` obligatorio | Aceptada (decisión del director) |
 | [0027](docs/decisions/0027-plugin-y-binarios-en-releases.md) | Plugin de Claude Code (raíz del repo = marketplace + plugin) con binarios por SO en GitHub Releases, hash fijado en el plugin; sin Go en la máquina del usuario | Aceptada (decisión del director; diseño por delegación) |
+| [0028](docs/decisions/0028-cierre-fase-3.md) | Fase 3 cerrada: 5 entradas, 3 veredictos humanos, plugin y binarios; el trial del sandbox solo se exige si el sandbox puede ejecutar la herramienta (supera en parte a 0024) | Aceptada (decisión del director) |
 
 Un ADR en estado "Propuesta" no es vinculante hasta que el director lo apruebe y pase a "Aceptada". Los ADRs nuevos se añaden a esta tabla.
 
@@ -96,7 +97,7 @@ Un ADR en estado "Propuesta" no es vinculante hasta que el director lo apruebe y
 2. **Durante:** las decisiones nuevas se clasifican con `docs/governance.md`. Nivel A → ADR. Nivel B → entrada en `derivations.md` antes de actuar. Cambios de schema: ADR + `schema_version` + fixtures.
 3. **Al terminar:** `/session-end`. Actualiza `progress.md` como tablero, con una sola entrada de bitácora.
 4. **Commits:** solo con aprobación explícita del director y con los hooks de validación pasando. Nunca `--no-verify`.
-5. **Fase actual: 3, alcance aprobado ([ADR-0024](docs/decisions/0024-alcance-fase-3.md)); primera mitad (pulido) terminada con el PR #16; segunda mitad (plugin + más entradas) aprobada por el director el 2026-12-08 y en curso.** Fases 1 y 2 cerradas (ADR-0014, ADR-0023). El siguiente entregable lo marca "Próximo paso" en `progress.md`.
+5. **Fase actual: Fase 3 cerrada ([ADR-0028](docs/decisions/0028-cierre-fase-3.md)).** Fases 1, 2 y 3 cerradas (ADR-0014, ADR-0023, ADR-0028). La Fase 4 (servidor MCP, overlay personal, captura desde vídeo, sandbox con red) no empieza sin un ADR de alcance aprobado por el director. El siguiente entregable lo marca "Próximo paso" en `progress.md`.
 
 ## Prohibiciones duras
 
