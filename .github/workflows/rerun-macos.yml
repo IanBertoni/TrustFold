@@ -1,0 +1,36 @@
+# Reruns the CI's macOS job when GitHub never gave it a runner: cancelled before any step while
+# every other job passed (debt 27). The check stays required (ADR-0024, decision 6); this only
+# retries it, at most twice. A real failure (any step ran, or another job failed) is never retried.
+name: rerun-macos
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  rerun:
+    if: >-
+      contains(fromJSON('["failure", "cancelled"]'), github.event.workflow_run.conclusion)
+      && github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Rerun the macOS job if it never got a runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          jobs=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs" --jq '.jobs[] | "\(.name)|\(.conclusion)|\(.steps | length)"')
+          echo "$jobs"
+          others=$(printf '%s\n' "$jobs" | grep -v '^test (macos-latest)|' || true)
+          if printf '%s\n' "$jobs" | grep -qx 'test (macos-latest)|cancelled|0' && ! printf '%s\n' "$others" | grep -vq '|success|'; then
+            echo "macOS never got a runner: rerunning it"
+            gh api -X POST "repos/$REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
+          else
+            echo "not an infrastructure-only failure: no rerun"
+          fi

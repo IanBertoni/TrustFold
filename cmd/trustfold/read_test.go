@@ -24,7 +24,7 @@ func TestList(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit %d", code)
 	}
-	for _, want := range []string{"ID", "github-mcp-server", "mcp-inspector", "MCP Inspector", "direct", "completed"} {
+	for _, want := range []string{"ID", "VERDICT", "github-mcp-server", "mcp-inspector", "MCP Inspector", "direct", "completed"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("list output lacks %q:\n%s", want, out)
 		}
@@ -41,10 +41,15 @@ func TestListJSON(t *testing.T) {
 		t.Fatalf("exit %d, unparseable:\n%s", code, out)
 	}
 	want := []row{
-		{"github-mcp-server", "GitHub MCP Server", "direct", "completed"},
-		{"mcp-inspector", "MCP Inspector", "direct", "completed"},
+		{"github-mcp-server", "GitHub MCP Server", "direct", "completed", ""},
+		{"mcp-inspector", "MCP Inspector", "direct", "completed", ""},
 	}
-	if len(rows) != 2 || rows[0] != want[0] || rows[1] != want[1] {
+	entries, _ := loadCatalog(realCatalog)
+	for i := range want {
+		// The verdict is catalog data that people change: compare it with the entry, not a literal.
+		want[i].VerdictStatus = str(entries[i].doc, "verdict", "status")
+	}
+	if len(rows) != 2 || rows[0] != want[0] || rows[1] != want[1] || rows[0].VerdictStatus == "" {
 		t.Errorf("got %+v", rows)
 	}
 	again, _ := run(t, realCatalog, "list", "--json")
@@ -129,5 +134,19 @@ func TestReadOnly(t *testing.T) {
 	run(t, realCatalog, "search", "mcp")
 	if snap() != before {
 		t.Error("a read command changed catalog/")
+	}
+}
+
+// TestCatalogFromAnyDirectory: with TRUSTFOLD_CATALOG set, the read commands work outside the repo.
+func TestCatalogFromAnyDirectory(t *testing.T) {
+	abs, _ := filepath.Abs(realCatalog)
+	t.Setenv("TRUSTFOLD_CATALOG", abs)
+	t.Chdir(t.TempDir())
+	if out, code := run(t, catalogDir(), "list"); code != 0 || !strings.Contains(out, "mcp-inspector") {
+		t.Errorf("list from another directory: exit %d\n%s", code, out)
+	}
+	t.Setenv("TRUSTFOLD_CATALOG", "")
+	if d := catalogDir(); d != filepath.Join("catalog", "tools") {
+		t.Errorf("default catalog dir = %q", d)
 	}
 }

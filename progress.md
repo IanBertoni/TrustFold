@@ -6,10 +6,10 @@
 
 **Fase 1: Validador, CLI y primeras entradas. ALCANCE CERRADO (2026-12-06; [D-008](docs/decisions/derivations.md), reinterpretado por [ADR-0014](docs/decisions/0014-cierre-fase-1-sin-veredicto.md)).** **CLI de solo lectura en `main`** (`list`, `show`, `search`, `--json`; D-039): era el último entregable.
 **Fase 2: CERRADA (2026-12-07, [ADR-0023](docs/decisions/0023-cierre-fase-2.md)).** CI (D-044, `main` protegida, ADR-0018) y sandbox ([ADR-0021](docs/decisions/0021-diseno-del-sandbox.md), `trials/`) hechos. Criterio de salida de ADR-0014 cumplido: **`mcp-inspector` = `partial`** (IanBertoni, PR #11), apoyado en 2 ejecuciones reproducibles del sandbox (runs 47847406167 y 47847648467). El especialista MCP pasa a la **Fase 3**, condicionado a un candidato viable (deuda 24).
-**Fase 3: ALCANCE APROBADO ([ADR-0024](docs/decisions/0024-alcance-fase-3.md)); primera mitad (pulido) en curso.** La segunda mitad (plugin de Claude Code + más entradas) no empieza sin aprobación expresa del director. Fase 4: servidor MCP, overlay personal, captura desde vídeo, sandbox con red (`github-mcp-server`).
+**Fase 3: ALCANCE APROBADO ([ADR-0024](docs/decisions/0024-alcance-fase-3.md)); primera mitad (pulido) terminada con el merge del PR #16.** La segunda mitad (plugin de Claude Code + más entradas) no empieza sin aprobación expresa del director. Fase 4: servidor MCP, overlay personal, captura desde vídeo, sandbox con red (`github-mcp-server`).
 **Trial de Go + JSON Schema: aprobado y mergeado a `main`** (D-018, por delegación; [RESULTS.md](spikes/go-jsonschema/RESULTS.md)). **Validador de producción: en `main`** (`internal/validator`, `cmd/trustfold`; ADR-0011, D-020–D-023). **D-022 resuelto** con ADR-0012: `/add-tool` puede escribir; el hook determinista valida. **Trial de Scorecard: mergeado** (D-030). **`trustfold verify` en `main`** (ADR-0013, D-031, D-032): Scorecard v5.7.0 comprobado por hash + API de GitHub; probado en vivo sobre `yaml/go-yaml`. **Catálogo: 2 entradas reales** (`mcp-inspector`, `github-mcp-server`, D-035), con evidencia `completed` y veredicto `untested`. **Primer veredicto humano: criterio de salida de Fase 2** (ADR-0014), con canal por uso real disponible para el director.
 Contrato: `schema.md` **0.3.0**: tipo U1 "URL verificable" (ADR-0010), tablas de evidencia con "omitido = no evaluado" (ADR-0015) y regla **R7**, sin credenciales reconocibles en la entrada (ADR-0022).
-Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-056).
+Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-067).
 Repositorio: https://github.com/IanBertoni/TrustFold
 
 ## Hecho
@@ -17,11 +17,11 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 - `CLAUDE.md`: misión, principios, no-goals, mapa, contratos, workflow y prohibiciones.
 - `.claude/settings.json`: permisos (allow/ask/deny) y hooks:
   - `SessionStart` inyecta este archivo.
-  - `PreToolUse` en `Write` valida contra el schema cualquier escritura en `catalog/` (provisional, basado en prompt).
-  - `Edit` denegado en `catalog/**` para que el hook vea siempre el archivo completo.
+  - `PreToolUse` en `Write|Edit|MultiEdit`: hook determinista (`trustfold hook claude`) que valida cada Write completo en `catalog/` y bloquea Edit y MultiEdit, sin reglas `deny` (ADR-0012, D-023, D-025). Sustituye al hook provisional basado en prompt y al `deny` de Edit de la Fase 0.
+  - Reglas `ask` sobre las zonas protegidas; las reglas `Edit` cubren también Write (D-057).
   - git en allow solo con comandos exactos (`git status`, `git diff`, `git diff --stat`, `git log --oneline`), tras una revisión de seguridad que detectó que `git diff*` permitía `--output`, `--ext-diff` y `--no-index`.
-- Comandos `/add-tool`, `/verify`, `/session-end`; subagentes `verifier` y `curator` (solo lectura); skill `verification-procedure`.
-- `docs/`: `architecture.md`, `schema.md` (v0.1.0 → **v0.2.0**, ADR-0010), `verification.md`, `glossary.md`, ADRs 0001–0010.
+- Comandos `/add-tool` (alta y re-verificación, D-061), `/verify`, `/verdict` (D-060), `/session-end`; subagentes `verifier` y `curator` (solo lectura); skill `verification-procedure`.
+- `docs/`: `architecture.md`, `schema.md` (v0.1.0 → v0.2.0, ADR-0010 → **v0.3.0**, ADR-0022), `verification.md`, `trials.md`, `glossary.md`, ADRs 0001–0024.
 - **Trial de Go + JSON Schema** (`spikes/go-jsonschema/`, referencia y no producción): mergeado en `5b9229f`. Con schema 0.2.0: catálogo real 59,8 ms, 500 sintéticas 199,3 ms; suite 251/251; 4 fixtures válidos + 18 inválidos + ejemplo. Primera ejecución de un binario nuevo: 662–727 ms (Defender, una vez por instalación).
 - Hook de `catalog/` alineado con el contrato: cita U1 literalmente, sin "etc." (ADR-0010).
 - **Validador de producción (2026-12-06):** `trustfold validate [dir]` y `trustfold hook claude`; JSON Schema a mano con tests de coherencia anclados en `schema.md` (ADR-0011, verificados por mutación); unicidad de `id` en todo el catálogo; 22 fixtures + 2 catálogos de directorio. Rendimiento: catálogo real **48,0 ms**, 500 sintéticas **186,9 ms**. Hook de Claude Code de comando (determinista) y `pre-commit` de git versionado (valida el índice y avisa si falta `progress.md`).
@@ -61,10 +61,10 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 21. ~~Revisión automática de seguridad de `f3ad4e6` sin veredicto~~ **Cerrada** (D-040, 2026-12-07): `/security-review` sobre el rango `aa81b5a..f3ad4e6`, sin hallazgos (solo un test en Go y Markdown; el JSON Schema embebido no cambió). La revisión automática de `29d5338` (CLI) también se completó: sin hallazgos.
 22. ~~Rendimiento de la CLI sin margen con el build documentado~~ **Cerrada** (ADR-0016, D-041): build único `go build -trimpath -ldflags="-s -w"`; mediana 71–74 ms en `validate`/`list`/`show`/`search` (≈ 26 ms de margen).
 23. ~~Protección de rama no disponible~~ **Cerrada** (ADR-0018, D-045): historial escaneado sin hallazgos, repositorio público (`gh repo edit --visibility public`) y `main` protegida con `gh api` (PR + 3 checks `test (*)` con la rama al día, `enforce_admins`, sin force push ni borrado). Los runners estándar no consumen minutos en un repositorio público.
-24. **Sin análisis específico de MCP → Fase 3, condicionada** (ADR-0023; antes ADR-0008, D-035): solo entra en el alcance de la Fase 3 si un spike encuentra un candidato viable. `mcp-trust` rechazado (D-046, ADR-0019). **Sin candidato.** Pasa detrás del sandbox: spike de alternativas, comprobando el mantenimiento antes de instalar nada y probando dentro del sandbox lo que no tenga binario con checksum. Mitigación: la advertencia del `verifier` para `kind: mcp-server`.
+24. **Sin análisis específico de MCP: fuera del alcance de la Fase 3** (ADR-0024; antes ADR-0023, ADR-0008, D-035). Se reconsidera si aparece un candidato viable. `mcp-trust` rechazado (D-046, ADR-0019). **Sin candidato.** Pasa detrás del sandbox: spike de alternativas, comprobando el mantenimiento antes de instalar nada y probando dentro del sandbox lo que no tenga binario con checksum. Mitigación: la advertencia del `verifier` para `kind: mcp-server`.
 25. ~~Trazas locales en el historial público y en un ADR aceptado~~ **Cerrada** (ADR-0020, D-049): se aceptan sin reescribir historial; ADR-0020 corrige la afirmación falsa de ADR-0018 sobre `MARKIN~1`, y ADR-0018 solo cambia su línea de estado.
 26. ~~Etapa 1 del sandbox sin test en la CI~~ **Cerrada** (D-053, por delegación): la etapa 1 vive en `scripts/sandbox/stage1-npm.sh`, que llaman `trial.yml` y `sandbox-canaries`. La CI ejecuta `npm ci` dentro del contenedor sobre un fixture sin dependencias, y comprueba que el `.npmrc` se borra y que se rechaza el shrinkwrap. Mutación: reintroducir el fallo de D-052 hace fallar ese paso. Límite: la descarga real de paquetes solo la ejercita `trial.yml`.
-27. **Runners de macOS sin asignar en `main`** (2026-12-07): el job `test (macos-latest)` se canceló sin ningún paso tras 15 min en cola en af0a9aa (verde al relanzarlo) y dos veces en 871b3be (run 47849547432, no relanzado por instrucción del director). Es infraestructura de GitHub: el mismo contenido pasó macOS en los PR #8 y #9. También ocurrió en el run de la mutación del PR #10 (47858579105), en fbd8691 (run 47865089513) y en el PR #11, donde pasó al relanzarlo una vez. En 0dc1b1a (run 47878987732), macOS se canceló sin pasos. En el PR #12 pasó al relanzarlo una vez. En def7d65 (run 47884291498), ubuntu, windows y canarios están en verde y macOS seguía en cola sin runner al proponer el PR siguiente. Excepción documentada; si se repite, valorar `timeout-minutes` o un aviso en lugar de bloquear.
+27. ~~Runners de macOS sin asignar en `main`~~ **Cerrada** (ADR-0026, 2026-12-08): macOS deja de ser obligatorio y sigue corriendo como informativo. Historial (2026-12-07): el job `test (macos-latest)` se canceló sin ningún paso tras 15 min en cola en af0a9aa (verde al relanzarlo) y dos veces en 871b3be (run 47849547432, no relanzado por instrucción del director). Es infraestructura de GitHub: el mismo contenido pasó macOS en los PR #8 y #9. También ocurrió en el run de la mutación del PR #10 (47858579105), en fbd8691 (run 47865089513) y en el PR #11, donde pasó al relanzarlo una vez. En 0dc1b1a (run 47878987732), macOS se canceló sin pasos. En el PR #12 pasó al relanzarlo una vez. En def7d65 (run 47884291498), ubuntu, windows y canarios están en verde y macOS seguía en cola sin runner al proponer el PR siguiente. **Mitigada** (D-062): `rerun-macos.yml` relanza automáticamente, hasta 2 veces, el job de macOS cancelado sin pasos, y los jobs tienen `timeout-minutes: 20`. El check sigue siendo obligatorio (ADR-0024).
 
 ## Excepciones registradas
 
@@ -104,16 +104,16 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 | # | Punto | Estado |
 |---|---|---|
 | 1 | README alineado con el estado real | **hecho** (PR del punto 1) |
-| 2 | Escritura protegida (Edit y Write) en `cmd/trustfold/`, `internal/validator/`, `internal/evidence/`, `scripts/` | pendiente |
-| 3 | Veredicto visible en `list` y `search` | pendiente |
-| 4 | Consulta desde cualquier directorio | pendiente |
-| 5 | Comando `/verdict` | pendiente |
-| 6 | `/add-tool` actualiza entradas existentes | pendiente |
-| 7 | macOS en la CI: reintento automático y timeout | pendiente |
-| 8 | Docs desfasadas (`progress.md` "Hecho", `verification.md`, `CONTRIBUTING.md`) | pendiente |
-| 9 | Prueba real del trial tras el PR #10 | pendiente |
-| — | `decided_by` verificable (ADR propio) | pendiente |
-| — | Resumen en inglés (`docs/decisions/summary-en.md`) | pendiente |
+| 2 | Escritura protegida (Edit y Write) en `cmd/trustfold/`, `internal/validator/`, `internal/evidence/`, `scripts/` | **hecho** (`phase3-batch-1`, D-057: `Edit` ya cubre Write; `scripts/**` completo) |
+| 3 | Veredicto visible en `list` y `search` | **hecho** (`phase3-batch-1`, D-058) |
+| 4 | Consulta desde cualquier directorio | **hecho** (`phase3-batch-1`, D-059: `TRUSTFOLD_CATALOG`) |
+| 5 | Comando `/verdict` | **hecho** (`phase3-batch-1`, D-060; sin probar de extremo a extremo: necesita un veredicto real) |
+| 6 | `/add-tool` actualiza entradas existentes | **hecho** (`phase3-batch-1`, D-061; modo actualización sin probar de extremo a extremo) |
+| 7 | macOS en la CI: reintento automático y timeout | **hecho** (`phase3-batch-1`, D-062; se activa al llegar a `main`) |
+| 8 | Docs desfasadas (`progress.md` "Hecho", `verification.md`, `CONTRIBUTING.md`) | **hecho** (`phase3-batch-1`, D-063) |
+| 9 | Prueba real del trial tras el PR #10 | **hecho** (`phase3-batch-1`, D-064: run 47895530253 reproduce las dos anteriores) |
+| — | `decided_by` verificable (ADR propio) | **hecho** (`phase3-batch-1`, ADR-0025, D-065) |
+| — | Resumen en inglés (`docs/decisions/summary-en.md`) | **hecho** (`phase3-batch-1`, D-066) |
 
 **Después:** proponer al director la segunda mitad (puntos 13 y 15). No se empieza sin su aprobación.
 
@@ -164,6 +164,8 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 | Etapa 1 compartida y probada en la CI; `CLAUDE.md` sincronizado con ADR-0021 (por delegación) | [D-053, D-054](docs/decisions/derivations.md) |
 | Fase 2 cerrada; especialista MCP a Fase 3, condicionado (por delegación) | [0023](docs/decisions/0023-cierre-fase-2.md), [D-055](docs/decisions/derivations.md) |
 | Alcance de Fase 3 (decisiones del director) | [0024](docs/decisions/0024-alcance-fase-3.md), [D-056](docs/decisions/derivations.md) |
+| `decided_by` verificable: la CI exige que sea el autor del PR | [0025](docs/decisions/0025-decided-by-verificable.md), [D-065](docs/decisions/derivations.md) |
+| macOS de obligatorio a informativo; `verdict-author` obligatorio (decisión del director) | [0026](docs/decisions/0026-macos-informativo.md) |
 | Regla R7 y `schema.md` 0.3.0 (por delegación) | [0022](docs/decisions/0022-r7-credenciales-en-texto-libre.md), [D-051](docs/decisions/derivations.md) |
 
 ## Preguntas abiertas
@@ -202,3 +204,20 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 - **2026-12-07, cierre de Fase 2.** CI de `main` en 0dc1b1a: ubuntu, windows y canarios en verde; macOS en cola sin runner (deuda 27). Excepción de `TestShow` revisada y registrada: el cambio es correcto y mínimo. Por delegación: ADR-0023 (Fase 2 cerrada con el criterio de ADR-0014 cumplido; especialista MCP a Fase 3, condicionado a un candidato; criterio de entrada de Fase 3 definido; ADR-0017 y ADR-0019 solo cambian su línea de estado; `architecture.md` sincronizado). Siguiente: análisis de brecha para el director.
 - **2026-12-07, pendientes del cierre de Fase 2.** El director aprueba la excepción de `TestShow` (`1ec65ca`). Por delegación: `CLAUDE.md` § Workflow, punto 5 → "Fase actual: 3 (pendiente de análisis de brecha y aprobación de alcance)". CI de `main` en def7d65: macOS en cola sin runner (deuda 27). Siguiente: análisis de brecha para el director.
 - **2026-12-07, alcance de Fase 3.** El director decide el alcance tras el análisis de brecha (9 decisiones). ADR-0024 redactado; `CLAUDE.md` actualizado con la tabla de ADRs y la fase actual. Tabla de la primera mitad en "Próximo paso". Siguiente: punto 1 (README).
+- **2026-12-07, Fase 3, primera mitad (pulido), en una rama.** ADR-0024 (alcance, PR #14) y punto 1 (README, PR #15) mergeados. Por orden del director, el resto va en `phase3-batch-1`, un commit por punto:
+  - 2: escritura protegida, D-057 (`Edit` ya cubre Write según la documentación).
+  - 3: veredicto en `list` y `search`, D-058.
+  - 4: `TRUSTFOLD_CATALOG`, D-059.
+  - 5: `/verdict`, D-060.
+  - 6: modo actualización de `/add-tool`, D-061.
+  - 7: `rerun-macos.yml` y timeouts, D-062.
+  - 8: documentación, D-063.
+  - 9: tercera ejecución reproducible, run 47895530253, D-064.
+  - `decided_by` verificable: ADR-0025, D-065.
+  - Resumen en inglés: D-066.
+
+  Siguiente: proponer al director la segunda mitad (plugin + más entradas).
+- **2026-12-07, sesión cerrada con la espera de la CI interrumpida.** El director interrumpió lo que parecía un proceso de Python colgado. En realidad era la espera de la CI del PR #16 (el script de Python había terminado: commit `6305d58`). Estado al cerrar:
+  - `phase3-batch-1` completa y pusheada en el PR #16 (abierto, `6305d58`): puntos 2–9, `decided_by` verificable (ADR-0025, con las correcciones de las dos revisiones de seguridad, D-067) y el resumen en inglés.
+  - **Pendiente:** esperar la CI del PR #16 (un rerun manual de macOS si se cancela), mergear y añadir `verdict-author` a los checks obligatorios de `main`.
+- **2026-12-08, ADR-0026 y cierre de la primera mitad de Fase 3.** El director acepta ADR-0026: macOS pasa de obligatorio a informativo (supera en parte a ADR-0018 y ADR-0024; deuda 27 cerrada). Va en el PR #16 junto con la primera mitad. Al mergearlo: quitar `test (macos-latest)` y añadir `verdict-author` a los checks obligatorios de `main` con `gh api`. Siguiente: el director aprueba (o no) la segunda mitad (plugin + más entradas).

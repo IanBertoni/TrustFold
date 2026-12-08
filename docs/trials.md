@@ -71,7 +71,7 @@ Dos registros del mismo `definition_sha256` reproducen la prueba si, en **cada p
 
 1. Una persona lee el registro y la evidencia de la entrada.
 2. **Ella decide** `fulfilled`, `partial`, `not_fulfilled` o `rejected`, teniendo en cuenta qué parte de la promesa se probó (`promise_part`).
-3. Escribe el veredicto ella misma, o lo dicta y el agente lo transcribe **literalmente** con `decided_by` = esa persona (ADR-0014). `notes` cita la ruta del registro y el `run_id`. R1 y R2 siguen aplicando.
+3. Escribe el veredicto ella misma, o lo dicta y el agente lo transcribe **literalmente** con `decided_by` = esa persona (ADR-0014). `notes` cita la ruta del registro y el `run_id`. R1 y R2 siguen aplicando. **El PR lo abre esa persona:** la CI (`verdict-author`) rechaza un veredicto cuyo `decided_by` no sea el autor del PR (ADR-0025).
 4. El agente no decide, no redacta el juicio y no lanza pruebas por iniciativa propia.
 
 ## Límites (v1)

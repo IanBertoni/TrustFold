@@ -20,15 +20,19 @@ Un score de seguridad alto **no** implica `fulfilled`. Una herramienta segura pu
 3. **Seguridad:** score y hallazgos de un motor externo, guardados con su escala original.
 4. **Calidad:** tests, CI, README, releases.
 
-## Canalización (diseño; se implementa en Fase 1)
+## Canalización (implementada: ADR-0012, ADR-0013, ADR-0021)
 
 ```
 URL ──► normalizar y comprobar que existe ──► fijar commit_sha
      ──► motores de evidencia (lectura; código de terceros solo en sandbox)
      ──► informe del verifier (no escribe el catálogo)
      ──► revisión del curator contra CLAUDE.md
-     ──► /add-tool escribe la entrada ──► hook valida el schema ──► commit con aprobación
+     ──► /add-tool escribe la entrada ──► hook valida el schema ──► PR con la CI en verde
+     ──► (opcional) prueba en el sandbox: trial.yml ──► registro en trials/ por PR
+     ──► una persona decide el veredicto ──► /verdict lo transcribe ──► PR de esa persona
 ```
+
+`/add-tool` también re-verifica una entrada existente: sustituye el bloque `verification` y nunca toca el veredicto (D-061).
 
 Reglas:
 
@@ -50,8 +54,9 @@ Si Scorecard cambia de formato o de API: la versión fijada aísla al catálogo 
 
 Elección, investigación, mapeo al schema y estrategia de degradación: **[ADR-0008](decisions/0008-motores-de-evidencia.md)**.
 
-- Fase 1: OpenSSF Scorecard (versión fijada) + API de GitHub para hechos.
-- Fase 2: especialista MCP **después del sandbox**, tras un spike de alternativas. `mcp-trust` se descartó por falta de mantenimiento ([ADR-0019](decisions/0019-especialista-mcp-tras-sandbox.md)).
+- En uso: OpenSSF Scorecard (versión fijada) + API de GitHub para hechos.
+- Especialista MCP: **sin candidato**. `mcp-trust` se descartó por falta de mantenimiento ([ADR-0019](decisions/0019-especialista-mcp-tras-sandbox.md)), y la pieza queda fuera del alcance de la Fase 3 ([ADR-0024](decisions/0024-alcance-fase-3.md)).
+- Pruebas que ejecutan la herramienta: solo en el sandbox ([ADR-0021](decisions/0021-diseno-del-sandbox.md), [`trials.md`](trials.md)). Producen evidencia, nunca veredicto.
 - Los motores **no** corren en el hook pre-commit; solo bajo demanda (`/verify`).
 
 Criterios para cualquier motor nuevo: licencia compatible con Apache-2.0; ejecutable sin enviar código a terceros; salida estructurada (JSON); versión identificable para `engines[].version`; que no ejecute el código analizado.

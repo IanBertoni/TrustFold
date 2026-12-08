@@ -1,0 +1,46 @@
+# ADR-0025: a pull request that adds, changes or removes a verdict must be opened by the person
+# who decided it. pull_request_target makes this check unforgeable by the PR itself: this
+# workflow and the checker come from the BASE commit, never from the PR. The PR's catalog is
+# only read as data (git archive of its head commit, regular files only); no PR code is built
+# or run, no secret is used, and the token is read-only and never persisted.
+name: verdict-author
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  verdict-author:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: decided_by matches the PR author
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          # Trusted checker: built from the base commit checked out above.
+          go build -trimpath -ldflags="-s -w" -o "$RUNNER_TEMP/trustfold" ./cmd/trustfold
+          git fetch -q --no-tags origin "pull/$PR_NUMBER/head"
+          for side in base head; do mkdir -p "$RUNNER_TEMP/$side"; done
+          git archive "$BASE_SHA" catalog/tools | tar -x -C "$RUNNER_TEMP/base"
+          git archive "$HEAD_SHA" catalog/tools | tar -x -C "$RUNNER_TEMP/head"
+          "$RUNNER_TEMP/trustfold" check-verdicts "$RUNNER_TEMP/base/catalog/tools" "$RUNNER_TEMP/head/catalog/tools" "$PR_AUTHOR"

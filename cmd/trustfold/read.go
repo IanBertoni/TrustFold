@@ -25,6 +25,7 @@ type row struct {
 	Name               string `json:"name"`
 	SourcePlatform     string `json:"source_platform"`
 	VerificationStatus string `json:"verification_status"`
+	VerdictStatus      string `json:"verdict_status"`
 }
 
 // loadCatalog reads every *.yaml in dir, sorted by file name. Read commands only show
@@ -65,7 +66,7 @@ func str(m map[string]any, keys ...string) string {
 }
 
 func toRow(e entry) row {
-	return row{str(e.doc, "id"), str(e.doc, "name"), str(e.doc, "source", "platform"), str(e.doc, "verification", "status")}
+	return row{str(e.doc, "id"), str(e.doc, "name"), str(e.doc, "source", "platform"), str(e.doc, "verification", "status"), str(e.doc, "verdict", "status")}
 }
 
 // matches is a case-insensitive substring match on id, name, promise and tags.
@@ -117,9 +118,9 @@ func runRead(cmd string, args []string, dir string, w io.Writer) int {
 		return writeJSON(w, rows)
 	}
 	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
-	fmt.Fprintln(tw, "ID\tNAME\tSOURCE\tVERIFICATION")
+	fmt.Fprintln(tw, "ID\tNAME\tSOURCE\tVERIFICATION\tVERDICT")
 	for _, r := range rows {
-		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", r.ID, r.Name, r.SourcePlatform, r.VerificationStatus)
+		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", r.ID, r.Name, r.SourcePlatform, r.VerificationStatus, r.VerdictStatus)
 	}
 	tw.Flush()
 	return 0

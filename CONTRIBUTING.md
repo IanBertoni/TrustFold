@@ -53,7 +53,7 @@ Entries live in `catalog/tools/<id>.yaml`, one file per tool. The contract is [`
 With Claude Code, run **`/add-tool <repo_url>`**. It walks through:
 
 1. **Source and promise.** You provide where you found the tool (platform, URL, author, date) and what the source claims it does. Nothing is guessed. If there is no video or post, the platform is `direct` and the URL is `null`.
-2. **Duplicates.** The command checks whether the `repo_url` is already in the catalog.
+2. **New or existing.** If the `repo_url` is already in the catalog, the command switches to **update mode**: it re-verifies the tool and rewrites only the `verification` block. It never touches the verdict, and it warns you if the commit changed under an existing verdict or a sandbox definition.
 3. **Evidence.** It runs `bin/trustfold verify <repo_url>`. The `verifier` subagent (read-only) reviews the block; nobody edits it by hand.
 4. **Draft.** `verdict` is always `untested` at this point.
 5. **Curation.** The `curator` subagent (read-only) checks the draft against the principles in `CLAUDE.md` and the schema, and approves it or asks for changes.
@@ -81,7 +81,19 @@ bin/trustfold verify <id | https://github.com/owner/repo>
   - **2:** no block (rate limit, missing repository, non-GitHub host, wrong Scorecard binary). The entry keeps its current verification, which is `pending` for a new tool.
 - Findings follow [ADR-0013](docs/decisions/0013-mapeo-scorecard.md): Critical/High checks scoring below 10 and Medium/Low checks scoring below 5. Scorecard's own wording is kept verbatim.
 - **Rate limit.** One verification costs about 77 GitHub API calls and takes 5–60 seconds, so one token allows roughly 60–70 verifications per hour. `verify` refuses to start with fewer than 150 calls left and prints when the quota resets. There is no cache or batch mode yet: when re-verifying many entries (for example, after a Scorecard upgrade), spread the work across hourly windows.
-- Only `github.com` repositories are supported in Phase 1.
+- Only `github.com` repositories are supported.
+- To read a catalog from another directory, set `TRUSTFOLD_CATALOG` to its `catalog/tools` path; `list`, `show`, `search`, `validate` and `verify` use it.
+
+### Running a tool: sandbox trials
+
+A trial runs a tool to check part of its promise, inside the sandbox of [ADR-0021](docs/decisions/0021-diseno-del-sandbox.md). Contract: [`docs/trials.md`](docs/trials.md).
+
+1. **Propose a definition by PR:** `trials/<id>/definition.json`, plus any helper files it mounts (for example a test MCP server of your own). It must use the catalog entry's `repo_url` and `verification.commit_sha` (rule T2) and the pinned sandbox image. `promise_part` says which part of the promise it tests and which part it does not. Steps run without a shell and without network. Mark a step `compare: true` only if its output must be identical between runs.
+2. **Run it.** After the definition is on `main`, someone with write access runs `gh workflow run trial.yml -f tool_id=<id>`. Isolation canaries run first; if any fails, no step runs.
+3. **Record it.** Download the record with `gh run download <run_id>`, copy it to `trials/<id>/` and propose it by PR. CI validates it with `validate-trials`.
+4. **Reproduce it.** A second run with the same `definition_sha256` must give the same exit codes and output hashes in every `compare: true` step.
+
+v1 limits: Linux and Node only (`npm ci`), no network while the tool runs, no interactive steps.
 
 ## 4. Human verdicts
 
@@ -96,9 +108,11 @@ The verdict answers one question: **does the tool keep the promise recorded in t
 | `rejected` | Discarded without a full trial (license, security finding, abandoned); `notes` says why. |
 
 - `decided_by` (your GitHub handle), `decided_at` and `notes` are mandatory for any status other than `untested`.
+- **You open the pull request for your own verdict.** CI (`verdict-author`) fails a PR that adds or changes a verdict whose `decided_by` is not the PR author, or that removes someone else's verdict ([ADR-0025](docs/decisions/0025-decided-by-verificable.md)).
 - Write `notes` as what you did and what happened: the version, the use case, the result.
 - Test third-party code only in an isolated environment (throwaway project, container or VM). A verdict can also come from **real, ongoing use** of a tool you already rely on. In that case `notes` records how you use it and since when ([ADR-0014](docs/decisions/0014-cierre-fase-1-sin-veredicto.md)).
-- An agent may transcribe your words into `notes`, but it never decides the verdict or writes one on your behalf.
+- An agent may transcribe your words into `notes`, but it never decides the verdict or writes one on your behalf. With Claude Code, dictate it with **`/verdict <id>`**: it asks for the status, the exact notes, your GitHub handle and the date, checks rules R1, R2, R6 and R7, and rewrites the whole entry through the hook. Only the `verdict` lines change.
+- If the verdict rests on a sandbox trial, `notes` cites the record (`trials/<id>/<file>.json`) and its `run_id`.
 - The `archived` evidence matters too: an archived repository can be `fulfilled` only if `notes` mentions the archiving (rule R6).
 
 ## 5. Dependencies
@@ -126,7 +140,8 @@ By contributing you agree that your contribution is licensed under the license o
 | Claude Code hook (`bin/trustfold hook claude`) | Every Write to `catalog/`: schema, U1, cross rules R1–R7, unique `id`, exact `catalog/tools/<id>.yaml` path; blocks partial edits | Yes |
 | git pre-commit (`scripts/git-hooks/pre-commit`) | The **staged** catalog, with the same validator; stray files under `catalog/`; warns if `progress.md` is untouched | Yes |
 | `go test ./...` | Validator fixtures, schema ↔ contract coherence (ADR-0011/0015), evidence mapping on recorded Scorecard outputs | Yes |
-| CI (`.github/workflows/ci.yml`, on Linux, macOS and Windows) | Builds from source (ADR-0016), `go test`, `validate`, that every invalid fixture is rejected, and that `list`/`show`/`search`/`validate` stay under 100 ms; actions pinned by SHA | Yes |
+| CI (`.github/workflows/ci.yml`, on Linux, macOS and Windows; macOS is informational, not required, ADR-0026) | Builds from source (ADR-0016), `go test`, `validate`, that every invalid fixture is rejected, and that `list`/`show`/`search`/`validate` stay under 100 ms; actions pinned by SHA | Yes |
+| `verdict-author` (`pull_request_target`: checker and workflow from the base branch, PR catalog read as data) | Every verdict the PR adds or changes names the PR author in `decided_by`, and only a verdict's decider may change or remove it (ADR-0025) | Yes |
 | `verifier` subagent | That the evidence block is coherent and was produced by `verify`, not edited | No (review) |
 | `curator` subagent | Principles and no-goals in `CLAUDE.md`, a faithful promise, no invented data, no duplicates | No (review) |
 | A person | The verdict, and approving the merge | — |

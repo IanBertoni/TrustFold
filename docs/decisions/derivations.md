@@ -465,3 +465,75 @@ El director decide el alcance de la Fase 3 (9 decisiones) y delega la ejecución
 ### D-056: Alcance de Fase 3 → ADR-0024
 - 2026-12-07 · **Nivel A, decidido por el director**; redactado por delegación → [ADR-0024](0024-alcance-fase-3.md)
 - Pulido (puntos 1–9 del análisis de brecha, `decided_by` verificable, resumen en inglés) y después, con aprobación expresa, el hackathon (plugin + más entradas). Fuera de alcance: servidor MCP, overlay, captura desde vídeo, sandbox con red, especialista MCP, traducción de ADRs y publicación en npm o PyPI.
+
+### D-057: Escritura protegida en las zonas sensibles (punto 2)
+- 2026-12-07 · **Nivel B** (endurece), punto 2 de ADR-0024
+- **Hallazgo:** según la documentación de permisos de Claude Code (code.claude.com/docs/en/permissions, "Read and Edit"), "`Edit` rules apply to all built-in tools that edit files", y una regla `Write(ruta)` "se acepta pero no coincide": se debe usar `Edit(ruta)`. Por tanto, las reglas `ask` `Edit(/cmd/trustfold/**)`, `Edit(/internal/validator/**)` y `Edit(/internal/evidence/**)` ya cubrían Write, y añadir `Write(...)` no habría protegido nada. Una regla `/ruta` en `.claude/settings.json` se ancla en el directorio de trabajo de la sesión, que es la raíz del repositorio.
+- **Cambios:**
+  - Se quitan las cuatro reglas `Write(...)`, que nunca coincidían; sus equivalentes `Edit(...)` siguen.
+  - `Edit(/scripts/hooks/**)` y `Edit(/scripts/git-hooks/**)` pasan a `Edit(/scripts/**)`, que cubre también `scripts/sandbox/`, antes sin protección.
+  - La fila de `scripts/` en el mapa de `CLAUDE.md` se ajusta.
+- **No comprobado en vivo:** que la edición de `cmd/trustfold/read_test.go` del PR #11 mostrara o no el aviso de `ask`. En modo automático, el aviso puede resolverse sin intervención de la persona.
+
+### D-058: El veredicto, visible en `list` y `search` (punto 3)
+- 2026-12-07 · **Nivel B** (amplía la salida de la CLI de D-039 sin quitar nada)
+- La fila de `list` y `search` añade `verdict_status` en `--json` y una columna `VERDICT` en texto. Es aditivo: quien lea `--json` y no conozca el campo nuevo no se rompe.
+- Test: el veredicto se compara con la propia entrada, no con un literal, para que un veredicto nuevo en el catálogo real no rompa la CI (lección de `TestShow`, PR #11).
+
+### D-059: El catálogo, consultable desde cualquier directorio (punto 4)
+- 2026-12-07 · **Nivel B**
+- `TRUSTFOLD_CATALOG` fija el catálogo que usan `validate`, `list`, `show`, `search` y `verify` (este último, como valor por defecto de su `--catalog`, que ya existía). Sin la variable, todo sigue igual: `catalog/tools` en el directorio actual.
+- Se elige una variable de entorno y no un flag por subcomando porque es una sola función, la puede fijar el plugin de Claude Code (segunda mitad de la Fase 3) y no cambia la sintaxis de los comandos.
+- **El hook no usa la variable:** protege el `catalog/` de este proyecto, sea cual sea el entorno.
+- Test: con la variable apuntando al catálogo real, `list` funciona desde un directorio temporal. Comprobado también en vivo desde la raíz de la unidad.
+
+### D-060: Comando `/verdict` (punto 5)
+- 2026-12-07 · **Nivel B** (comando nuevo en `.claude/commands/`, delegado por el director en ADR-0024)
+- Convierte en procedimiento lo que se hizo a mano en el PR #11: leer la entrada, pedir a la persona estado, `notes`, `decided_by` y `decided_at`, comprobar R1, R2, R6 y R7 y la cita del registro del sandbox, confirmar el bloque, reescribir la entrada completa con Write + hook y comprobar que el diff solo toca `verdict`.
+- El agente no sugiere el estado ni redacta las `notes`. Avisa de que `decided_by` debe coincidir con el autor del PR (ADR-0025).
+- **No probado de extremo a extremo:** probarlo exige un veredicto real, que solo puede dictar una persona. Los pasos son los mismos que funcionaron en el PR #11.
+
+### D-061: `/add-tool` también re-verifica entradas existentes (punto 6)
+- 2026-12-07 · **Nivel B**
+- Si la entrada ya existe, `/add-tool` pasa a **modo actualización** en lugar de detenerse: vuelve a ejecutar `verify` + `verifier`, sustituye solo el bloque `verification`, muestra las diferencias, pasa por `curator` y reescribe la entrada completa con Write + hook.
+- El veredicto **no se toca** en este modo. Si cambia el `commit_sha` y hay un veredicto, se avisa de que se decidió sobre la evidencia anterior, y la persona decide si lo revisa con `/verdict`. Si hay una definición del sandbox, se avisa de que T2 exige actualizar su `commit_sha` en el mismo PR.
+- Si `verify` no devuelve bloque (código 2), se conserva la evidencia anterior en lugar de degradarla a `pending`.
+- **No probado de extremo a extremo** en esta sesión: re-verificar exige Scorecard v5.7.0 y un token, y cambiaría la evidencia de una entrada con veredicto.
+
+### D-062: Reintento automático de macOS y timeout en la CI (punto 7)
+- 2026-12-07 · **Nivel B** (no relaja ningún check; decisión 6 de ADR-0024)
+- `.github/workflows/rerun-macos.yml` (`workflow_run` sobre `ci`, `permissions: actions: write`, sin `checkout` ni acciones de terceros) relanza los jobs fallidos **solo** si `test (macos-latest)` se canceló sin ejecutar ningún paso y todos los demás jobs pasaron, que es el patrón de la deuda 27. Como mucho lo hace dos veces (`run_attempt < 3`). Un fallo real (algún paso se ejecutó, u otro job falló) no se reintenta.
+- `timeout-minutes: 20` en `test` y `sandbox-canaries`: un job colgado termina en lugar de bloquear el PR.
+- La condición se comprobó en local con tres casos: solo macOS sin runner → reintenta; macOS sin runner y otro job fallido → no; macOS con pasos fallidos → no.
+- **Límite:** `workflow_run` solo se ejecuta con la versión del workflow que está en `main`, así que el reintento empieza a funcionar después de este merge. En este PR, macOS se gestiona a mano.
+- **Seguridad:** el workflow no ejecuta código del repositorio ni de un PR. Solo lee la lista de jobs de la ejecución y llama a la API de reintento con el token del workflow.
+
+### D-063: Documentación al día (punto 8)
+- 2026-12-07 · **Nivel B** (la documentación pasa a reflejar decisiones ya tomadas)
+- `progress.md` § "Hecho": el hook se describe como lo que es, determinista sobre Write/Edit/MultiEdit y sin `deny` (ADR-0012). Antes decía "provisional, basado en prompt" y "Edit denegado". También se actualizan los comandos, `schema.md` 0.3.0 y los ADRs 0001–0024. La deuda 24 queda fuera del alcance de la Fase 3 (ADR-0024).
+- `docs/verification.md`: canalización implementada (ya no "se implementa en Fase 1"), con el sandbox, `/verdict` y el modo actualización de `/add-tool`. El especialista MCP aparece sin candidato y fuera del alcance de la Fase 3.
+- `CONTRIBUTING.md`: subsección "Running a tool: sandbox trials" dentro de §3 (proponer, lanzar, registrar y reproducir), `/verdict` en §4, modo actualización de `/add-tool`, `TRUSTFOLD_CATALOG`, y fuera el "in Phase 1". Las secciones **no se renumeran**, porque `derivations.md` y el spike de `mcp-trust` citan §5 y §7.
+
+### D-064: Prueba real de `trial.yml` tras el PR #10 (punto 9)
+- 2026-12-07 · **Nivel C** (ejecución de una prueba ya definida, pedida por el director en ADR-0024)
+- Run [47895530253](https://github.com/IanBertoni/TrustFold/actions/runs/47895530253) sobre `b030a78`, con la etapa 1 ya en `scripts/sandbox/stage1-npm.sh`. Misma `definition_sha256` (`937b8158…`) y mismo `harness_sha256` (`50f9890d…`) que las ejecuciones 47847406167 y 47847648467. `cli-tools-list` y `cli-tools-call` salen con código 0 y `sha256` idénticos a ambas. 10/10 comprobaciones de aislamiento, `network: none`. `build-cli` (`compare: false`) difiere, como se espera.
+- Tercer registro en `trials/mcp-inspector/`; `validate-trials`: 4 archivos, 0 errores.
+
+### D-065: `decided_by` verificable → ADR-0025
+- 2026-12-07 · **Nivel A, decidido por el director** (decisión 4 de ADR-0024); diseño por delegación → [ADR-0025](0025-decided-by-verificable.md)
+- Opción A: la CI exige que `decided_by` sea el autor del PR en todo veredicto añadido, cambiado o retirado. `trustfold check-verdicts` + job `verdict-author`. No se exige commit firmado, por coste y porque no añade nada mientras `main` solo acepte PRs. `schema.md` no cambia.
+- Tests de cada caso. Reproducción del PR #11: pasa con `IanBertoni` y falla con otro autor.
+- Al mergear, `verdict-author` se añade a los checks obligatorios de `main` (endurecer, Nivel B).
+
+### D-066: Resumen en inglés de las decisiones clave
+- 2026-12-07 · **Nivel B** (decisión 9 de ADR-0024)
+- `docs/decisions/summary-en.md`: una página con 12 decisiones (misión, evidencia ≠ veredicto, licencias, Go + JSON Schema, puerta de escritura, motores, R7, `main` protegida, sandbox, primer veredicto, `decided_by` verificable, alcance de la Fase 3), cada una enlazada a su ADR, que sigue siendo la fuente de verdad. Enlazada desde el README. No se traduce ningún ADR.
+
+### D-067: Revisión de seguridad de ADR-0025 antes del merge
+- 2026-12-07 · **Nivel B** (endurece; corrige el diseño antes de que llegue a `main`)
+- La revisión automática de seguridad del push de `phase3-batch-1` encontró dos problemas:
+  1. **El check se validaba a sí mismo.** El job `verdict-author` de `ci.yml` (`pull_request`) compilaba el comprobador y ejecutaba el workflow desde el propio PR, así que un PR podía cambiarlos y pasar. **Corrección:** workflow propio `verdict-author.yml` con `pull_request_target`. El checkout y la compilación salen de `base.sha`; el catálogo del PR se lee solo como datos (`git archive` de `head.sha`); sin secretos y con `contents: read`.
+  2. **Se podía sobrescribir un veredicto ajeno** sustituyéndolo por uno propio. **Corrección:** solo quien decidió un veredicto puede cambiarlo o retirarlo.
+- Además, el comprobador rechaza entradas que no sean archivos regulares (enlaces simbólicos), porque el catálogo del PR es dato no confiable. Una segunda revisión, tras el push con estas correcciones, señaló que `catalog/tools` o `catalog` también podían ser enlaces simbólicos y hacer que el check leyera otro directorio: ahora ambos tienen que ser directorios reales, con un test.
+- Tests nuevos: sustitución por un veredicto propio (rechazada), cambio por su autor (aceptado), enlace simbólico (rechazado; se salta en Windows sin privilegios).
+- **No aplicado:** un CODEOWNERS para `.github/workflows/` y `cmd/trustfold/`, como sugería la revisión, porque solo hay un mantenedor. Se reevalúa cuando haya más personas con permiso de merge.
