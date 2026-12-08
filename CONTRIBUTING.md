@@ -46,6 +46,15 @@ The executable is about 85 MB and is not stored in this repository.
 export GITHUB_AUTH_TOKEN="$(gh auth token)"
 ```
 
+### The Claude Code plugin
+
+Users install it with `/plugin marketplace add IanBertoni/TrustFold` and `/plugin install trustfold@trustfold` (see the README). To test local changes to `plugin/` or `.claude-plugin/`, run `claude plugin validate .` and start a session with `claude --plugin-dir .`.
+
+The plugin runs a release binary, not your build ([ADR-0027](docs/decisions/0027-plugin-y-binarios-en-releases.md)). To ship a new binary:
+
+1. Push a tag `vX.Y.Z` (with a `-suffix` it is published as a prerelease) on a commit whose CI is green. `release.yml` runs the tests, builds for linux/darwin (amd64, arm64) and windows/amd64 and publishes them with `checksums.txt`.
+2. In one PR, set `version` in `plugin/trustfold.sh` to the tag and copy the release's `checksums.txt` into `plugin/checksums.txt`. The plugin only runs a binary whose SHA-256 matches that pinned file.
+
 ## 2. Adding a catalog entry
 
 Entries live in `catalog/tools/<id>.yaml`, one file per tool. The contract is [`docs/schema.md`](docs/schema.md) (v0.3.0).

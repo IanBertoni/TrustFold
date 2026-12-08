@@ -1,3 +1,5 @@
 # Hook scripts run under sh: a CRLF checkout on Windows would break them.
 *.sh text eol=lf
 scripts/git-hooks/* text eol=lf
+# The plugin matches asset names in this file; a CRLF checkout would break the match.
+plugin/checksums.txt text eol=lf

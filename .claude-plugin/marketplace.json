@@ -1,0 +1,11 @@
+{
+  "name": "trustfold",
+  "owner": { "name": "IanBertoni" },
+  "plugins": [
+    {
+      "name": "trustfold",
+      "source": "./",
+      "description": "Look up the TrustFold verified catalog of AI agent tools from Claude Code."
+    }
+  ]
+}

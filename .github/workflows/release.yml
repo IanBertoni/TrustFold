@@ -1,0 +1,56 @@
+# ADR-0027: a tag v* publishes the trustfold binary for each OS, with SHA-256 checksums, to GitHub
+# Releases. The Claude Code plugin downloads them and checks them against hashes pinned in the
+# plugin itself (plugin/checksums.txt), never against this release's own checksums.txt.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Test
+        run: go test ./...
+
+      - name: Build (ADR-0016)
+        run: |
+          # Outside the checkout, so the binaries' vcs.modified stamp stays false.
+          dist="$RUNNER_TEMP/dist"
+          mkdir "$dist"
+          for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64; do
+            os=${target%/*} arch=${target#*/} ext=
+            [ "$os" = windows ] && ext=.exe
+            CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath -ldflags="-s -w" \
+              -o "$dist/trustfold_${os}_${arch}${ext}" ./cmd/trustfold
+          done
+          (cd "$dist" && sha256sum trustfold_* > checksums.txt && cat checksums.txt)
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          prerelease=
+          [[ "$TAG" == *-* ]] && prerelease=--prerelease
+          gh release create "$TAG" "$RUNNER_TEMP"/dist/* -R "$GITHUB_REPOSITORY" --verify-tag $prerelease \
+            --title "$TAG" --notes "TrustFold CLI binaries for the Claude Code plugin (ADR-0027). SHA-256 in checksums.txt."
