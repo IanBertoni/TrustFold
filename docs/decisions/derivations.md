@@ -537,3 +537,9 @@ El director decide el alcance de la Fase 3 (9 decisiones) y delega la ejecución
 - Además, el comprobador rechaza entradas que no sean archivos regulares (enlaces simbólicos), porque el catálogo del PR es dato no confiable. Una segunda revisión, tras el push con estas correcciones, señaló que `catalog/tools` o `catalog` también podían ser enlaces simbólicos y hacer que el check leyera otro directorio: ahora ambos tienen que ser directorios reales, con un test.
 - Tests nuevos: sustitución por un veredicto propio (rechazada), cambio por su autor (aceptado), enlace simbólico (rechazado; se salta en Windows sin privilegios).
 - **No aplicado:** un CODEOWNERS para `.github/workflows/` y `cmd/trustfold/`, como sugería la revisión, porque solo hay un mantenedor. Se reevalúa cuando haya más personas con permiso de merge.
+
+### D-068: Actions policy acotada para `pull_request_target` en `verdict-author.yml`
+- 2026-12-08 · **Nivel B, decidido por el director** (no relaja la protección de `main`: `verdict-author` sigue obligatorio; implementa ADR-0025)
+- Desde el 2026-12-02 GitHub bloquea por defecto `pull_request_target` en repositorios públicos. En el PR #17, `verdict-author` acabó en `startup_failure` sin jobs ("GitHub restricts `pull_request_target` on public repositories by default. To allow the event trigger, configure an Actions policy.").
+- **Corrección:** una Actions policy de repositorio (`POST /repos/IanBertoni/TrustFold/actions/policies`, API `2026-03-10`), `enforcement: active`, limitada con `conditions.workflow_path.include` a `.github/workflows/verdict-author.yml` y una sola regla `restrict_action_events` con `allowed_events: [pull_request_target]`. Los demás workflows siguen con la política por defecto. `verdict-author.yml` no cambia. Creada con id 27208.
+- La lista de checks obligatorios de `main` no cambia.
