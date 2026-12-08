@@ -56,7 +56,7 @@ verification:
             has_readme: true
             latest_release: '@upstash/context7-mcp@4.9.8'
 verdict:
-    status: untested
-    decided_by: null
-    decided_at: null
-    notes: null
+    status: partial
+    decided_by: IanBertoni
+    decided_at: 2026-12-08
+    notes: "Funciona muy bien para proveer documentación actualizada a los agentes. Sin embargo, la evidencia automática es preocupante: 33 vulnerabilidades, permisos de token elevados y falta de firmas en los releases. Útil para desarrollo local, pero no la recomiendo para producción sin auditoría."
