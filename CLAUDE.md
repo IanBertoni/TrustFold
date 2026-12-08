@@ -40,6 +40,7 @@
 | `cmd/trustfold/`, `internal/validator/` | Validador de producción (`trustfold validate`, `trustfold hook claude`) y su JSON Schema | Requiere aprobación (`ask`); tests en verde; cambios de reglas solo junto con `schema.md` (ADR-0011) |
 | `internal/evidence/` | `trustfold verify`: Scorecard (binario comprobado por hash) + API de GitHub → bloque `verification` (ADR-0013). **No escribe el catálogo** | Requiere aprobación (`ask`); tests en verde; cambiar la regla o la tabla de riesgos sube `MappingVersion` (D-015) |
 | `scripts/` (`hooks/`, `git-hooks/`, `sandbox/`) | Hook de Claude Code, `pre-commit` de git y harness del sandbox, todos versionados | Requiere aprobación (`ask`); endurecer es Nivel B y relajar es Nivel A |
+| `.claude-plugin/`, `plugin/` | Plugin de Claude Code (la raíz del repo es el plugin): skill `trustfold` y `plugin/trustfold.sh`, que descarga el binario del release y lo comprueba contra `plugin/checksums.txt` (ADR-0027) | Cambiar versión y hashes juntos, en un PR |
 | `spikes/` | Trials desechables (referencia, no producción) | No usar como dependencia |
 | `bin/` | Binario compilado (ignorado por git) | `go build -trimpath -ldflags="-s -w" -o bin/trustfold ./cmd/trustfold` |
 | `.claude/settings.json` | Permisos y hooks | Editar solo con confirmación |
@@ -85,6 +86,7 @@
 | [0024](docs/decisions/0024-alcance-fase-3.md) | Alcance de Fase 3: pulido (puntos 1–9, `decided_by` verificable, resumen en inglés) y después hackathon (plugin + más entradas, con aprobación expresa); MCP server, overlay y sandbox con red en Fase 4 | Aceptada (decisiones del director); decisión 6 superada por 0026 |
 | [0025](docs/decisions/0025-decided-by-verificable.md) | `decided_by` verificable: el job `verdict-author` de la CI exige que todo veredicto añadido, cambiado o retirado sea del autor del PR | Aceptada (decisión del director; diseño por delegación) |
 | [0026](docs/decisions/0026-macos-informativo.md) | macOS de obligatorio a informativo en `main` (supera en parte a 0018 y 0024); `verdict-author` obligatorio | Aceptada (decisión del director) |
+| [0027](docs/decisions/0027-plugin-y-binarios-en-releases.md) | Plugin de Claude Code (raíz del repo = marketplace + plugin) con binarios por SO en GitHub Releases, hash fijado en el plugin; sin Go en la máquina del usuario | Aceptada (decisión del director; diseño por delegación) |
 
 Un ADR en estado "Propuesta" no es vinculante hasta que el director lo apruebe y pase a "Aceptada". Los ADRs nuevos se añaden a esta tabla.
 
@@ -94,7 +96,7 @@ Un ADR en estado "Propuesta" no es vinculante hasta que el director lo apruebe y
 2. **Durante:** las decisiones nuevas se clasifican con `docs/governance.md`. Nivel A → ADR. Nivel B → entrada en `derivations.md` antes de actuar. Cambios de schema: ADR + `schema_version` + fixtures.
 3. **Al terminar:** `/session-end`. Actualiza `progress.md` como tablero, con una sola entrada de bitácora.
 4. **Commits:** solo con aprobación explícita del director y con los hooks de validación pasando. Nunca `--no-verify`.
-5. **Fase actual: 3, alcance aprobado ([ADR-0024](docs/decisions/0024-alcance-fase-3.md)); primera mitad (pulido) terminada con el PR #16.** Fases 1 y 2 cerradas (ADR-0014, ADR-0023). La segunda mitad (plugin + más entradas) no empieza sin aprobación expresa del director. El siguiente entregable lo marca "Próximo paso" en `progress.md`.
+5. **Fase actual: 3, alcance aprobado ([ADR-0024](docs/decisions/0024-alcance-fase-3.md)); primera mitad (pulido) terminada con el PR #16; segunda mitad (plugin + más entradas) aprobada por el director el 2026-12-08 y en curso.** Fases 1 y 2 cerradas (ADR-0014, ADR-0023). El siguiente entregable lo marca "Próximo paso" en `progress.md`.
 
 ## Prohibiciones duras
 

@@ -9,7 +9,7 @@
 **Fase 3: ALCANCE APROBADO ([ADR-0024](docs/decisions/0024-alcance-fase-3.md)); primera mitad (pulido) terminada con el merge del PR #16.** La segunda mitad (plugin de Claude Code + más entradas) no empieza sin aprobación expresa del director. Fase 4: servidor MCP, overlay personal, captura desde vídeo, sandbox con red (`github-mcp-server`).
 **Trial de Go + JSON Schema: aprobado y mergeado a `main`** (D-018, por delegación; [RESULTS.md](spikes/go-jsonschema/RESULTS.md)). **Validador de producción: en `main`** (`internal/validator`, `cmd/trustfold`; ADR-0011, D-020–D-023). **D-022 resuelto** con ADR-0012: `/add-tool` puede escribir; el hook determinista valida. **Trial de Scorecard: mergeado** (D-030). **`trustfold verify` en `main`** (ADR-0013, D-031, D-032): Scorecard v5.7.0 comprobado por hash + API de GitHub; probado en vivo sobre `yaml/go-yaml`. **Catálogo: 2 entradas reales** (`mcp-inspector`, `github-mcp-server`, D-035), con evidencia `completed` y veredicto `untested`. **Primer veredicto humano: criterio de salida de Fase 2** (ADR-0014), con canal por uso real disponible para el director.
 Contrato: `schema.md` **0.3.0**: tipo U1 "URL verificable" (ADR-0010), tablas de evidencia con "omitido = no evaluado" (ADR-0015) y regla **R7**, sin credenciales reconocibles en la entrada (ADR-0022).
-Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-068).
+Gobernanza: ADR-0009 (niveles A/B/C) + `docs/governance.md` + registro `docs/decisions/derivations.md` (D-001 a D-069).
 Repositorio: https://github.com/IanBertoni/TrustFold
 
 ## Hecho
@@ -65,6 +65,7 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 25. ~~Trazas locales en el historial público y en un ADR aceptado~~ **Cerrada** (ADR-0020, D-049): se aceptan sin reescribir historial; ADR-0020 corrige la afirmación falsa de ADR-0018 sobre `MARKIN~1`, y ADR-0018 solo cambia su línea de estado.
 26. ~~Etapa 1 del sandbox sin test en la CI~~ **Cerrada** (D-053, por delegación): la etapa 1 vive en `scripts/sandbox/stage1-npm.sh`, que llaman `trial.yml` y `sandbox-canaries`. La CI ejecuta `npm ci` dentro del contenedor sobre un fixture sin dependencias, y comprueba que el `.npmrc` se borra y que se rechaza el shrinkwrap. Mutación: reintroducir el fallo de D-052 hace fallar ese paso. Límite: la descarga real de paquetes solo la ejercita `trial.yml`.
 27. ~~Runners de macOS sin asignar en `main`~~ **Cerrada** (ADR-0026, 2026-12-08): macOS deja de ser obligatorio y sigue corriendo como informativo. Historial (2026-12-07): el job `test (macos-latest)` se canceló sin ningún paso tras 15 min en cola en af0a9aa (verde al relanzarlo) y dos veces en 871b3be (run 47849547432, no relanzado por instrucción del director). Es infraestructura de GitHub: el mismo contenido pasó macOS en los PR #8 y #9. También ocurrió en el run de la mutación del PR #10 (47858579105), en fbd8691 (run 47865089513) y en el PR #11, donde pasó al relanzarlo una vez. En 0dc1b1a (run 47878987732), macOS se canceló sin pasos. En el PR #12 pasó al relanzarlo una vez. En def7d65 (run 47884291498), ubuntu, windows y canarios están en verde y macOS seguía en cola sin runner al proponer el PR siguiente. **Mitigada** (D-062): `rerun-macos.yml` relanza automáticamente, hasta 2 veces, el job de macOS cancelado sin pasos, y los jobs tienen `timeout-minutes: 20`. El check sigue siendo obligatorio (ADR-0024).
+28. **`license.spdx_id: NOASSERTION` ambiguo** (2026-12-08, `verifier`): `internal/evidence/github.go` escribe `NOASSERTION` tanto si GitHub detecta un archivo de licencia sin identificar (`mcp-reference-servers`) como si no detecta ninguno (`license: null`, caso de `anthropics/claude-code`). Corregirlo toca `internal/evidence` (aprobación) y quizá el schema.
 
 ## Excepciones registradas
 
@@ -115,7 +116,12 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 | — | `decided_by` verificable (ADR propio) | **hecho** (`phase3-batch-1`, ADR-0025, D-065) |
 | — | Resumen en inglés (`docs/decisions/summary-en.md`) | **hecho** (`phase3-batch-1`, D-066) |
 
-**Después:** proponer al director la segunda mitad (puntos 13 y 15). No se empieza sin su aprobación.
+**Fase 3, segunda mitad (ADR-0024, aprobada por el director el 2026-12-08).**
+
+| # | Punto | Estado |
+|---|---|---|
+| 13 | Plugin de Claude Code | **en PR** (`phase3-plugin`, ADR-0027): marketplace + plugin en la raíz, skill `trustfold`, `release.yml`, binarios fijados por hash. Falta: prueba del director en otro proyecto |
+| 15 | Más entradas | **en PR** (`phase3-plugin`, D-069): `playwright-mcp`, `context7`, `mcp-reference-servers` con evidencia y `untested`; `claude-code` rechazada por el `curator`. Falta: veredictos del director y una prueba reproducible del sandbox para alguna (criterio de ADR-0024) |
 
 ## Decisiones tomadas
 
@@ -166,6 +172,8 @@ Repositorio: https://github.com/IanBertoni/TrustFold
 | Alcance de Fase 3 (decisiones del director) | [0024](docs/decisions/0024-alcance-fase-3.md), [D-056](docs/decisions/derivations.md) |
 | `decided_by` verificable: la CI exige que sea el autor del PR | [0025](docs/decisions/0025-decided-by-verificable.md), [D-065](docs/decisions/derivations.md) |
 | macOS de obligatorio a informativo; `verdict-author` obligatorio (decisión del director) | [0026](docs/decisions/0026-macos-informativo.md) |
+| Plugin de Claude Code con binarios en GitHub Releases (decisión del director) | [0027](docs/decisions/0027-plugin-y-binarios-en-releases.md) |
+| Actions policy acotada para `verdict-author` (decisión del director) | [D-068](docs/decisions/derivations.md) |
 | Regla R7 y `schema.md` 0.3.0 (por delegación) | [0022](docs/decisions/0022-r7-credenciales-en-texto-libre.md), [D-051](docs/decisions/derivations.md) |
 
 ## Preguntas abiertas
@@ -222,3 +230,4 @@ Repositorio: https://github.com/IanBertoni/TrustFold
   - **Pendiente:** esperar la CI del PR #16 (un rerun manual de macOS si se cancela), mergear y añadir `verdict-author` a los checks obligatorios de `main`.
 - **2026-12-08, ADR-0026 y cierre de la primera mitad de Fase 3.** El director acepta ADR-0026: macOS pasa de obligatorio a informativo (supera en parte a ADR-0018 y ADR-0024; deuda 27 cerrada). Fue en el PR #16 junto con la primera mitad (merge `91132f7`). Protección de `main` aplicada con `gh api`: checks obligatorios `test (ubuntu-latest)`, `test (windows-latest)` y `verdict-author`; `strict`, `enforce_admins`, PR obligatorio y sin force push. CI de `main` en `91132f7` (run 48112799215): ubuntu, windows y canarios en verde; macOS en cola, ya informativo. Siguiente: el director aprueba (o no) la segunda mitad (plugin + más entradas).
 - **2026-12-08, `verdict-author` en vivo (PR #17).** Primer PR con el check obligatorio: `startup_failure` por la política por defecto de GitHub contra `pull_request_target` en repositorios públicos (desde el 2026-12-02). Por decisión del director, Actions policy acotada a `verdict-author.yml` (D-068).
+- **2026-12-08, Fase 3, segunda mitad: plugin y entradas (`phase3-plugin`).** PR #17 mergeado (`0b314c7`) con `verdict-author` en verde como check obligatorio. Por decisión del director, ADR-0027: plugin de Claude Code con binarios por SO en Releases (`release.yml`), hash fijado en `plugin/checksums.txt`, probado en local (lista, búsqueda, comando no permitido y binario alterado rechazados). Tres entradas nuevas con evidencia y `untested`; `claude-code` rechazada por el `curator` (D-069). Deuda 28 abierta. Siguiente: release `v0.1.0-alpha`, prueba del plugin por el director y veredictos.

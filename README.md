@@ -2,13 +2,13 @@
 
 **A verified toolbox and trust layer for AI agent tools: MCP servers, Claude Code plugins and skills.** Every entry pairs automated supply-chain evidence (activity, license, security, quality) with a human verdict on whether the tool keeps the promise of the video or post that made it popular.
 
-> **Status: Phase 2 complete, Phase 3 (polish) in progress** ([ADR-0024](docs/decisions/0024-alcance-fase-3.md)). On `main`:
+> **Status: Phase 3, second half (Claude Code plugin and more entries) in progress** ([ADR-0024](docs/decisions/0024-alcance-fase-3.md)). On `main`:
 > - **Catalog validator** (`trustfold validate`), also run as a Claude Code hook, as a git pre-commit hook and in CI.
 > - **Evidence collection** (`trustfold verify`): OpenSSF Scorecard v5.7.0 (binary checked against a pinned SHA-256) plus GitHub API facts.
 > - **Sandbox trials:** a GitHub Actions workflow runs a tool in a container with no network, after isolation canaries that must all pass. Each run leaves a reproducible record in [`trials/`](trials/).
 > - **Read-only CLI** (`list`, `show`, `search`, each with `--json`).
 >
-> The catalog has two entries with evidence. One has the first human verdict: **MCP Inspector, `partial`**. Its scriptable CLI client was tested in the sandbox twice with identical results; its web UI and terminal UI were not tested. See [`progress.md`](progress.md).
+> The catalog has five entries with evidence. One has the first human verdict: **MCP Inspector, `partial`**. Its scriptable CLI client was tested in the sandbox twice with identical results; its web UI and terminal UI were not tested. See [`progress.md`](progress.md).
 
 ## Why
 
@@ -44,15 +44,27 @@ The two never mix. A high security score is not a recommendation, and an agent n
 | Agent exposure (MVP) | Catalog files + read-only CLI + Claude Code plugin (Phase 3). An MCP server comes later ([ADR-0004](docs/decisions/0004-mvp-capa-de-exposicion.md), [ADR-0024](docs/decisions/0024-alcance-fase-3.md)) |
 | Name | TrustFold, formerly `Tool-trust` ([ADR-0005](docs/decisions/0005-renombre-trustfold.md)) |
 
+## Use it from Claude Code (plugin)
+
+```
+/plugin marketplace add IanBertoni/TrustFold
+/plugin install trustfold@trustfold
+```
+
+Then ask Claude things like *"which MCP server should I use for browser automation, and is it verified?"*. The plugin's `trustfold` skill runs the read-only CLI (`list`, `show`, `search`) against the catalog bundled with the plugin. No Go needed: on first use it downloads the release binary for your OS to `~/.cache/trustfold/` and checks its SHA-256 against the hash pinned in the plugin before every run ([ADR-0027](docs/decisions/0027-plugin-y-binarios-en-releases.md)). Requires `bash`, `curl` and `sha256sum` or `shasum` (on Windows, the Git Bash that Claude Code already uses). `claude plugin update trustfold@trustfold` brings the latest catalog.
+
 ## Repository layout
 
 ```
 CLAUDE.md              agent memory: principles, rules, repo map
 progress.md            live status board
+.claude-plugin/        Claude Code marketplace + plugin manifests (the repo root is the plugin)
+plugin/                plugin skill and its runner (downloads and checks the release binary)
 docs/                  architecture, schema (source of truth), verification model, trials contract, glossary, ADRs
 .claude/               dogfooded agent layer: /add-tool, /verify, /session-end,
                        read-only verifier + curator subagents, catalog validation hook
-.github/workflows/     ci.yml (build, tests, validation, sandbox self-tests on 3 OSes), trial.yml (sandbox trials)
+.github/workflows/     ci.yml (build, tests, validation, sandbox self-tests on 3 OSes), trial.yml (sandbox trials),
+                       release.yml (binaries per OS on a v* tag)
 cmd/trustfold/         CLI: validate, validate-trials, list, show, search, verify and the Claude Code hook mode
 internal/validator/    validator, its JSON Schemas (catalog and trials) and test fixtures
 internal/evidence/     Scorecard + GitHub API evidence, its mapping and recorded Scorecard outputs

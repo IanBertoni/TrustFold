@@ -543,3 +543,10 @@ El director decide el alcance de la Fase 3 (9 decisiones) y delega la ejecución
 - Desde el 2026-12-02 GitHub bloquea por defecto `pull_request_target` en repositorios públicos. En el PR #17, `verdict-author` acabó en `startup_failure` sin jobs ("GitHub restricts `pull_request_target` on public repositories by default. To allow the event trigger, configure an Actions policy.").
 - **Corrección:** una Actions policy de repositorio (`POST /repos/IanBertoni/TrustFold/actions/policies`, API `2026-03-10`), `enforcement: active`, limitada con `conditions.workflow_path.include` a `.github/workflows/verdict-author.yml` y una sola regla `restrict_action_events` con `allowed_events: [pull_request_target]`. Los demás workflows siguen con la política por defecto. `verdict-author.yml` no cambia. Creada con id 27208.
 - La lista de checks obligatorios de `main` no cambia.
+
+### D-069: Tres entradas nuevas del catálogo; `claude-code` rechazada por el `curator`
+- 2026-12-08 · **Nivel C** (flujo `/add-tool` ya definido; herramientas elegidas por el director)
+- `playwright-mcp`, `context7` y `mcp-reference-servers`: `verify` (Scorecard v5.7.0 con checksum comprobado + API de GitHub), `verifier` OK en las cuatro, `curator` APRUEBA tres y Write + hook. `verdict: untested`: los veredictos los dicta el director con `/verdict`, en PRs que abra su cuenta (ADR-0025).
+- `claude-code` (`anthropics/claude-code`): el `curator` la **RECHAZA**. Es el propio agente, no una herramienta para agentes (ADR-0001). Además, el repositorio no contiene el código de la CLI, así que la evidencia no corresponde a la promesa, y la licencia es propietaria. **No se añade.** Incluirla exige que el director amplíe el alcance de ADR-0001 con un ADR.
+- `mcp-reference-servers` es un monorepo: una sola entrada para la colección. Catalogar servidores sueltos del mismo `repo_url` exigiría decidir antes la granularidad.
+- `open_issues: 0` en `playwright-mcp` es un dato observado: los issues están activos (951 en total, 0 abiertos).

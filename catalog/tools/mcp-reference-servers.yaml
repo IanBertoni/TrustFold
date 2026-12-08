@@ -1,0 +1,60 @@
+schema_version: "0.3.0"
+id: mcp-reference-servers
+name: MCP Reference Servers
+repo_url: "https://github.com/modelcontextprotocol/servers"
+kind: mcp-server
+tags: [mcp, reference]
+added_at: 2026-12-08
+source:
+  platform: direct
+  url: null
+  author: null
+  seen_at: 2026-12-08
+promise: "Colección de implementaciones de referencia del Model Context Protocol mantenidas por el steering group de MCP, que muestran funciones del protocolo y uso de los SDK; el propio README advierte que son ejemplos educativos, no soluciones listas para producción."
+verification:
+    status: completed
+    checked_at: "2026-12-08T17:37:27Z"
+    commit_sha: e849e7cd19678b358ec1cd0465a74e122b6443c1
+    engines:
+        - name: github-api
+          version: "2022-11-28"
+        - name: ossf-scorecard
+          version: v5.7.0
+        - name: trustfold-scorecard-map
+          version: "1"
+    evidence:
+        activity:
+            last_commit_at: "2026-12-05T08:56:36Z"
+            archived: false
+            open_issues: 43
+            contributors_90d: null
+        license:
+            spdx_id: NOASSERTION
+        security:
+            score: 7.2
+            score_scale: 0-10
+            engine: ossf-scorecard
+            findings:
+                - severity: high
+                  summary: 'Branch-Protection (risk high, score 5/10): branch protection is not maximal on development and all release branches'
+                - severity: high
+                  summary: 'Code-Review (risk high, score 0/10): Found 0/15 approved changesets -- score normalized to 0'
+                - severity: high
+                  summary: 'Token-Permissions (risk high, score 9/10): detected GitHub workflow tokens with excessive permissions'
+                - severity: medium
+                  summary: 'Fuzzing (risk medium, score 0/10): project is not fuzzed'
+                - severity: medium
+                  summary: 'Pinned-Dependencies (risk medium, score 4/10): dependency not pinned by hash detected -- score normalized to 4'
+                - severity: medium
+                  summary: 'SAST (risk medium, score 0/10): SAST tool is not run on all commits -- score normalized to 0'
+                - severity: low
+                  summary: 'CII-Best-Practices (risk low, score 0/10): no effort to earn an OpenSSF best practices badge detected'
+        quality:
+            has_ci: true
+            has_readme: true
+            latest_release: v2.7.0
+verdict:
+    status: untested
+    decided_by: null
+    decided_at: null
+    notes: null

@@ -1,0 +1,10 @@
+{
+  "name": "trustfold",
+  "description": "Verified toolbox for AI agents: look up MCP servers, Claude Code plugins and skills with automatic evidence (license, OpenSSF Scorecard, activity) and a human verdict.",
+  "author": { "name": "IanBertoni" },
+  "homepage": "https://github.com/IanBertoni/TrustFold",
+  "repository": "https://github.com/IanBertoni/TrustFold",
+  "license": "Apache-2.0",
+  "keywords": ["mcp", "claude-code", "ai-agent-tools", "trust-layer", "supply-chain"],
+  "skills": ["./plugin/skills/"]
+}
